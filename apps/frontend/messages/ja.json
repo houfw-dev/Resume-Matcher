@@ -35,10 +35,10 @@
     "resumeDeleted": "この履歴書は削除されました。別の履歴書をアップロードするか選択してください。"
   },
   "home": {
-    "brandLine1": "履歴書",
-    "brandLine2": "マッチャー",
-    "docs": "利用ドキュメント",
-    "launchApp": "アプリを起動"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "ダッシュボード",

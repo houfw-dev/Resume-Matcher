@@ -35,10 +35,10 @@
     "resumeDeleted": "此简历已被删除。请上传或选择另一份简历。"
   },
   "home": {
-    "brandLine1": "简历",
-    "brandLine2": "匹配器",
-    "docs": "使用文档",
-    "launchApp": "启动应用"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "仪表板",
