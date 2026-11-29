@@ -44,4 +44,15 @@ describe('home hero', () => {
       launchApp: '进入工作台',
     });
   });
+
+  it('keeps desktop document overflow out of the page and within the two panels', () => {
+    const { container } = render(<Hero />);
+
+    expect(container.firstElementChild).toHaveClass('lg:h-dvh', 'lg:overflow-hidden');
+    const section = screen.getByRole('heading', { level: 1 }).closest('section');
+    expect(section).toHaveClass('min-h-0');
+    const panels = section?.querySelectorAll(':scope > div');
+    expect(panels).toHaveLength(2);
+    panels?.forEach((panel) => expect(panel).toHaveClass('min-h-0', 'lg:overflow-y-auto'));
+  });
 });

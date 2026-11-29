@@ -365,76 +365,61 @@ export default function DashboardPage() {
     if (processingStatus === 'loading') {
       return {
         text: t('dashboard.status.checking'),
-        icon: <Loader2 className="w-3 h-3 animate-spin" />,
-        color: 'text-steel-grey',
+        color: 'text-ink-soft',
+        indicator: 'bg-steel-grey',
       };
     }
     switch (processingStatus) {
       case 'processing':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          icon: <Loader2 className="w-3 h-3 animate-spin" />,
           color: 'text-primary',
+          indicator: 'bg-primary',
         };
       case 'ready':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          icon: null,
           color: 'text-success',
+          indicator: 'bg-success',
         };
       case 'failed':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          icon: <AlertCircle className="w-3 h-3" />,
           color: 'text-destructive',
+          indicator: 'bg-destructive',
         };
       default:
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          icon: null,
-          color: 'text-steel-grey',
+          color: 'text-ink-soft',
+          indicator: 'bg-steel-grey',
         };
     }
   };
 
-  const getMonogram = (title: string): string => {
-    const words = title.split(/\s+/).filter((w) => /^[a-zA-Z]/.test(w));
-    return words
-      .slice(0, 3)
-      .map((w) => w.charAt(0).toUpperCase())
-      .join('');
-  };
-
-  // Muted palette that complements the #F0F0E8 canvas
-  const cardPalette = [
-    { bg: '#1D4ED8', fg: '#FFFFFF' }, // Hyper Blue
-    { bg: '#15803D', fg: '#FFFFFF' }, // Signal Green
-    { bg: '#000000', fg: '#FFFFFF' }, // Ink
-    { bg: '#92400E', fg: '#FFFFFF' }, // Warm Brown
-    { bg: '#7C3AED', fg: '#FFFFFF' }, // Violet
-    { bg: '#0E7490', fg: '#FFFFFF' }, // Teal
-    { bg: '#B91C1C', fg: '#FFFFFF' }, // Deep Red
-    { bg: '#4338CA', fg: '#FFFFFF' }, // Indigo
-  ];
-
-  const hashTitle = (title: string): number => {
-    let hash = 0;
-    for (let i = 0; i < title.length; i++) {
-      hash = (hash << 5) - hash + title.charCodeAt(i);
-      hash |= 0;
+  const getTailoredStatusStyle = (status: ResumeListItem['processing_status']) => {
+    switch (status) {
+      case 'ready':
+        return { color: 'text-success', indicator: 'bg-success' };
+      case 'processing':
+        return { color: 'text-primary', indicator: 'bg-primary' };
+      case 'failed':
+        return { color: 'text-destructive', indicator: 'bg-destructive' };
+      default:
+        return { color: 'text-ink-soft', indicator: 'bg-steel-grey' };
     }
-    return Math.abs(hash);
   };
 
-  // Master branch: master card + tailored cards. No-master branch: one
-  // initialize/settings card. Resume import and create live in the SwissGrid
-  // footer bar (footerActions), not in the card grid.
-  const totalCards = masterResumeId ? 1 + tailoredResumes.length : 1;
-  const fillerCount = Math.max(0, (5 - (totalCards % 5)) % 5);
-  const extraFillerCount = 5;
-  // Use Tailwind classes for fillers now that we have them in config or use specific hex if needed
-  // Using the hex values from before to maintain exact look, or we could map them to variants
-  const fillerPalette = ['bg-secondary', 'bg-[#D8D8D2]', 'bg-[#CFCFC7]', 'bg-[#E0E0D8]'];
+  const handleResumeCardKeyDown = (event: KeyboardEvent<HTMLDivElement>, resumeId: string) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      router.push(`/resumes/${resumeId}`);
+    }
+  };
+
+  const dashboardCardClass =
+    'border-ink bg-canvas shadow-sw-default transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
   const openImportWorkspace = () => setIsImportWorkspaceOpen(true);
 
@@ -449,7 +434,7 @@ export default function DashboardPage() {
   // application-tracker and settings actions (per product decision: module
   // entries grouped together instead of square grid cards).
   const footerActionClass =
-    'inline-flex items-center justify-center gap-2 bg-background text-black border border-black px-4 md:px-6 py-2 uppercase font-bold tracking-wide shadow-sw-sm hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none transition-all min-w-[130px] text-center text-xs md:text-sm disabled:opacity-40 disabled:pointer-events-none disabled:shadow-none';
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border border-black px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide shadow-sw-sm transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none sm:w-auto';
 
   const footerActions = (
     <>
@@ -457,23 +442,23 @@ export default function DashboardPage() {
         type="button"
         onClick={openImportWorkspace}
         onKeyDown={handleImportCardKeyDown}
-        className={footerActionClass}
+        className={`${footerActionClass} bg-background text-black`}
         aria-label={t('importWorkspace.cta')}
       >
-        <UploadCloud className="w-4 h-4 text-primary" />
+        <UploadCloud aria-hidden="true" className="h-4 w-4" />
         {t('importWorkspace.cta')}
       </button>
       <button
         type="button"
         onClick={() => router.push('/tailor')}
         disabled={!isTailorEnabled}
-        className={footerActionClass}
+        className={`${footerActionClass} bg-primary text-white`}
         aria-label={t('dashboard.createResume')}
         title={
           isTailorEnabled ? t('dashboard.createResume') : t('dashboard.initializeMasterResume')
         }
       >
-        <Plus className="w-4 h-4 text-success" />
+        <Plus aria-hidden="true" className="h-4 w-4" />
         {t('dashboard.createResume')}
       </button>
     </>
@@ -517,11 +502,12 @@ export default function DashboardPage() {
               </p>
             </div>
           </div>
-          <Link href="/settings">
-            <Button variant="outline" size="sm" className="border-warning text-amber-700">
-              <Settings className="w-4 h-4 mr-2" />
-              {t('nav.settings')}
-            </Button>
+          <Link
+            href="/settings"
+            className={`${footerActionClass} border-warning bg-background text-amber-700`}
+          >
+            <Settings aria-hidden="true" className="h-4 w-4" />
+            {t('nav.settings')}
           </Link>
         </div>
       )}
@@ -532,13 +518,13 @@ export default function DashboardPage() {
           // LLM Not Configured or Upload State
           !isLlmConfigured && !statusLoading ? (
             <>
-              <Link href="/settings" className="block h-full">
+              <Link href="/settings" className="block h-full @3xl:col-span-2 @5xl:col-span-3">
                 <Card
                   variant="interactive"
-                  className="aspect-square h-full border-dashed border-warning bg-amber-50"
+                  className={`${dashboardCardClass} h-full min-h-64 border-warning bg-amber-50`}
                 >
                   <div className="flex-1 flex flex-col justify-between">
-                    <div className="w-14 h-14 border-2 border-warning bg-white flex items-center justify-center mb-4">
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center border-2 border-warning bg-canvas">
                       <AlertTriangle className="w-7 h-7 text-warning" />
                     </div>
                     <div>
@@ -563,7 +549,7 @@ export default function DashboardPage() {
             <>
               <Card
                 variant="interactive"
-                className="aspect-square h-full hover:bg-primary hover:text-canvas"
+                className={`${dashboardCardClass} min-h-64 @3xl:col-span-2 @5xl:col-span-3 hover:bg-primary hover:text-canvas`}
                 role="button"
                 tabIndex={0}
                 aria-label={t('dashboard.initializeMasterResume')}
@@ -578,7 +564,7 @@ export default function DashboardPage() {
                     <CardTitle className="text-xl uppercase">
                       {t('dashboard.initializeMasterResume')}
                     </CardTitle>
-                    <CardDescription className="mt-2 opacity-60 group-hover:opacity-100 text-current">
+                    <CardDescription className="mt-2 text-current">
                       {'// '}
                       {t('dashboard.initializeSequence')}
                     </CardDescription>
@@ -605,8 +591,12 @@ export default function DashboardPage() {
           // Master Resume Exists
           <Card
             variant="interactive"
-            className="aspect-square h-full"
+            className={`${dashboardCardClass} col-span-full min-h-64`}
+            role="button"
+            tabIndex={0}
+            aria-label={t('dashboard.masterResume')}
             onClick={() => router.push(`/resumes/${masterResumeId}`)}
+            onKeyDown={(event) => handleResumeCardKeyDown(event, masterResumeId)}
           >
             <div className="flex-1 flex flex-col h-full">
               <div className="flex justify-between items-start mb-6">
@@ -636,15 +626,27 @@ export default function DashboardPage() {
                 </div>
               </div>
 
-              <CardTitle className="text-lg group-hover:text-primary">
+              <CardTitle className="text-3xl group-hover:text-primary md:text-4xl">
                 {t('dashboard.masterResume')}
               </CardTitle>
+              <CardDescription className="mt-3 text-sm text-ink-soft">
+                {'// '}
+                {t('dashboard.preview')}
+              </CardDescription>
 
               <div
-                className={`text-xs font-mono mt-auto pt-4 flex flex-col gap-2 uppercase ${getStatusDisplay().color}`}
+                className={`mt-auto flex flex-col gap-2 pt-6 font-mono text-xs uppercase ${getStatusDisplay().color}`}
               >
-                <div className="flex items-center gap-1">
-                  {getStatusDisplay().icon}
+                <div
+                  role="status"
+                  aria-live="polite"
+                  aria-atomic="true"
+                  className="flex items-center gap-2"
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-3 w-3 shrink-0 ${getStatusDisplay().indicator}`}
+                  />
                   {t('dashboard.statusLine', { status: getStatusDisplay().text })}
                 </div>
                 {(processingStatus === 'failed' || processingStatus === 'processing') && (
@@ -679,59 +681,45 @@ export default function DashboardPage() {
         {tailoredResumes.map((resume) => {
           const title =
             resume.title || resume.jobSnippet || resume.filename || t('dashboard.tailoredResume');
-          const color = cardPalette[hashTitle(title) % cardPalette.length];
+          const statusStyle = getTailoredStatusStyle(resume.processing_status);
           return (
             <Card
               key={resume.resume_id}
               variant="interactive"
-              className="aspect-square h-full bg-canvas"
+              className={`${dashboardCardClass} min-h-52`}
+              role="button"
+              tabIndex={0}
+              aria-label={title}
               onClick={() => router.push(`/resumes/${resume.resume_id}`)}
+              onKeyDown={(event) => handleResumeCardKeyDown(event, resume.resume_id)}
             >
-              <div className="flex-1 flex flex-col">
-                <div className="flex justify-between items-start mb-6">
-                  <div
-                    className="w-12 h-12 border-2 border-black flex items-center justify-center"
-                    style={{ backgroundColor: color.bg, color: color.fg }}
-                  >
-                    <span className="font-mono font-bold">{getMonogram(title)}</span>
-                  </div>
-                  <span className="font-mono text-xs text-steel-grey uppercase">
-                    {t(getProcessingStatusLabelKey(resume.processing_status))}
-                  </span>
+              <div className="flex flex-1 flex-col">
+                <div
+                  className={`mb-6 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider ${statusStyle.color}`}
+                >
+                  <span
+                    aria-hidden="true"
+                    className={`h-3 w-3 shrink-0 ${statusStyle.indicator}`}
+                  />
+                  {t(getProcessingStatusLabelKey(resume.processing_status))}
                 </div>
-                <CardTitle className="text-lg">
-                  <span className="block font-serif text-base font-bold leading-tight mb-1 w-full line-clamp-2">
-                    {title}
-                  </span>
+                <CardTitle className="line-clamp-2 font-serif text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">
+                  {title}
                 </CardTitle>
-                <CardDescription className="mt-auto pt-4 uppercase">
+                {resume.jobSnippet && resume.title && (
+                  <p className="mt-3 line-clamp-2 font-sans text-sm leading-6 text-ink-soft">
+                    {resume.jobSnippet}
+                  </p>
+                )}
+                <CardDescription className="mt-auto pt-6 font-mono text-xs uppercase text-ink-soft">
                   {t('dashboard.edited', {
                     date: formatDate(resume.updated_at || resume.created_at),
-                  })}{' '}
+                  })}
                 </CardDescription>
               </div>
             </Card>
           );
         })}
-
-        {/* Fillers */}
-        {Array.from({ length: fillerCount }).map((_, index) => (
-          <Card
-            key={`filler-${index}`}
-            variant="ghost"
-            noPadding
-            className="hidden md:block bg-canvas aspect-square h-full opacity-50 pointer-events-none"
-          />
-        ))}
-
-        {Array.from({ length: extraFillerCount }).map((_, index) => (
-          <Card
-            key={`extra-filler-${index}`}
-            variant="ghost"
-            noPadding
-            className={`hidden md:block ${fillerPalette[index % fillerPalette.length]} aspect-square h-full opacity-70 pointer-events-none`}
-          />
-        ))}
 
         <ConfirmDialog
           open={showDeleteDialog}
