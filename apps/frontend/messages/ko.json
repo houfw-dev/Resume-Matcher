@@ -35,10 +35,10 @@
     "resumeDeleted": "이 이력서는 삭제되었습니다. 다른 이력서를 업로드하거나 선택하세요."
   },
   "home": {
-    "brandLine1": "Resume",
-    "brandLine2": "Matcher",
-    "docs": "문서",
-    "launchApp": "앱 실행"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "대시보드",

@@ -35,10 +35,10 @@
     "resumeDeleted": "Este currículum se eliminó. Sube o selecciona otro."
   },
   "home": {
-    "brandLine1": "Currículum",
-    "brandLine2": "Matcher",
-    "docs": "Guía de uso",
-    "launchApp": "Iniciar app"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "Panel",

@@ -35,10 +35,10 @@
     "resumeDeleted": "Este currículo foi excluído. Envie ou selecione outro currículo."
   },
   "home": {
-    "brandLine1": "Resume",
-    "brandLine2": "Matcher",
-    "docs": "Documentação",
-    "launchApp": "Abrir App"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "Painel",

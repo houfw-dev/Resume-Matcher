@@ -35,10 +35,10 @@
     "resumeDeleted": "Ce CV a été supprimé. Importez ou sélectionnez un autre CV."
   },
   "home": {
-    "brandLine1": "Resume",
-    "brandLine2": "Matcher",
-    "docs": "Documentation",
-    "launchApp": "Lancer l'application"
+    "brandLine1": "简历优化",
+    "brandLine2": "工作台",
+    "docs": "文档",
+    "launchApp": "打开工作台"
   },
   "nav": {
     "dashboard": "Tableau de bord",
