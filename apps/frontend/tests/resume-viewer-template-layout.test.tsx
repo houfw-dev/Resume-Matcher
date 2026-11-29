@@ -89,6 +89,12 @@ describe('resume viewer follows the builder template settings', () => {
     render(<ResumeViewerPage />);
 
     await screen.findByTestId('viewer-resume');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('李勇的简历');
+    expect(screen.getByRole('region', { name: 'resumeViewer.downloadResume' })).toBeInTheDocument();
+    const previewRow = screen.getByTestId('viewer-resume').closest('.resume-print')?.parentElement;
+    expect(previewRow).toHaveClass('print:pb-4', 'print:pt-0');
+    expect(previewRow?.parentElement).toHaveClass('print:mt-0');
+    expect(previewRow?.closest('.min-h-screen')).toHaveClass('print:py-12');
     const props = resumePropsMock.mock.calls.at(-1)?.[0] as {
       resumeData: ResumeData;
       template: string;
