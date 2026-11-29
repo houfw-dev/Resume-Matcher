@@ -9,13 +9,8 @@ import en from '@/messages/en.json';
 vi.mock('@/lib/i18n', () => ({
   useTranslations: () => ({
     t: (key: string) => {
-      const homeMessages: Record<string, string> = {
-        'home.brandLine1': en.home.brandLine1,
-        'home.brandLine2': en.home.brandLine2,
-        'home.docs': en.home.docs,
-        'home.launchApp': en.home.launchApp,
-      };
-      return homeMessages[key] ?? key;
+      const homeKey = key.replace(/^home\./, '') as keyof typeof en.home;
+      return en.home[homeKey] ?? key;
     },
   }),
 }));
@@ -33,7 +28,12 @@ describe('home hero', () => {
       'href',
       'https://resumematcher.fyi'
     );
-    expect(screen.getByRole('link', { name: '打开工作台' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('link', { name: '进入工作台' })).toHaveAttribute('href', '/dashboard');
+    expect(screen.getByRole('heading', { level: 2 })).toHaveTextContent('从经历出发，向岗位靠近。');
+    expect(screen.getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByText('上传简历')).toBeVisible();
+    expect(screen.getByText('匹配岗位')).toBeVisible();
+    expect(screen.getByText('优化投递')).toBeVisible();
   });
 
   it.each(locales)('uses the requested home copy for the %s locale', (locale) => {
@@ -41,7 +41,7 @@ describe('home hero', () => {
       brandLine1: '简历优化',
       brandLine2: '工作台',
       docs: '文档',
-      launchApp: '打开工作台',
+      launchApp: '进入工作台',
     });
   });
 });

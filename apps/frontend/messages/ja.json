@@ -38,7 +38,20 @@
     "brandLine1": "简历优化",
     "brandLine2": "工作台",
     "docs": "文档",
-    "launchApp": "打开工作台"
+    "launchApp": "进入工作台",
+    "navigation": "首页导航",
+    "tagline": "让经历与岗位更精准地对齐，把每一次投递准备得更充分。",
+    "workflowEyebrow": "工作流程",
+    "workflowTitleLine1": "从经历出发，",
+    "workflowTitleLine2": "向岗位靠近。",
+    "workflowDescription": "解析简历与职位描述，找到值得强化的内容，再生成针对职位的版本。",
+    "step1Title": "上传简历",
+    "step1Description": "整理现有经历与技能",
+    "step2Title": "匹配岗位",
+    "step2Description": "对照职位描述识别重点",
+    "step3Title": "优化投递",
+    "step3Description": "生成定制版本并跟踪进展",
+    "footerNote": "清晰呈现经历，从容准备投递。"
   },
   "nav": {
     "dashboard": "ダッシュボード",
