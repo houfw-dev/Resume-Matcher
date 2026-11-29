@@ -522,7 +522,7 @@ export default function ResumeViewerPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-y-auto bg-canvas px-4 pb-16 pt-6 md:px-8 md:pt-8">
+    <div className="min-h-screen overflow-y-auto bg-canvas px-4 pb-16 pt-6 md:px-8 md:pt-8 print:py-12">
       <div className="mx-auto max-w-7xl">
         <div className="no-print mx-auto mb-6 max-w-[250mm]">
           <Button variant="ghost" onClick={() => router.push('/dashboard')} className="-ml-4 px-4">
@@ -683,7 +683,7 @@ export default function ResumeViewerPage() {
           </div>
         </header>
 
-        <section aria-labelledby="resume-preview-caption" className="mt-8">
+        <section aria-labelledby="resume-preview-caption" className="mt-8 print:mt-0">
           <div className="no-print mx-auto mb-3 flex w-full max-w-[250mm] items-center gap-2 border-b border-black pb-2">
             <span aria-hidden="true" className="h-3 w-3 bg-primary" />
             <h2
@@ -697,7 +697,7 @@ export default function ResumeViewerPage() {
             </span>
           </div>
 
-          <div className="flex justify-center pb-8 pt-1">
+          <div className="flex justify-center pb-8 pt-1 print:pb-4 print:pt-0">
             <div className="resume-print w-full max-w-[250mm] border-2 border-black bg-white shadow-sw-lg">
               <Resume
                 resumeData={localizedResumeData || resumeData}

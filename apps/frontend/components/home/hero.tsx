@@ -71,7 +71,12 @@ export default function Hero() {
         aria-labelledby="home-title"
         className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12"
       >
-        <div className="flex min-h-0 flex-col px-6 pb-12 pt-10 sm:px-8 md:px-12 md:pb-16 md:pt-14 lg:col-span-7 lg:overflow-y-auto lg:px-12 lg:pb-8 lg:pt-12 xl:px-16">
+        <div
+          role="region"
+          aria-label={t('home.brandLine1')}
+          tabIndex={0}
+          className="flex min-h-0 flex-col px-6 pb-12 pt-10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 md:pb-16 md:pt-14 lg:col-span-7 lg:overflow-y-auto lg:px-12 lg:pb-8 lg:pt-12 xl:px-16"
+        >
           <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-wider text-ink">
             <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
             <span>{t('home.brandLine1')}</span>
@@ -102,7 +107,12 @@ export default function Hero() {
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-col border-t border-black bg-ink px-6 pb-8 pt-8 text-background sm:px-8 md:px-12 md:pb-10 md:pt-10 lg:col-span-5 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:pb-8 lg:pt-8 xl:px-12">
+        <div
+          role="region"
+          aria-label={t('home.workflowEyebrow')}
+          tabIndex={0}
+          className="flex min-h-0 flex-col border-t border-black bg-ink px-6 pb-8 pt-8 text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 md:pb-10 md:pt-10 lg:col-span-5 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:pb-8 lg:pt-8 xl:px-12"
+        >
           <div className="flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-wider">
             <span>{t('home.workflowEyebrow')}</span>
             <span aria-hidden="true">02 — 04</span>

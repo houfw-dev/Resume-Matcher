@@ -53,6 +53,11 @@ describe('home hero', () => {
     expect(section).toHaveClass('min-h-0');
     const panels = section?.querySelectorAll(':scope > div');
     expect(panels).toHaveLength(2);
-    panels?.forEach((panel) => expect(panel).toHaveClass('min-h-0', 'lg:overflow-y-auto'));
+    panels?.forEach((panel) => {
+      expect(panel).toHaveClass('min-h-0', 'lg:overflow-y-auto');
+      expect(panel).toHaveAttribute('role', 'region');
+      expect(panel).toHaveAttribute('tabindex', '0');
+      expect(panel).toHaveClass('focus-visible:outline-2');
+    });
   });
 });

@@ -134,6 +134,28 @@ describe('dashboard resume import entry card', () => {
     expect(grid.querySelectorAll('[style]')).toHaveLength(0);
   });
 
+  it('keeps card navigation separate from master recovery controls', async () => {
+    list.mockResolvedValue([row('master', true), row('tailored-one')]);
+    get.mockResolvedValue({
+      processed_resume: { personalInfo: { name: 'Ada' } },
+      raw_resume: { processing_status: 'failed' },
+    });
+    render(<Dashboard />);
+
+    const masterLink = await screen.findByRole('link', { name: 'dashboard.masterResume' });
+    expect(masterLink).toHaveAttribute('href', '/resumes/master');
+    expect(screen.getByRole('link', { name: 'tailored-one' })).toHaveAttribute(
+      'href',
+      '/resumes/tailored-one'
+    );
+
+    const recoveryButton = screen.getAllByRole('button', {
+      name: 'dashboard.retryProcessing',
+    })[0];
+    expect(masterLink).not.toContainElement(recoveryButton);
+    expect(recoveryButton.closest('[role="button"]')).toBeNull();
+  });
+
   it('groups import and create actions in the footer bar with the tracker link', async () => {
     list.mockResolvedValue([]);
     render(<Dashboard />);

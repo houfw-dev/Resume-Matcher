@@ -410,16 +410,10 @@ export default function DashboardPage() {
     }
   };
 
-  const handleResumeCardKeyDown = (event: KeyboardEvent<HTMLDivElement>, resumeId: string) => {
-    if (event.target !== event.currentTarget) return;
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      router.push(`/resumes/${resumeId}`);
-    }
-  };
-
   const dashboardCardClass =
     'border-ink bg-canvas shadow-sw-default transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+  const dashboardCardLinkClass =
+    'absolute inset-0 z-10 rounded-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary';
 
   const openImportWorkspace = () => setIsImportWorkspaceOpen(true);
 
@@ -589,27 +583,19 @@ export default function DashboardPage() {
           )
         ) : (
           // Master Resume Exists
-          <Card
-            variant="interactive"
-            className={`${dashboardCardClass} col-span-full min-h-64`}
-            role="button"
-            tabIndex={0}
-            aria-label={t('dashboard.masterResume')}
-            onClick={() => router.push(`/resumes/${masterResumeId}`)}
-            onKeyDown={(event) => handleResumeCardKeyDown(event, masterResumeId)}
-          >
+          <Card variant="interactive" className={`${dashboardCardClass} col-span-full min-h-64`}>
             <div className="flex-1 flex flex-col h-full">
               <div className="flex justify-between items-start mb-6">
                 <div className="w-16 h-16 border-2 border-black bg-primary text-white flex items-center justify-center">
                   <span className="font-mono font-bold text-lg">M</span>
                 </div>
-                <div className="flex gap-1">
+                <div className="relative z-20 flex gap-1">
                   {(processingStatus === 'failed' || processingStatus === 'processing') && (
                     <>
                       <Button
                         variant="ghost"
                         size="icon"
-                        className="h-8 w-8 hover:bg-blue-100 hover:text-primary z-10 rounded-none relative"
+                        className="relative h-11 w-11 rounded-none hover:bg-blue-100 hover:text-primary"
                         onClick={handleRetryProcessing}
                         disabled={isRetrying}
                         aria-label={t('dashboard.retryProcessing')}
@@ -650,11 +636,11 @@ export default function DashboardPage() {
                   {t('dashboard.statusLine', { status: getStatusDisplay().text })}
                 </div>
                 {(processingStatus === 'failed' || processingStatus === 'processing') && (
-                  <div className="flex gap-2" onClick={(e) => e.stopPropagation()}>
+                  <div className="relative z-20 flex flex-wrap gap-2">
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs h-7 rounded-none border-black"
+                      className="min-h-11 rounded-none border-black px-4 text-xs"
                       onClick={handleRetryProcessing}
                       disabled={isRetrying}
                     >
@@ -665,7 +651,7 @@ export default function DashboardPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="text-xs h-7 rounded-none border-destructive text-destructive hover:bg-red-50"
+                      className="min-h-11 rounded-none border-destructive px-4 text-xs text-destructive hover:bg-red-50"
                       onClick={handleDeleteAndReupload}
                     >
                       {t('dashboard.deleteAndReupload')}
@@ -674,6 +660,11 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
+            <Link
+              href={`/resumes/${masterResumeId}`}
+              aria-label={t('dashboard.masterResume')}
+              className={dashboardCardLinkClass}
+            />
           </Card>
         )}
 
@@ -687,11 +678,6 @@ export default function DashboardPage() {
               key={resume.resume_id}
               variant="interactive"
               className={`${dashboardCardClass} min-h-52`}
-              role="button"
-              tabIndex={0}
-              aria-label={title}
-              onClick={() => router.push(`/resumes/${resume.resume_id}`)}
-              onKeyDown={(event) => handleResumeCardKeyDown(event, resume.resume_id)}
             >
               <div className="flex flex-1 flex-col">
                 <div
@@ -717,6 +703,11 @@ export default function DashboardPage() {
                   })}
                 </CardDescription>
               </div>
+              <Link
+                href={`/resumes/${resume.resume_id}`}
+                aria-label={title}
+                className={dashboardCardLinkClass}
+              />
             </Card>
           );
         })}
