@@ -92,6 +92,13 @@ interface ResumeData {
 }
 ```
 
+Summary and custom text sections share `PointTextList`: source newlines and
+terminal punctuation (`。！？!?`) split content into an ordered numbered list,
+without dropping or rewriting the text. A single resulting sentence stays a
+plain paragraph; English periods are not separators, so versions and
+abbreviations remain intact. `resume_docx.py::_split_points` mirrors the same
+rules for Word export.
+
 ## Custom Sections
 
 Users can add custom sections via `AddSectionDialog`:

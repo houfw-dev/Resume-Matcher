@@ -28,6 +28,7 @@ import {
 } from '@/lib/utils/fine-tune-scope';
 import { extractEntryRegions, type RegionId } from '@/lib/utils/description-regions';
 import { canonicalizeProjectSubLabel, stripPointMarker } from '@/components/resume/list-format';
+import { getSectionMeta, localizeDefaultSectionMeta } from '@/lib/utils/section-helpers';
 
 interface FineTunePreviewDialogProps {
   open: boolean;
@@ -96,6 +97,16 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
   const [copyTitle, setCopyTitle] = React.useState('');
   const [overwriteConfirmOpen, setOverwriteConfirmOpen] = React.useState(false);
   const previewRootRef = React.useRef<HTMLDivElement>(null);
+
+  // Match the builder's default-title localization without invoking its
+  // timeline sorting: fine-tune preview content and entry order stay untouched.
+  const localizedPreviewData = React.useMemo<ResumeData>(() => {
+    const data = preview.improved_data as ResumeData;
+    return {
+      ...data,
+      sectionMeta: localizeDefaultSectionMeta(getSectionMeta(data), t),
+    };
+  }, [preview.improved_data, t]);
 
   const moduleScoped = preview.scope.kind === 'modules';
 
@@ -377,10 +388,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
               // Dialog has a definite height (h-[92vh]), so the h-full chain
               // resolves and PaginatedPreview scrolls inside this box.
               <div ref={previewRootRef} className="h-full">
-                <PaginatedPreview
-                  resumeData={preview.improved_data as ResumeData}
-                  settings={settings}
-                />
+                <PaginatedPreview resumeData={localizedPreviewData} settings={settings} />
               </div>
             ) : (
               <div className="h-full overflow-y-auto p-6 space-y-4 bg-[#D5D5D0]">

@@ -1631,6 +1631,84 @@ def test_proficiency_sentence_rewrite_kept_and_bare_name_not_reappended() -> Non
     assert skills.count("Redis") == 0
 
 
+def test_rewritten_detailed_skills_replace_sources_without_breaking_order() -> None:
+    """Long skill sentences are rewrites, not missing items to re-append."""
+    source = {
+        "personalInfo": {"name": "A"},
+        "additional": {
+            "technicalSkills": [
+                "深入理解JVM内存结构、GC垃圾收集算法，熟悉JVM调优",
+                "熟练掌握Redis核心数据结构，具备缓存一致性实战经验",
+            ]
+        },
+    }
+    rewritten_jvm = "深入理解JVM内存结构、GC垃圾收集算法及垃圾收集器，熟悉JVM调优"
+    rewritten_redis = "熟练掌握Redis核心数据结构及使用场景，具备缓存一致性实战经验"
+    candidate = {
+        "personalInfo": {"name": "A"},
+        "additional": {"technicalSkills": [rewritten_redis, rewritten_jvm]},
+    }
+
+    finalized = finalize_ai_resume(source, candidate)
+
+    assert finalized["additional"]["technicalSkills"] == [
+        rewritten_redis,
+        rewritten_jvm,
+    ]
+    assert validate_confirmed_resume(source, finalized) == []
+
+
+def test_rewritten_skill_can_absorb_older_duplicate_source_versions() -> None:
+    source = {
+        "personalInfo": {"name": "A"},
+        "additional": {
+            "technicalSkills": [
+                "深入理解JVM内存结构、GC垃圾收集算法及垃圾收集器，熟悉JVM调优",
+                "深入理解JVM内存结构、GC垃圾收集算法与各种垃圾收集器优劣势、熟悉JVM调优",
+            ]
+        },
+    }
+    candidate = {
+        "personalInfo": {"name": "A"},
+        "additional": {
+            "technicalSkills": [
+                "深入理解JVM内存结构、GC垃圾收集算法及垃圾收集器，熟悉JVM调优"
+            ]
+        },
+    }
+
+    finalized = finalize_ai_resume(source, candidate)
+
+    assert finalized["additional"]["technicalSkills"] == candidate["additional"][
+        "technicalSkills"
+    ]
+    assert validate_confirmed_resume(source, finalized) == []
+
+
+def test_detailed_skill_with_different_technology_is_not_a_rewrite() -> None:
+    source = {
+        "personalInfo": {"name": "A"},
+        "additional": {
+            "technicalSkills": [
+                "熟练掌握Redis核心数据结构，具备缓存一致性实战经验"
+            ]
+        },
+    }
+    kafka = "熟练掌握Kafka核心数据结构，具备缓存一致性实战经验"
+    candidate = {
+        "personalInfo": {"name": "A"},
+        "additional": {"technicalSkills": [kafka]},
+    }
+
+    finalized = finalize_ai_resume(source, candidate)
+
+    assert finalized["additional"]["technicalSkills"] == [
+        kafka,
+        source["additional"]["technicalSkills"][0],
+    ]
+    assert validate_confirmed_resume(source, finalized) == []
+
+
 def test_category_row_not_covered_by_single_tech_sentence() -> None:
     """Coverage is one-way for group rows: a Kafka sentence cannot drop the
     whole "后端：Java、Kafka" category entry."""

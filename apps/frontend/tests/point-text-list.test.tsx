@@ -46,6 +46,20 @@ describe('PointTextList', () => {
     expect(container.textContent).not.toContain('text-justify');
   });
 
+  it('renders an unbroken multi-sentence summary as an ordered list', () => {
+    render(
+      <PointTextList
+        text={'学习能力强，做事认真专注。团队协作高效，沟通清晰。抗压能力强，稳定推进任务落地'}
+      />
+    );
+
+    const items = screen.getAllByRole('listitem');
+    expect(items).toHaveLength(3);
+    expect(items[0].textContent).toBe('1.学习能力强，做事认真专注。');
+    expect(items[1].textContent).toBe('2.团队协作高效，沟通清晰。');
+    expect(items[2].textContent).toBe('3.抗压能力强，稳定推进任务落地');
+  });
+
   it('strips source-carried numbering so points are not numbered twice', () => {
     render(
       <PointTextList text={'1、大厂背景，熟悉高并发\n2) 主导支付链路重构\n③ Java/Go 双技术栈'} />

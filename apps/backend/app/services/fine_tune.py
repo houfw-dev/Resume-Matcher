@@ -53,6 +53,14 @@ logger = logging.getLogger(__name__)
 
 _ORIGINAL_TEXT_PROMPT_CHAR_LIMIT = 20_000
 _NO_ORIGINAL_TEXT_NOTICE = "(No original upload text is available.)"
+_PROFICIENCY_MARKERS: tuple[str, ...] = (
+    "精通",
+    "深入理解",
+    "熟练",
+    "熟悉",
+    "掌握",
+    "了解",
+)
 
 # Top-level sections the "all" scope may replace. personalInfo and sectionMeta
 # are never here: the finalizer always restores them from the source.
@@ -617,6 +625,54 @@ def _validate_model_payload(raw: Any) -> dict[str, Any]:
     return ResumeData.model_validate(raw).model_dump()
 
 
+def _requests_descending_proficiency_sort(instruction: str) -> bool:
+    """Recognize an explicit Chinese high-to-low proficiency sort request."""
+    compact = re.sub(r"\s+", "", instruction)
+    if "熟练程度" not in compact or "排序" not in compact:
+        return False
+    if re.search(r"(?:由|从)低(?:到|及)高|升序", compact):
+        return False
+    return bool(re.search(r"(?:由|从)高(?:到|及)低|降序", compact))
+
+
+def _proficiency_rank(skill: str) -> int:
+    """Rank by the highest proficiency marker stated anywhere in the row."""
+    return next(
+        (
+            rank
+            for rank, marker in enumerate(_PROFICIENCY_MARKERS)
+            if marker in skill
+        ),
+        len(_PROFICIENCY_MARKERS),
+    )
+
+
+def apply_instruction_postprocessing(
+    data: dict[str, Any], *, kind: str, targets: list[str], instruction: str
+) -> dict[str, Any]:
+    """Apply deterministic, explicitly requested presentation changes.
+
+    The confirm replay calls this same function with the registered instruction,
+    keeping its byte-for-byte payload validation symmetric with preview.
+    """
+    result = copy.deepcopy(data)
+    if kind != "all" and "additional" not in targets:
+        return result
+    if not _requests_descending_proficiency_sort(instruction):
+        return result
+    additional = result.get("additional")
+    if not isinstance(additional, dict):
+        return result
+    skills = additional.get("technicalSkills")
+    if not isinstance(skills, list) or not all(
+        isinstance(skill, str) for skill in skills
+    ):
+        return result
+    # Python's sort is stable: equal or unrecognized levels retain their order.
+    additional["technicalSkills"] = sorted(skills, key=_proficiency_rank)
+    return result
+
+
 async def run_fine_tune(
     *,
     resume: dict[str, Any],
@@ -683,6 +739,12 @@ async def run_fine_tune(
     )
     improved, ignored_targets, appends_dropped = restrict_to_scope(
         source, finalized, kind, targets
+    )
+    improved = apply_instruction_postprocessing(
+        improved,
+        kind=kind,
+        targets=targets,
+        instruction=clean_instruction,
     )
 
     warnings = _misplacement_hints(source, kind, targets)

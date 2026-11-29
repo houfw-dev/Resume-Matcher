@@ -10,6 +10,7 @@ import { usePagination } from './use-pagination';
 import { PAGE_DIMENSIONS, mmToPx, getContentAreaPx } from '@/lib/constants/page-dimensions';
 import { useTranslations } from '@/lib/i18n';
 import { useLanguage } from '@/lib/context/language-context';
+import { getSectionMeta, localizeDefaultSectionMeta } from '@/lib/utils/section-helpers';
 
 interface PaginatedPreviewProps {
   resumeData: ResumeData;
@@ -37,6 +38,17 @@ export function PaginatedPreview({ resumeData, settings }: PaginatedPreviewProps
     ...settings,
     margins: { top: 0, bottom: 0, left: 0, right: 0 },
   };
+  // Govern default titles at the shared render boundary so every paginated
+  // caller gets the UI-locale title. Keep this display-only and do not invoke
+  // timeline sorting: the editable/confirmation payload and item order remain
+  // exactly as supplied.
+  const localizedResumeData = React.useMemo<ResumeData>(
+    () => ({
+      ...resumeData,
+      sectionMeta: localizeDefaultSectionMeta(getSectionMeta(resumeData), t),
+    }),
+    [resumeData, t]
+  );
 
   const additionalSectionLabels = React.useMemo(
     () => ({
@@ -198,7 +210,7 @@ export function PaginatedPreview({ resumeData, settings }: PaginatedPreviewProps
           aria-hidden="true"
         >
           <Resume
-            resumeData={resumeData}
+            resumeData={localizedResumeData}
             template={settings.template}
             settings={resumeSettings}
             locale={contentLanguage}
@@ -233,7 +245,7 @@ export function PaginatedPreview({ resumeData, settings }: PaginatedPreviewProps
                 contentEnd={page.contentEnd}
               >
                 <Resume
-                  resumeData={resumeData}
+                  resumeData={localizedResumeData}
                   template={settings.template}
                   settings={resumeSettings}
                   locale={contentLanguage}

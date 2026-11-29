@@ -711,6 +711,69 @@ async def test_run_fine_tune_restores_metric_grounded_only_in_original_text() ->
     assert result.diff_summary is not None
 
 
+async def test_run_fine_tune_enforces_explicit_proficiency_sort() -> None:
+    source = _source()
+    source["additional"]["technicalSkills"] = [
+        "具备Java构建RAG知识库的实战经验",
+        "了解Docker基本使用",
+        "熟练掌握Redis核心数据结构",
+        "深入理解JVM内存结构",
+        "精通Java并发编程",
+        "熟悉Netty线程模型",
+        "掌握Git版本管理",
+        "熟练掌握MySQL底层原理，深入理解事务与索引",
+        "熟练使用RocketMQ异步消息",
+    ]
+    candidate = copy.deepcopy(source)
+    candidate["additional"]["technicalSkills"].reverse()
+
+    with patch(
+        "app.services.fine_tune.complete_json",
+        new=AsyncMock(return_value=copy.deepcopy(candidate)),
+    ):
+        result = await run_fine_tune(
+            resume={"processed_data": source, "original_markdown": ""},
+            kind="all",
+            targets=[],
+            instruction="专业技能各项技能描述，按熟练程度由高及低进行排序（顺序：精通，深入理解，熟练，熟悉，掌握，了解）；",
+        )
+
+    assert result.improved_data["additional"]["technicalSkills"] == [
+        "精通Java并发编程",
+        "熟练掌握MySQL底层原理，深入理解事务与索引",
+        "深入理解JVM内存结构",
+        "熟练使用RocketMQ异步消息",
+        "熟练掌握Redis核心数据结构",
+        "熟悉Netty线程模型",
+        "掌握Git版本管理",
+        "了解Docker基本使用",
+        "具备Java构建RAG知识库的实战经验",
+    ]
+
+
+async def test_run_fine_tune_without_sort_request_preserves_candidate_order() -> None:
+    source = _source()
+    source["additional"]["technicalSkills"] = ["了解Docker", "精通Java"]
+    candidate = copy.deepcopy(source)
+    candidate["additional"]["technicalSkills"].reverse()
+
+    with patch(
+        "app.services.fine_tune.complete_json",
+        new=AsyncMock(return_value=copy.deepcopy(candidate)),
+    ):
+        result = await run_fine_tune(
+            resume={"processed_data": source, "original_markdown": ""},
+            kind="all",
+            targets=[],
+            instruction="优化专业技能描述",
+        )
+
+    assert result.improved_data["additional"]["technicalSkills"] == [
+        "精通Java",
+        "了解Docker",
+    ]
+
+
 async def test_run_fine_tune_without_structured_data_raises() -> None:
     with pytest.raises(ValueError, match="structured data"):
         await run_fine_tune(

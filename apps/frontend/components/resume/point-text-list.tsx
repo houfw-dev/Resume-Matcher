@@ -6,11 +6,17 @@ import baseStyles from './styles/_base.module.css';
 
 export { stripPointMarker };
 
-/** Split newline-separated text into trimmed, non-empty point strings. */
+/**
+ * Split source lines into points, then break multi-sentence prose at terminal
+ * punctuation. Sentence punctuation stays attached to its original text; a
+ * lone sentence remains one paragraph. English periods are deliberately not
+ * separators so version numbers and abbreviations remain intact.
+ */
 export function splitPoints(text: string): string[] {
   return text
     .split(/\r?\n/)
-    .map((line) => line.trim())
+    .flatMap((line) => line.trim().split(/(?<=[。！？!?])\s*/u))
+    .map((point) => point.trim())
     .filter(Boolean);
 }
 
@@ -23,8 +29,9 @@ interface PointTextListProps {
 
 /**
  * Renders multi-point text (个人优势 / 自我评价) as an ordered numbered list
- * with a hanging number column. A single-line text block renders as one
- * left-aligned paragraph (prose summaries stay prose). Content is never
+ * with a hanging number column. Both source lines and complete sentences form
+ * points, so unbroken multi-sentence prose never renders as a wall of text. A
+ * single resulting point stays a left-aligned paragraph. Content is never
  * justified.
  */
 export const PointTextList: React.FC<PointTextListProps> = ({

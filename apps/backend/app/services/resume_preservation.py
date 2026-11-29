@@ -9,6 +9,8 @@ from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 from typing import Any
 
+from app.services.tech_terms import tech_terms_in_text
+
 GROUNDING_REVIEW_CODE = "GROUNDING_REVIEW_REQUIRED"
 _GROUNDING_REVIEW_THRESHOLD = 0.45
 # A confirm-time re-derived approval covers genuinely inserted rows only. A
@@ -456,6 +458,59 @@ def _similarity(left: str, right: str) -> float:
         # when every token on the shorter side happens to match.
         return overlap * sequence
     return max(overlap, sequence)
+
+
+def _is_detailed_skill_sentence(item: str) -> bool:
+    """Whether a skill row is a sentence rather than a bare technology name."""
+    return len(_normalized(item)) >= 16 and any(
+        separator in item for separator in ("、", "，", ",", "。", "；", ";", "：", ":")
+    )
+
+
+def _skill_rewrite_similarity(source_item: str, candidate_item: str) -> float:
+    """Score detailed rewrites only when their technology anchors agree."""
+    source_terms = tech_terms_in_text(source_item)
+    candidate_terms = tech_terms_in_text(candidate_item)
+    if (source_terms or candidate_terms) and source_terms.isdisjoint(candidate_terms):
+        return 0.0
+    return _similarity(source_item, candidate_item)
+
+
+def _technical_skill_coverage(
+    source_items: list[str], candidate_items: list[str]
+) -> list[bool]:
+    """Match source skills to exact, elaborated, or rewritten candidate rows.
+
+    A rewritten sentence may absorb duplicate source versions of the same
+    technology. Recognized technology anchors prevent similar phrasing about a
+    different stack from being treated as the same skill.
+    """
+    remaining_candidate_items = Counter(_normalized(item) for item in candidate_items)
+    coverage: list[bool] = []
+    for source_item in source_items:
+        key = _normalized(source_item)
+        if remaining_candidate_items[key] > 0:
+            remaining_candidate_items[key] -= 1
+            coverage.append(True)
+            continue
+        if any(
+            _skill_entry_covers(source_item, candidate)
+            for candidate in candidate_items
+        ):
+            coverage.append(True)
+            continue
+
+        best_score = 0.0
+        if _is_detailed_skill_sentence(source_item):
+            best_score = max(
+                (
+                    _skill_rewrite_similarity(source_item, candidate)
+                    for candidate in candidate_items
+                ),
+                default=0.0,
+            )
+        coverage.append(best_score >= 0.8)
+    return coverage
 
 
 def _is_date_like_number(text: str, match: re.Match[str]) -> bool:
@@ -1095,22 +1150,31 @@ def _merge_additional(
         candidate_items = [
             item for item in candidate_dict.get(field, []) if isinstance(item, str)
         ]
-        if field != "technicalSkills":
-            remaining_source_items = Counter(_normalized(item) for item in source_items)
-            allowed_keys = {
-                _normalized(item)
-                for item in (allowed_extra or {}).get(field, [])
-                if isinstance(item, str)
-            }
-            preserved_candidate_items: list[str] = []
-            for item in candidate_items:
-                key = _normalized(item)
-                if remaining_source_items[key] > 0:
-                    preserved_candidate_items.append(item)
-                    remaining_source_items[key] -= 1
-                elif key in allowed_keys:
-                    preserved_candidate_items.append(item)
-            candidate_items = preserved_candidate_items
+        if field == "technicalSkills":
+            coverage = _technical_skill_coverage(source_items, candidate_items)
+            result[field] = list(candidate_items)
+            result[field].extend(
+                item
+                for item, covered in zip(source_items, coverage, strict=True)
+                if not covered
+            )
+            continue
+
+        remaining_source_items = Counter(_normalized(item) for item in source_items)
+        allowed_keys = {
+            _normalized(item)
+            for item in (allowed_extra or {}).get(field, [])
+            if isinstance(item, str)
+        }
+        preserved_candidate_items: list[str] = []
+        for item in candidate_items:
+            key = _normalized(item)
+            if remaining_source_items[key] > 0:
+                preserved_candidate_items.append(item)
+                remaining_source_items[key] -= 1
+            elif key in allowed_keys:
+                preserved_candidate_items.append(item)
+        candidate_items = preserved_candidate_items
         remaining_candidate_items = Counter(
             _normalized(item) for item in candidate_items
         )
@@ -1119,15 +1183,6 @@ def _merge_additional(
             key = _normalized(item)
             if remaining_candidate_items[key] > 0:
                 remaining_candidate_items[key] -= 1
-            elif field == "technicalSkills" and any(
-                _skill_entry_covers(item, candidate)
-                for candidate in candidate_items
-                if isinstance(candidate, str)
-            ):
-                # The bare skill line was expanded into a verified
-                # "name: capability detail" entry — keep the elaboration,
-                # do not re-append the bare name.
-                continue
             else:
                 result[field].append(item)
     return result
@@ -1465,16 +1520,14 @@ def validate_confirmed_resume(
                 if isinstance(item, str)
             ]
             if field == "technicalSkills":
-                # A bare source skill ("Redis") survives as an elaboration
-                # ("Redis：高可用缓存……"), so coverage is prefix-plus-boundary
-                # rather than exact equality. Extras stay allowed for skills.
+                # Bare skills may survive as elaborations; detailed source
+                # sentences may survive as technology-anchored, high-similarity
+                # rewrites. Extras stay allowed for skills.
+                coverage = _technical_skill_coverage(source_raw, candidate_raw)
                 missing = Counter(
                     _normalized(item)
-                    for item in source_raw
-                    if not any(
-                        _skill_entry_covers(item, candidate)
-                        for candidate in candidate_raw
-                    )
+                    for item, covered in zip(source_raw, coverage, strict=True)
+                    if not covered
                 )
                 extras = Counter()
             else:

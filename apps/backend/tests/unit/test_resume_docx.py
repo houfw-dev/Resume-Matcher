@@ -311,6 +311,21 @@ def test_other_degree_branch_places_education_after_projects() -> None:
     )
 
 
+def test_single_line_multi_sentence_summary_exports_as_ordered_points() -> None:
+    data = _full_resume_data()
+    data["summary"] = "学习能力强，做事认真专注。团队协作高效，沟通清晰。抗压能力强，稳定推进任务落地"
+
+    document = _build_doc(data)
+    texts = _paragraph_texts(document)
+    summary_index = _heading_index(texts, "个人优势")
+
+    assert texts[summary_index + 1 : summary_index + 4] == [
+        "1. 学习能力强，做事认真专注。",
+        "2. 团队协作高效，沟通清晰。",
+        "3. 抗压能力强，稳定推进任务落地",
+    ]
+
+
 def test_work_header_is_four_columns_with_regular_weight() -> None:
     document = _build_doc(_full_resume_data())
     table = _table_with_cell(document, "某科技公司")

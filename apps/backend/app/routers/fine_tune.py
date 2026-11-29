@@ -31,6 +31,7 @@ from app.schemas.fine_tune import (
 from app.schemas.models import ResumeData
 from app.services.fine_tune import (
     _canonical_source,
+    apply_instruction_postprocessing,
     build_grounding_evidence,
     restrict_to_scope,
     run_fine_tune,
@@ -106,6 +107,7 @@ async def fine_tune_preview(
     scope_payload = {"kind": request.scope.kind, "targets": list(request.scope.targets)}
     stored_response = {
         "scope": scope_payload,
+        "instruction": request.instruction,
         "improved_data": improved_data,
         "diff_summary": (
             result.diff_summary.model_dump(mode="json")
@@ -173,6 +175,12 @@ async def _replay_or_validate_claim(
         candidate,
         scope_kind,
         list(scope.get("targets", [])),
+    )
+    scoped = apply_instruction_postprocessing(
+        scoped,
+        kind=scope_kind,
+        targets=list(scope.get("targets", [])),
+        instruction=str(registered.get("instruction") or ""),
     )
     canonical_echo = ResumeData.model_validate(improved_echo).model_dump()
     if scoped != canonical_echo:

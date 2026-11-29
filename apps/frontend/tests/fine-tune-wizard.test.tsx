@@ -8,6 +8,7 @@ import type {
 } from '@/components/builder/fine-tune/fine-tune-dialog';
 import { useFineTuneWizard } from '@/hooks/use-fine-tune-wizard';
 import type { FineTuneConfirmResponse, FineTunePreviewResponse } from '@/lib/api/fine-tune';
+import type { ResumeData } from '@/components/dashboard/resume-component';
 import type { TemplateSettings } from '@/lib/types/template-settings';
 
 const mocks = vi.hoisted(() => ({
@@ -36,7 +37,12 @@ vi.mock('@/lib/api/fine-tune', () => ({
 // The real paginator measures DOM nodes (ResizeObserver etc.); scope outline
 // behavior is covered via fine-tune-scope + heading matching unit tests.
 vi.mock('@/components/preview', () => ({
-  PaginatedPreview: () => <div data-testid="paginated-preview">preview stub</div>,
+  PaginatedPreview: ({ resumeData }: { resumeData: ResumeData }) => {
+    const summaryTitle = resumeData.sectionMeta?.find(
+      (section) => section.key === 'summary'
+    )?.displayName;
+    return <div data-testid="paginated-preview">{summaryTitle ?? 'preview stub'}</div>;
+  },
 }));
 
 const PREVIEW: FineTunePreviewResponse = {
@@ -478,6 +484,33 @@ describe('fine-tune wizard: preview', () => {
     expect(screen.getByText('fineTune.preview.changeModified')).toBeInTheDocument();
     expect(screen.getByText('Old bullet')).toBeInTheDocument();
     expect(screen.getByText('New bullet')).toBeInTheDocument();
+  });
+
+  it('localizes the stored default Summary title in the rendered preview', async () => {
+    mocks.previewFineTune.mockResolvedValueOnce({
+      ...PREVIEW,
+      improved_data: {
+        sectionMeta: [
+          {
+            id: 'summary',
+            key: 'summary',
+            displayName: 'Summary',
+            sectionType: 'text',
+            isDefault: true,
+            isVisible: true,
+            order: 0,
+          },
+        ],
+      } as FineTunePreviewResponse['improved_data'],
+    });
+    render(<Harness onApplied={vi.fn()} onError={vi.fn()} />);
+    fireEvent.click(screen.getByTestId('start-all'));
+    fireEvent.click(generateButton());
+
+    await waitFor(() => expect(screen.getByText('fineTune.preview.title')).toBeInTheDocument());
+
+    expect(screen.getByTestId('paginated-preview')).toHaveTextContent('resume.sections.summary');
+    expect(screen.getByTestId('paginated-preview')).not.toHaveTextContent('Summary');
   });
 
   it('bounds both tabs to a definite-height dialog so content scrolls above the footer', async () => {

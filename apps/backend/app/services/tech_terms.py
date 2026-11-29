@@ -56,6 +56,11 @@ def canonicalize_terms_in_text(value: Any) -> Any:
     return _TERM_RE.sub(lambda match: _CANONICAL_BY_LOWER[match.group(0).lower()], value)
 
 
+def tech_terms_in_text(value: str) -> frozenset[str]:
+    """Return recognized technology names, case-folded, without rewriting text."""
+    return frozenset(match.group(0).casefold() for match in _TERM_RE.finditer(value))
+
+
 def _canonicalize_rows(rows: Any) -> Any:
     if isinstance(rows, list):
         return [canonicalize_terms_in_text(row) for row in rows]

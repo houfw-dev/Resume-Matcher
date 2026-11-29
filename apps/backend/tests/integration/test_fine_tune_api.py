@@ -258,11 +258,12 @@ async def _preview(
     mock: AsyncMock,
     *,
     scope: dict[str, Any] | None = None,
+    instruction: str = "",
 ) -> dict[str, Any]:
     mock.return_value = candidate
     response = await client.post(
         f"/api/v1/resumes/{resume_id}/fine-tune/preview",
-        json={"scope": scope or {"kind": "all"}},
+        json={"scope": scope or {"kind": "all"}, "instruction": instruction},
     )
     assert response.status_code == 200, response.text
     return response.json()
@@ -304,6 +305,52 @@ async def test_confirm_overwrite_updates_resume_and_keeps_original_text(
     assert stored["original_markdown"] == ORIGINAL_MARKDOWN
     assert stored["is_master"] is True
     assert stored["title"] == "Jane Doe Resume"
+
+
+async def test_proficiency_sort_survives_preview_and_overwrite_replay(
+    isolated_db: Any,
+    sample_resume: dict[str, Any],
+    patch_complete_json: AsyncMock,
+) -> None:
+    source = _canonical(sample_resume)
+    source["additional"]["technicalSkills"] = [
+        "了解Docker基本使用",
+        "精通Java并发编程",
+        "熟练掌握MySQL底层原理，深入理解事务与索引",
+        "熟悉Netty线程模型",
+    ]
+    resume_id = await _seed_resume(isolated_db, source)
+    candidate = copy.deepcopy(source)
+    candidate["additional"]["technicalSkills"].reverse()
+    expected = [
+        "精通Java并发编程",
+        "熟练掌握MySQL底层原理，深入理解事务与索引",
+        "熟悉Netty线程模型",
+        "了解Docker基本使用",
+    ]
+
+    async with _client() as client:
+        preview = await _preview(
+            client,
+            resume_id,
+            candidate,
+            patch_complete_json,
+            instruction="专业技能按熟练程度由高及低排序",
+        )
+        assert preview["improved_data"]["additional"]["technicalSkills"] == expected
+        confirmed = await client.post(
+            f"/api/v1/resumes/{resume_id}/fine-tune/confirm",
+            json={
+                "preview_id": preview["preview_id"],
+                "improved_data": preview["improved_data"],
+                "mode": "overwrite",
+            },
+        )
+
+    assert confirmed.status_code == 200, confirmed.text
+    stored = await isolated_db.get_resume(resume_id)
+    assert stored is not None
+    assert stored["processed_data"]["additional"]["technicalSkills"] == expected
 
 
 async def test_confirm_copy_creates_child_with_inherited_evidence(

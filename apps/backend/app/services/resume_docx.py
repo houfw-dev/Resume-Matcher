@@ -834,8 +834,17 @@ def _format_date_range(value: Any) -> str:
 
 
 def _split_points(text: str) -> list[str]:
-    """Mirror splitPoints(): trimmed non-empty source lines."""
-    return [line.strip() for line in re.split(r"\r?\n", text) if line.strip()]
+    """Mirror splitPoints(): split source lines and complete sentences.
+
+    Terminal punctuation remains attached to its sentence. English periods
+    are not separators, preserving version numbers and abbreviations.
+    """
+    return [
+        point.strip()
+        for line in re.split(r"\r?\n", text)
+        for point in re.split(r"(?<=[。！？!?])\s*", line.strip())
+        if point.strip()
+    ]
 
 
 def _add_ordered_points(
@@ -961,7 +970,7 @@ def _add_description_blocks(
 
 
 def _add_text_block(document: Document, text: str) -> None:
-    """Render summary / custom text: per-line numbered list, prose stays prose."""
+    """Render summary / custom text as ordered points; lone prose stays prose."""
     points = _split_points(text)
     _add_ordered_points(document, points)
 
