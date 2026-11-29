@@ -253,7 +253,7 @@ describe('builder interview prep / JD match PDF downloads', () => {
     const Builder = await importBuilder();
     render(<Builder />);
 
-    const prepTab = await screen.findByRole('button', {
+    const prepTab = await screen.findByRole('tab', {
       name: 'builder.previewTabs.interviewPrep',
     });
     await act(async () => prepTab.click());
@@ -277,7 +277,7 @@ describe('builder interview prep / JD match PDF downloads', () => {
     const Builder = await importBuilder();
     render(<Builder />);
 
-    const jdTab = await screen.findByRole('button', { name: 'builder.previewTabs.jdMatch' });
+    const jdTab = await screen.findByRole('tab', { name: 'builder.previewTabs.jdMatch' });
     await waitFor(() => expect(jdTab).not.toBeDisabled());
     await act(async () => jdTab.click());
 
@@ -299,7 +299,7 @@ describe('builder interview prep / JD match PDF downloads', () => {
     const Builder = await importBuilder();
     render(<Builder />);
 
-    const outreachTab = await screen.findByRole('button', {
+    const outreachTab = await screen.findByRole('tab', {
       name: 'builder.previewTabs.outreach',
     });
     await act(async () => outreachTab.click());

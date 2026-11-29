@@ -346,6 +346,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
               ]}
               activeTab={tab}
               onTabChange={(id) => setTab(id as PreviewTab)}
+              panelId="fine-tune-preview-panel"
             />
           </div>
 
@@ -383,7 +384,12 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
             </div>
           )}
 
-          <div className="flex-1 min-h-0">
+          <div
+            id="fine-tune-preview-panel"
+            role="tabpanel"
+            aria-labelledby={`fine-tune-preview-panel-tab-${tab}`}
+            className="flex-1 min-h-0"
+          >
             {tab === 'rendered' ? (
               // Dialog has a definite height (h-[92vh]), so the h-full chain
               // resolves and PaginatedPreview scrolls inside this box.

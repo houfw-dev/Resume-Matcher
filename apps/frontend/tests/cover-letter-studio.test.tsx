@@ -90,7 +90,9 @@ describe('CoverLetterStudio', () => {
     render(<CoverLetterStudio resumeId="res-123" />);
 
     await screen.findByRole('button', { name: 'coverLetter.generate' });
-    const jdBox = screen.getByLabelText('coverLetter.studio.jobDescriptionLabel');
+    const jdBox = screen.getByRole('textbox', {
+      name: 'coverLetter.studio.jobDescriptionLabel',
+    });
     fireEvent.change(jdBox, { target: { value: '  Need FastAPI and ETL  ' } });
     fireEvent.click(screen.getByRole('button', { name: 'coverLetter.generate' }));
 
@@ -145,5 +147,28 @@ describe('CoverLetterStudio', () => {
     render(<CoverLetterStudio resumeId="res-123" />);
     fireEvent.click(await screen.findByRole('button', { name: 'coverLetter.studio.backToResume' }));
     expect(push).toHaveBeenCalledWith('/resumes/res-123');
+  });
+
+  it('keeps Enter inside both textareas without blocking other keys', async () => {
+    const onParentKeyDown = vi.fn();
+    render(
+      <div onKeyDown={onParentKeyDown}>
+        <CoverLetterStudio resumeId="res-123" />
+      </div>
+    );
+    await screen.findByRole('button', { name: 'coverLetter.generate' });
+
+    const jdBox = screen.getByRole('textbox', {
+      name: 'coverLetter.studio.jobDescriptionLabel',
+    });
+    const resultBox = screen.getByRole('textbox', {
+      name: 'coverLetter.studio.resultLabel',
+    });
+    fireEvent.keyDown(jdBox, { key: 'Enter' });
+    fireEvent.keyDown(resultBox, { key: 'Enter' });
+    expect(onParentKeyDown).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(jdBox, { key: 'a' });
+    expect(onParentKeyDown).toHaveBeenCalledTimes(1);
   });
 });

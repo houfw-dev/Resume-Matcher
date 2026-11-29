@@ -657,16 +657,16 @@ describe('standalone resume generation entry points', () => {
     const Builder = await importBuilder();
     render(<Builder />);
 
-    const coverTab = await screen.findByRole('button', {
+    const coverTab = await screen.findByRole('tab', {
       name: 'builder.previewTabs.coverLetter',
     });
-    const outreachTab = screen.getByRole('button', {
+    const outreachTab = screen.getByRole('tab', {
       name: 'builder.previewTabs.outreach',
     });
     expect(coverTab).not.toBeDisabled();
     expect(outreachTab).not.toBeDisabled();
     // JD matching fundamentally needs a stored job, so it stays locked.
-    expect(screen.getByRole('button', { name: 'builder.previewTabs.jdMatch' })).toBeDisabled();
+    expect(screen.getByRole('tab', { name: 'builder.previewTabs.jdMatch' })).toBeDisabled();
 
     // The empty state collapses the two-column split into one full-width
     // generation card, so a single generate button exists.
@@ -675,6 +675,22 @@ describe('standalone resume generation entry points', () => {
     await act(async () => prompts[0].click());
 
     await waitFor(() => expect(generateOutreachMessage).toHaveBeenCalledWith('a', ''));
+  });
+
+  it('writes tab navigation into the URL without dropping document context', async () => {
+    fetchResume.mockResolvedValue(response());
+    currentSearch = 'id=a&tab=resume&section=summary';
+    const Builder = await importBuilder();
+    render(<Builder />);
+
+    const coverTab = await screen.findByRole('tab', {
+      name: 'builder.previewTabs.coverLetter',
+    });
+    fireEvent.click(coverTab);
+
+    expect(push).toHaveBeenCalledWith('/builder?id=a&tab=cover-letter&section=summary', {
+      scroll: false,
+    });
   });
 
   it.each([

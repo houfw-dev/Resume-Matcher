@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "请先配置 API 密钥",
     "charactersCount": "{count} 字符",
     "matchScore": "匹配度",
+    "ats": {
+      "title": "ATS 得分详情",
+      "keyword_match": "关键词匹配",
+      "skills_coverage": "技能覆盖",
+      "section_completeness": "板块完整度",
+      "missingKeywords": "缺失关键词",
+      "injectableKeywords": "主简历已支持",
+      "recommendations": "优化建议"
+    },
     "suggestions": "建议",
     "keywords": "关键词建议",
     "footerTagline": "AI 驱动的优化引擎",

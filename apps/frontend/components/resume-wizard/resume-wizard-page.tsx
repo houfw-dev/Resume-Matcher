@@ -6,6 +6,7 @@ import PenLine from 'lucide-react/dist/esm/icons/pen-line';
 import Target from 'lucide-react/dist/esm/icons/target';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { PageHeader } from '@/components/ui/page-header';
 import { useStatusCache } from '@/lib/context/status-cache';
 import { useTranslations } from '@/lib/i18n';
 import {
@@ -195,53 +196,74 @@ export function ResumeWizardPage() {
   };
 
   return (
-    <main className="min-h-screen bg-background px-4 py-6 text-black md:px-8 md:py-10">
-      <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="grid gap-4">
-          <div className="flex items-center justify-between">
-            <h1 className="font-mono text-xs font-bold uppercase tracking-wider text-steel-grey">
-              {t('resumeWizard.title')}
-            </h1>
-            <Button type="button" variant="ghost" onClick={handleBackToDashboard}>
-              {t('resumeWizard.actions.backToDashboard')}
-            </Button>
-          </div>
+    <main className="min-h-[calc(100dvh-7rem)] bg-background font-sans text-ink lg:min-h-[calc(100dvh-4.5rem)]">
+      <PageHeader
+        eyebrow={t('resumeWizard.entry.kicker')}
+        title={t('resumeWizard.title')}
+        description={t('resumeWizard.entry.wizard.description')}
+        index="03"
+        actions={
+          <Button type="button" variant="ghost" onClick={handleBackToDashboard}>
+            {t('resumeWizard.actions.backToDashboard')}
+          </Button>
+        }
+      />
 
-          {draftStorageUnavailable && state.step !== 'complete' && (
-            <div className="border-2 border-warning bg-orange-50 p-4" role="alert">
+      {draftStorageUnavailable && state.step !== 'complete' && (
+        <div
+          className="border-b-2 border-warning bg-orange-100 px-5 py-4 sm:px-8 xl:px-12"
+          role="alert"
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-center">
+            <div className="min-w-0 flex-1">
               <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-700">
                 {t('resumeWizard.draftStorageUnavailable.title')}
               </p>
-              <p className="mt-1 font-sans text-sm">
+              <p className="mt-1 font-sans text-sm leading-6">
                 {t('resumeWizard.draftStorageUnavailable.description')}
               </p>
-              <Button
-                type="button"
-                variant="warning"
-                className="mt-3"
-                onClick={handleRetryDraftBackup}
-              >
-                {t('resumeWizard.actions.retryDraftBackup')}
-              </Button>
             </div>
-          )}
+            <Button
+              type="button"
+              variant="warning"
+              className="shrink-0 self-start"
+              onClick={handleRetryDraftBackup}
+            >
+              {t('resumeWizard.actions.retryDraftBackup')}
+            </Button>
+          </div>
+        </div>
+      )}
 
-          {errorKey && (
-            <div className="border-2 border-destructive bg-red-100 p-4" role="alert">
-              <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
-                {t('common.error')}
-              </p>
-              <p className="mt-1 font-sans text-sm">{t(errorKey)}</p>
-            </div>
-          )}
+      {errorKey && (
+        <div
+          className="border-b-2 border-destructive bg-red-100 px-5 py-4 sm:px-8 xl:px-12"
+          role="alert"
+        >
+          <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
+            {t('common.error')}
+          </p>
+          <p className="mt-1 font-sans text-sm leading-6">{t(errorKey)}</p>
+        </div>
+      )}
 
+      <div className="grid lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
           {state.step === 'complete' && createdResumeId ? (
-            <section className="border-2 border-success bg-white p-5 shadow-sw-lg md:p-8">
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-success">
+            <section className="px-5 py-8 sm:px-8 sm:py-12 xl:px-12 xl:py-16">
+              <div className="flex items-center gap-3">
+                <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-success" />
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                  {t('resumeWizard.sections.review')}
+                </p>
+              </div>
+              <h2 className="mt-6 max-w-3xl font-serif text-4xl font-bold leading-tight tracking-tight">
                 {t('resumeWizard.created.title')}
+              </h2>
+              <p className="mt-4 max-w-2xl font-sans text-base leading-7 text-ink-soft">
+                {t('resumeWizard.created.description')}
               </p>
-              <p className="mt-3 font-sans text-sm">{t('resumeWizard.created.description')}</p>
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-col gap-4 border-t border-black pt-6 sm:flex-row sm:flex-wrap">
                 <Button type="button" onClick={handleOpenCreated}>
                   <PenLine className="h-4 w-4" />
                   {t('resumeWizard.actions.openCreated')}

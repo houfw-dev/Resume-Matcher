@@ -7,11 +7,11 @@ import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right';
 import { useTranslations } from '@/lib/i18n';
 
 const externalLinkClass =
-  'inline-flex min-h-12 items-center gap-2 border-l border-black px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-primary hover:text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6';
+  'inline-flex min-h-12 items-center gap-2 border-l border-black px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6';
 
 export default function Hero() {
   const { t } = useTranslations();
-
+  const brand = `${t('home.brandLine1')}${t('home.brandLine2')}`;
   const steps = [
     {
       number: '01',
@@ -32,16 +32,15 @@ export default function Hero() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-ink lg:h-dvh lg:overflow-hidden">
-      <header className="flex shrink-0 items-stretch justify-between border-b border-black">
+      <header className="flex shrink-0 items-stretch justify-between border-b-2 border-black">
         <Link
           href="/"
+          aria-label={brand}
           className="flex items-center gap-3 px-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6 md:px-8"
         >
           <Image src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" />
-          <span className="font-mono text-xs font-bold uppercase leading-4 tracking-wider sm:text-sm">
-            Resume
-            <br />
-            Matcher
+          <span className="font-mono text-xs font-bold uppercase tracking-wider sm:text-sm">
+            {brand}
           </span>
         </Link>
 
@@ -67,95 +66,103 @@ export default function Hero() {
         </nav>
       </header>
 
-      <section
-        aria-labelledby="home-title"
-        className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12"
-      >
-        <div
-          role="region"
-          aria-label={t('home.brandLine1')}
-          tabIndex={0}
-          className="flex min-h-0 flex-col px-6 pb-12 pt-10 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 md:pb-16 md:pt-14 lg:col-span-7 lg:overflow-y-auto lg:px-12 lg:pb-8 lg:pt-12 xl:px-16"
+      <main className="flex min-h-0 flex-1 flex-col">
+        <section
+          aria-labelledby="home-title"
+          className="grid min-h-0 flex-1 grid-cols-1 lg:grid-cols-12"
         >
-          <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-wider text-ink">
-            <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
-            <span>{t('home.brandLine1')}</span>
-            <span aria-hidden="true">/</span>
-            <span>01</span>
-          </div>
-
-          <h1
-            id="home-title"
-            className="mt-10 font-serif text-[clamp(4rem,9vw,9.5rem)] font-bold leading-[0.98] tracking-[-0.045em] text-ink md:mt-10"
+          <div
+            role="region"
+            aria-label={brand}
+            tabIndex={0}
+            className="flex min-h-0 flex-col px-5 pb-10 pt-8 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 md:pb-12 md:pt-12 lg:col-span-8 lg:overflow-y-auto lg:px-12 lg:pb-8 lg:pt-10 xl:px-16"
           >
-            <span className="block">{t('home.brandLine1')}</span>
-            <span className="mt-2 block">{t('home.brandLine2')}</span>
-          </h1>
+            <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
+              <span>{t('home.workflowEyebrow')}</span>
+              <span aria-hidden="true">/</span>
+              <span>01</span>
+            </div>
 
-          <p className="mt-8 max-w-xl font-sans text-lg leading-8 text-ink-soft md:mt-8 md:text-xl md:leading-9">
-            {t('home.tagline')}
-          </p>
-
-          <div className="mt-12 lg:mt-auto lg:pt-10">
-            <Link
-              href="/dashboard"
-              className="inline-flex w-full items-center justify-between gap-10 border-2 border-black bg-primary px-6 py-4 font-mono text-sm font-bold uppercase tracking-wider text-background shadow-sw-default hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:min-w-64 sm:px-8"
+            <h1
+              id="home-title"
+              className="mt-8 font-serif text-[clamp(4rem,8.5vw,8.5rem)] font-bold leading-[0.94] tracking-[-0.055em] text-ink lg:mt-6"
             >
-              <span>{t('home.launchApp')}</span>
-              <ArrowRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
-            </Link>
-          </div>
-        </div>
+              <span className="block">{t('home.brandLine1')}</span>
+              <span className="mt-2 block">{t('home.brandLine2')}</span>
+            </h1>
 
-        <div
-          role="region"
-          aria-label={t('home.workflowEyebrow')}
-          tabIndex={0}
-          className="flex min-h-0 flex-col border-t border-black bg-ink px-6 pb-8 pt-8 text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 md:pb-10 md:pt-10 lg:col-span-5 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-10 lg:pb-8 lg:pt-8 xl:px-12"
-        >
-          <div className="flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-wider">
-            <span>{t('home.workflowEyebrow')}</span>
-            <span aria-hidden="true">02 — 04</span>
-          </div>
-
-          <h2 className="mt-8 max-w-md font-serif text-4xl font-bold leading-tight md:text-5xl">
-            <span className="block">{t('home.workflowTitleLine1')}</span>
-            <span className="block">{t('home.workflowTitleLine2')}</span>
-          </h2>
-          <p className="mt-6 max-w-md font-sans text-base leading-7">
-            {t('home.workflowDescription')}
-          </p>
-
-          <ol className="mt-8 border-t border-background">
-            {steps.map((step) => (
-              <li
-                key={step.number}
-                className="grid grid-cols-[2.5rem_1fr] gap-4 border-b border-background py-4"
+            <div className="mt-8 grid gap-8 border-t border-black pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:mt-6">
+              <p className="max-w-xl font-sans text-lg leading-8 text-ink-soft md:text-xl md:leading-9">
+                {t('home.tagline')}
+              </p>
+              <p
+                aria-hidden="true"
+                className="font-mono text-xs uppercase tracking-wider text-steel-grey md:pb-1"
               >
-                <span className="pt-1 font-mono text-xs font-bold tracking-wider">
-                  {step.number}
-                </span>
-                <div>
-                  <h3 className="font-serif text-2xl font-bold">{step.title}</h3>
-                  <p className="mt-1 font-sans text-sm leading-6">{step.description}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+                CV / JD / PDF
+              </p>
+            </div>
+
+            <div className="mt-10 lg:mt-auto lg:pt-8">
+              <Link
+                href="/dashboard"
+                className="inline-flex w-full items-center justify-between gap-10 border-2 border-black bg-primary px-6 py-4 font-mono text-sm font-bold uppercase tracking-wider text-white shadow-sw-default transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:min-w-72 sm:px-8"
+              >
+                <span>{t('home.launchApp')}</span>
+                <ArrowRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
+              </Link>
+            </div>
+          </div>
 
           <div
-            aria-hidden="true"
-            className="mt-auto flex items-center justify-between gap-6 border-b border-background pb-4 pt-8 font-mono text-2xl font-bold uppercase tracking-wider"
+            role="region"
+            aria-label={t('home.workflowEyebrow')}
+            tabIndex={0}
+            className="flex min-h-0 flex-col border-t-2 border-black bg-secondary px-5 pb-8 pt-8 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 lg:col-span-4 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-8 lg:pb-8 lg:pt-10 xl:px-10"
           >
-            <span>CV</span>
-            <ArrowRight className="h-8 w-8" strokeWidth={1.25} />
-            <span>JD</span>
-          </div>
-        </div>
-      </section>
+            <div className="flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+              <span>{t('home.workflowEyebrow')}</span>
+              <span aria-hidden="true">02 — 04</span>
+            </div>
 
-      <footer className="grid shrink-0 grid-cols-1 gap-2 border-t border-black px-4 py-4 font-mono text-[11px] font-bold uppercase tracking-wider sm:px-6 md:grid-cols-3 md:items-center md:px-8">
-        <span>Resume Matcher</span>
+            <h2 className="mt-8 max-w-md font-serif text-4xl font-bold leading-[1.08] tracking-[-0.03em] md:text-5xl lg:mt-6 lg:text-4xl xl:text-5xl">
+              <span className="block">{t('home.workflowTitleLine1')}</span>
+              <span className="block">{t('home.workflowTitleLine2')}</span>
+            </h2>
+            <p className="mt-5 max-w-md font-sans text-base leading-7 text-ink-soft">
+              {t('home.workflowDescription')}
+            </p>
+
+            <ol className="mt-8 border-t-2 border-black">
+              {steps.map((step) => (
+                <li
+                  key={step.number}
+                  className="grid grid-cols-[3rem_1fr] gap-4 border-b border-black py-4"
+                >
+                  <span className="pt-1 font-mono text-xs font-bold tabular-nums text-primary">
+                    {step.number}
+                  </span>
+                  <div>
+                    <h3 className="font-serif text-2xl font-bold leading-tight">{step.title}</h3>
+                    <p className="mt-1 font-sans text-sm leading-6 text-ink-soft">
+                      {step.description}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="mt-auto flex items-center justify-between gap-4 pt-6 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+              <span>{brand}</span>
+              <ArrowRight aria-hidden="true" className="h-5 w-5 text-primary" strokeWidth={1.5} />
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="grid shrink-0 grid-cols-1 gap-2 border-t border-black px-4 py-4 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft sm:px-6 md:grid-cols-3 md:items-center md:px-8">
+        <span>{brand}</span>
         <span className="md:text-center">{t('home.footerNote')}</span>
         <span aria-hidden="true" className="md:text-right">
           CV — JD — PDF

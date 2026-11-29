@@ -43,103 +43,112 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
   return (
     <aside
       aria-label={t('resumeWizard.preview.label')}
-      className="border-2 border-black bg-white p-5 shadow-[4px_4px_0px_0px_#000000]"
+      className="min-w-0 border-t border-black bg-secondary lg:sticky lg:top-[72px] lg:col-span-4 lg:max-h-[calc(100dvh-72px)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-t-0"
     >
-      <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
-        {t('resumeWizard.preview.label')}
-      </p>
+      <div className="flex items-center gap-3 border-b border-black px-5 py-4 sm:px-6">
+        <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
+        <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+          {t('resumeWizard.preview.label')}
+        </p>
+      </div>
 
-      {!hasAnyContent ? (
-        <p className="mt-6 font-sans text-sm text-steel-grey">{t('resumeWizard.preview.empty')}</p>
-      ) : (
-        <div className="mt-3 space-y-5">
-          <div>
-            <h2 className="font-serif text-2xl font-bold leading-tight">
-              {personalInfo.name?.trim() || t('resumeWizard.preview.unnamed')}
-            </h2>
-            {personalInfo.title?.trim() && (
-              <p className="font-sans text-sm text-steel-grey">{personalInfo.title}</p>
+      <div className="px-5 py-6 sm:px-6 sm:py-8">
+        {!hasAnyContent ? (
+          <p className="max-w-sm font-sans text-sm leading-6 text-ink-soft">
+            {t('resumeWizard.preview.empty')}
+          </p>
+        ) : (
+          <div className="space-y-6">
+            <div>
+              <h2 className="break-words font-serif text-3xl font-bold leading-tight tracking-tight">
+                {personalInfo.name?.trim() || t('resumeWizard.preview.unnamed')}
+              </h2>
+              {personalInfo.title?.trim() && (
+                <p className="mt-1 font-sans text-sm leading-6 text-ink-soft">
+                  {personalInfo.title}
+                </p>
+              )}
+            </div>
+
+            {experience.length > 0 && (
+              <section>
+                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                  {t('resumeWizard.preview.experience')}
+                </h3>
+                {experience.map((item) => (
+                  <div key={item.id} className="mt-3">
+                    <p className="font-sans text-sm font-bold leading-6">
+                      {[item.title, item.company].filter(Boolean).join(' · ')}
+                    </p>
+                    {item.years?.trim() && (
+                      <p className="mt-1 font-mono text-xs text-steel-grey">{item.years}</p>
+                    )}
+                    <ul className="mt-2 list-none space-y-1">
+                      {(item.description ?? []).map((line, index) => (
+                        <li key={index} className="font-sans text-sm leading-6 text-ink-soft">
+                          {line}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </section>
+            )}
+
+            {projects.length > 0 && (
+              <section>
+                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                  {t('resumeWizard.preview.projects')}
+                </h3>
+                {projects.map((item) => (
+                  <p key={item.id} className="mt-3 font-sans text-sm font-bold leading-6">
+                    {item.name}
+                  </p>
+                ))}
+              </section>
+            )}
+
+            {education.length > 0 && (
+              <section>
+                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                  {t('resumeWizard.preview.education')}
+                </h3>
+                {education.map((item) => (
+                  <p key={item.id} className="mt-3 font-sans text-sm leading-6">
+                    {[item.degree, item.institution].filter(Boolean).join(' · ')}
+                  </p>
+                ))}
+              </section>
+            )}
+
+            {skills.length > 0 && (
+              <section>
+                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                  {t('resumeWizard.preview.skills')}
+                </h3>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {skills.map((skill) => {
+                    const isNew = inferredKeys.has(skill.toLowerCase());
+                    return (
+                      <span
+                        key={skill}
+                        className={
+                          isNew
+                            ? 'max-w-full break-words border border-success bg-background px-2 py-1 font-mono text-xs text-ink'
+                            : 'max-w-full break-words border border-black bg-background px-2 py-1 font-mono text-xs'
+                        }
+                      >
+                        {skill}
+                        {isNew && <span aria-hidden="true"> ✓</span>}
+                      </span>
+                    );
+                  })}
+                </div>
+              </section>
             )}
           </div>
-
-          {experience.length > 0 && (
-            <section>
-              <p className="border-b border-black pb-1 font-mono text-xs font-bold uppercase tracking-wider">
-                {t('resumeWizard.preview.experience')}
-              </p>
-              {experience.map((item) => (
-                <div key={item.id} className="mt-2">
-                  <p className="font-sans text-sm font-bold">
-                    {[item.title, item.company].filter(Boolean).join(' · ')}
-                  </p>
-                  {item.years?.trim() && (
-                    <p className="font-mono text-xs text-steel-grey">{item.years}</p>
-                  )}
-                  <ul className="mt-1 list-none space-y-1">
-                    {(item.description ?? []).map((line, index) => (
-                      <li key={index} className="font-sans text-xs leading-snug">
-                        {line}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </section>
-          )}
-
-          {projects.length > 0 && (
-            <section>
-              <p className="border-b border-black pb-1 font-mono text-xs font-bold uppercase tracking-wider">
-                {t('resumeWizard.preview.projects')}
-              </p>
-              {projects.map((item) => (
-                <p key={item.id} className="mt-2 font-sans text-sm font-bold">
-                  {item.name}
-                </p>
-              ))}
-            </section>
-          )}
-
-          {education.length > 0 && (
-            <section>
-              <p className="border-b border-black pb-1 font-mono text-xs font-bold uppercase tracking-wider">
-                {t('resumeWizard.preview.education')}
-              </p>
-              {education.map((item) => (
-                <p key={item.id} className="mt-2 font-sans text-sm">
-                  {[item.degree, item.institution].filter(Boolean).join(' · ')}
-                </p>
-              ))}
-            </section>
-          )}
-
-          {skills.length > 0 && (
-            <section>
-              <p className="border-b border-black pb-1 font-mono text-xs font-bold uppercase tracking-wider">
-                {t('resumeWizard.preview.skills')}
-              </p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                {skills.map((skill) => {
-                  const isNew = inferredKeys.has(skill.toLowerCase());
-                  return (
-                    <span
-                      key={skill}
-                      className={
-                        isNew
-                          ? 'border border-success bg-background px-2 py-1 font-mono text-xs text-success'
-                          : 'border border-black bg-background px-2 py-1 font-mono text-xs'
-                      }
-                    >
-                      {skill}
-                      {isNew && <span aria-hidden="true"> ✓</span>}
-                    </span>
-                  );
-                })}
-              </div>
-            </section>
-          )}
-        </div>
-      )}
+        )}
+      </div>
     </aside>
   );
 }

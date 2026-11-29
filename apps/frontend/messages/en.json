@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "Configure API Key First",
     "charactersCount": "{count} chars",
     "matchScore": "Match Score",
+    "ats": {
+      "title": "ATS score breakdown",
+      "keyword_match": "Keyword match",
+      "skills_coverage": "Skills coverage",
+      "section_completeness": "Section completeness",
+      "missingKeywords": "Missing keywords",
+      "injectableKeywords": "Supported by your master resume",
+      "recommendations": "Recommendations"
+    },
     "suggestions": "Suggestions",
     "keywords": "Keywords to Include",
     "footerTagline": "AI-POWERED OPTIMIZATION ENGINE",

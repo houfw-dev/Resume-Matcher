@@ -46,7 +46,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'whitespace-nowrap text-sm font-medium font-mono uppercase tracking-wide',
       // Transitions — only the properties that actually change on hover/active.
       // Avoids the perf footgun of `transition-all` and matches Swiss "snap" feel.
-      'transition-[transform,box-shadow,background-color] duration-100 ease-out',
+      'transition-[transform,box-shadow,background-color,color] duration-150 ease-out',
       // Focus state - sharp blue ring (not soft glow)
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
       // Disabled state
@@ -105,7 +105,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // WARNING - Alert Orange (#F97316 / orange-500)
       // Use for: Reset, Clear, Undo, Caution actions
       warning: cn(
-        'bg-warning text-white',
+        'bg-warning text-black',
         'border border-black',
         'shadow-sw-sm',
         'hover:bg-orange-600',

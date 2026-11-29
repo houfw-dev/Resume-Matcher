@@ -50,12 +50,17 @@ function emptyColumns(): ApplicationColumns {
 }
 
 export function KanbanBoard() {
+  const { t } = useTranslations();
   // useSearchParams requires a Suspense boundary (static-render bail-out).
   return (
     <Suspense
       fallback={
-        <div className="flex flex-1 items-center justify-center">
-          <Loader2 className="h-6 w-6 animate-spin text-steel-grey" />
+        <div
+          role="status"
+          className="flex flex-1 items-center gap-3 px-4 py-8 font-mono text-xs uppercase tracking-wide text-ink-soft md:px-8"
+        >
+          <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
+          {t('common.loading')}
         </div>
       }
     >
@@ -245,70 +250,86 @@ function KanbanBoardContent() {
   const showScrollControls = visibleCount > 0 && (canScrollLeft || canScrollRight);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      {/* Header — mirrors the dashboard canvas header */}
-      <div className="flex shrink-0 flex-col gap-4 border-b border-black p-6 md:flex-row md:items-center md:justify-between md:p-8">
-        <div>
-          <h1 className="font-serif text-3xl font-bold uppercase tracking-tight text-ink md:text-4xl">
+    <div className="flex w-full flex-col lg:min-h-0 lg:flex-1">
+      <header className="flex shrink-0 flex-col gap-6 border-b-2 border-black px-4 py-6 md:px-8 lg:flex-row lg:items-end lg:justify-between">
+        <div className="max-w-2xl">
+          <h1 className="font-serif text-4xl font-bold leading-tight tracking-tight text-ink md:text-5xl">
             {t('tracker.title')}
           </h1>
-          <p className="mt-2 font-mono text-xs uppercase tracking-wide text-ink-soft">
+          <p className="mt-2 max-w-xl font-sans text-sm leading-6 text-ink-soft md:text-base">
             {t('tracker.subtitle')}
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={() => setManageOpen(true)}>
-            <Settings className="h-4 w-4" />
+        <div className="flex flex-wrap items-center gap-3 md:justify-end">
+          <Button
+            variant="outline"
+            onClick={() => setManageOpen(true)}
+            className="order-2 min-h-11 flex-1 sm:flex-none md:order-1 lg:min-h-10"
+          >
+            <Settings aria-hidden="true" className="h-4 w-4" />
             {t('tracker.manage')}
           </Button>
           {showScrollControls && (
-            <div className="flex items-center">
+            <div className="order-3 flex items-center md:order-2">
               <button
                 type="button"
                 aria-label={t('tracker.scroll.prev')}
                 onClick={() => scrollByColumn(-1)}
                 disabled={!canScrollLeft}
-                className="flex h-10 w-10 items-center justify-center border border-black bg-background text-ink shadow-sw-xs transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:pointer-events-none disabled:opacity-30"
+                className="flex h-11 w-11 items-center justify-center border border-black bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft aria-hidden="true" className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 aria-label={t('tracker.scroll.next')}
                 onClick={() => scrollByColumn(1)}
                 disabled={!canScrollRight}
-                className="-ml-px flex h-10 w-10 items-center justify-center border border-black bg-background text-ink shadow-sw-xs transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none disabled:pointer-events-none disabled:opacity-30"
+                className="-ml-px flex h-11 w-11 items-center justify-center border border-black bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
             </div>
           )}
-          <Button onClick={() => setManualAddOpen(true)}>
-            <Plus className="h-4 w-4" />
+          <Button
+            onClick={() => setManualAddOpen(true)}
+            className="order-1 min-h-11 w-full sm:w-auto md:order-3 lg:min-h-10"
+          >
+            <Plus aria-hidden="true" className="h-4 w-4" />
             {t('tracker.addApplication')}
           </Button>
         </div>
-      </div>
+      </header>
 
       {error && (
-        <div className="shrink-0 border-b border-black bg-background px-6 py-3 font-mono text-xs text-destructive md:px-8">
+        <div
+          role="alert"
+          className="flex shrink-0 items-center gap-3 border-b border-black bg-background px-4 py-3 font-mono text-xs uppercase tracking-wide text-destructive md:px-8"
+        >
+          <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-destructive" />
           {error}
         </div>
       )}
 
       {isFilterActive && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-black bg-paper-tint px-6 py-2 md:px-8">
-          <p className="font-mono text-xs uppercase tracking-wide text-ink-soft">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-black bg-paper-tint px-4 py-3 md:px-8">
+          <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-ink">
+            <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
             {t('tracker.filter.banner')}
           </p>
-          <Button variant="outline" size="sm" onClick={() => router.push('/tracker')}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => router.push('/tracker')}
+            className="min-h-11 sm:min-h-8"
+          >
             {t('tracker.filter.clear')}
           </Button>
         </div>
       )}
 
       {selectedIds.size > 0 && (
-        <div className="shrink-0 border-b border-black px-6 py-3 md:px-8">
+        <div className="shrink-0 border-b border-black bg-paper-tint px-4 py-3 md:px-8">
           <BulkActionBar
             selectedCount={selectedIds.size}
             onMove={handleBulkMove}
@@ -320,36 +341,62 @@ function KanbanBoardContent() {
 
       {/* Board — flexes to fill the remaining canvas height; columns scroll
           horizontally as a group and vertically within each stage. */}
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex flex-col lg:min-h-0 lg:flex-1">
         {loading ? (
-          <div className="flex flex-1 items-center justify-center">
-            <Loader2 className="h-6 w-6 animate-spin text-steel-grey" />
+          <div
+            role="status"
+            className="flex flex-1 items-center gap-3 px-4 py-8 font-mono text-xs uppercase tracking-wide text-ink-soft md:px-8"
+          >
+            <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />
+            {t('common.loading')}
           </div>
         ) : isEmpty ? (
-          <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-            <p className="font-serif text-lg text-ink">{t('tracker.empty.title')}</p>
-            <p className="mt-1 font-mono text-xs text-ink-soft">{t('tracker.empty.description')}</p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => setManualAddOpen(true)}>
-                <Plus className="h-4 w-4" />
-                {t('tracker.addApplication')}
-              </Button>
-              <Button variant="outline" onClick={() => router.push('/dashboard')}>
-                {t('tracker.empty.goDashboard')}
-              </Button>
+          <div className="flex flex-1 flex-col px-4 py-12 md:px-8 md:py-16">
+            <div className="max-w-xl border-t-2 border-black pt-6">
+              <p className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">
+                {t('tracker.empty.title')}
+              </p>
+              <p className="mt-3 max-w-lg font-sans text-sm leading-6 text-ink-soft">
+                {t('tracker.empty.description')}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setManualAddOpen(true)}
+                  className="min-h-11"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" />
+                  {t('tracker.addApplication')}
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => router.push('/dashboard')}
+                  className="min-h-11"
+                >
+                  {t('tracker.empty.goDashboard')}
+                </Button>
+              </div>
             </div>
           </div>
         ) : isFilteredEmpty ? (
-          <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-            <p className="font-serif text-lg text-ink">{t('tracker.filter.emptyTitle')}</p>
-            <p className="mt-1 font-mono text-xs text-ink-soft">
-              {t('tracker.filter.emptyDescription')}
-            </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <Button onClick={() => setManualAddOpen(true)}>
-                <Plus className="h-4 w-4" />
-                {t('tracker.addApplication')}
-              </Button>
+          <div className="flex flex-1 flex-col px-4 py-12 md:px-8 md:py-16">
+            <div className="max-w-xl border-t-2 border-primary pt-6">
+              <p className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">
+                {t('tracker.filter.emptyTitle')}
+              </p>
+              <p className="mt-3 max-w-lg font-sans text-sm leading-6 text-ink-soft">
+                {t('tracker.filter.emptyDescription')}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Button
+                  variant="outline"
+                  onClick={() => setManualAddOpen(true)}
+                  className="min-h-11"
+                >
+                  <Plus aria-hidden="true" className="h-4 w-4" />
+                  {t('tracker.addApplication')}
+                </Button>
+              </div>
             </div>
           </div>
         ) : (
@@ -358,12 +405,12 @@ function KanbanBoardContent() {
             collisionDetection={closestCorners}
             onDragEnd={handleDragEnd}
           >
-            <div ref={scrollRef} className="flex min-h-0 flex-1 overflow-x-auto">
+            <div ref={scrollRef} className="flex overflow-x-auto lg:min-h-0 lg:flex-1">
               {visibleStatuses.map((status, index) => (
                 <div
                   key={status}
                   data-column={status}
-                  className={`flex ${
+                  className={`flex w-80 shrink-0 ${
                     index < visibleStatuses.length - 1 ? 'border-r border-black' : ''
                   }`}
                 >
@@ -386,27 +433,34 @@ function KanbanBoardContent() {
       {/* Stage rail — an always-visible map of every stage (with counts) so
           off-screen sections are never lost; click a stage to jump to it. */}
       {visibleCount > 0 && (
-        <div className="flex shrink-0 items-center gap-3 overflow-x-auto border-t border-black bg-paper-tint px-6 py-2 md:px-8">
-          {canScrollRight && (
-            <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wide text-primary">
-              {t('tracker.scroll.hint')}
-              <ChevronRight className="h-3.5 w-3.5" />
-            </span>
-          )}
-          <div className="flex items-center gap-2">
-            {visibleStatuses.map((status) => (
-              <button
-                key={status}
-                type="button"
-                onClick={() => scrollToColumn(status)}
-                className="flex shrink-0 items-center gap-1.5 border border-black bg-background px-2 py-1 font-mono text-[11px] uppercase tracking-wide text-ink-soft shadow-sw-xs transition-all hover:translate-x-[1px] hover:translate-y-[1px] hover:text-primary hover:shadow-none"
-              >
-                {t(`tracker.columns.${status}`)}
-                <span className="text-steel-grey">{displayColumns[status].length}</span>
-              </button>
-            ))}
+        <nav
+          aria-label={t('tracker.title')}
+          className="shrink-0 overflow-x-auto border-t-2 border-black bg-paper-tint px-4 py-3 md:px-8"
+        >
+          <div className="flex min-w-max items-center gap-4">
+            {canScrollRight && (
+              <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wide text-primary">
+                {t('tracker.scroll.hint')}
+                <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
+              </span>
+            )}
+            <div className="flex items-stretch border border-black bg-background shadow-sw-xs">
+              {visibleStatuses.map((status) => (
+                <button
+                  key={status}
+                  type="button"
+                  onClick={() => scrollToColumn(status)}
+                  className="flex min-h-11 shrink-0 items-center gap-2 border-r border-black px-3 py-2 font-mono text-[11px] uppercase tracking-wide text-ink last:border-r-0 hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary lg:min-h-9"
+                >
+                  {t(`tracker.columns.${status}`)}
+                  <span className="font-bold tabular-nums text-ink-soft">
+                    {displayColumns[status].length}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        </nav>
       )}
 
       <CardDetailModal

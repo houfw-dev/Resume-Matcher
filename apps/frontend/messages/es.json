@@ -634,6 +634,15 @@
     "analyzeJob": "Analizar Trabajo",
     "generateTailored": "Generar CV Personalizado",
     "matchScore": "Puntuación de Coincidencia",
+    "ats": {
+      "title": "Desglose de puntuación ATS",
+      "keyword_match": "Coincidencia de palabras clave",
+      "skills_coverage": "Cobertura de habilidades",
+      "section_completeness": "Integridad de secciones",
+      "missingKeywords": "Palabras clave faltantes",
+      "injectableKeywords": "Respaldadas por tu currículum principal",
+      "recommendations": "Recomendaciones"
+    },
     "suggestions": "Sugerencias",
     "keywords": "Palabras Clave a Incluir",
     "setupRequiredTitle": "[ CONFIGURACIÓN REQUERIDA ]",

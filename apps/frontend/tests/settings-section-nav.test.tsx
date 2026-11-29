@@ -59,7 +59,7 @@ describe('SettingsSectionNav', () => {
     vi.restoreAllMocks();
   });
 
-  it('renders one tab per whitelisted section with status active by default', () => {
+  it('renders one navigation button per whitelisted section with status current by default', () => {
     render(<SettingsSectionNav />);
     for (const id of SETTINGS_SECTION_IDS) {
       const labelKey =
@@ -75,11 +75,20 @@ describe('SettingsSectionNav', () => {
       expect(screen.getByRole('button', { name: labelKey })).toBeDefined();
     }
     const statusTab = screen.getByRole('button', { name: 'settings.systemStatus.title' });
-    expect(statusTab.className).toContain('font-bold');
+    expect(statusTab).toHaveAttribute('aria-current', 'location');
     expect(
-      screen.getByRole('button', { name: 'settings.llmConfigurationTitle' }).className
-    ).not.toContain('font-bold');
+      screen.getByRole('button', { name: 'settings.llmConfigurationTitle' })
+    ).not.toHaveAttribute('aria-current');
+    expect(screen.queryAllByRole('tab')).toHaveLength(0);
     expect(screen.getByRole('navigation', { name: 'settings.nav.label' })).toBeDefined();
+  });
+
+  it('sticks below the workspace bar while keeping a natural mobile height', () => {
+    render(<SettingsSectionNav />);
+    const nav = screen.getByRole('navigation', { name: 'settings.nav.label' });
+
+    expect(nav).toHaveClass('sticky', 'top-28', 'lg:top-[72px]');
+    expect(nav).not.toHaveClass('h-[72px]');
   });
 
   it('clicking a tab pushes the hash, scrolls the section and marks it active', () => {
@@ -91,7 +100,7 @@ describe('SettingsSectionNav', () => {
     expect(
       scrollSpy.mock.instances.some((el) => (el as HTMLElement).id === sectionAnchorId('llm'))
     ).toBe(true);
-    expect(llmTab.className).toContain('font-bold');
+    expect(llmTab).toHaveAttribute('aria-current', 'location');
   });
 
   it('deep-links to the section named in the initial hash', () => {
@@ -99,7 +108,7 @@ describe('SettingsSectionNav', () => {
     render(<SettingsSectionNav />);
 
     const contentTab = screen.getByRole('button', { name: 'settings.contentGeneration.title' });
-    expect(contentTab.className).toContain('font-bold');
+    expect(contentTab).toHaveAttribute('aria-current', 'location');
     expect(
       scrollSpy.mock.instances.some((el) => (el as HTMLElement).id === sectionAnchorId('content'))
     ).toBe(true);
@@ -110,8 +119,9 @@ describe('SettingsSectionNav', () => {
     render(<SettingsSectionNav />);
 
     expect(scrollSpy).not.toHaveBeenCalled();
-    expect(screen.getByRole('button', { name: 'settings.systemStatus.title' }).className).toContain(
-      'font-bold'
+    expect(screen.getByRole('button', { name: 'settings.systemStatus.title' })).toHaveAttribute(
+      'aria-current',
+      'location'
     );
   });
 
@@ -120,8 +130,9 @@ describe('SettingsSectionNav', () => {
     window.history.pushState(null, '', '#danger');
     fireEvent.popState(window);
 
-    expect(screen.getByRole('button', { name: 'settings.dangerZone' }).className).toContain(
-      'font-bold'
+    expect(screen.getByRole('button', { name: 'settings.dangerZone' })).toHaveAttribute(
+      'aria-current',
+      'location'
     );
     expect(
       scrollSpy.mock.instances.some((el) => (el as HTMLElement).id === sectionAnchorId('danger'))
@@ -136,12 +147,13 @@ describe('SettingsSectionNav', () => {
     SECTION_TOPS.content = 320;
     fireEvent.scroll(sectionEls.content);
 
-    expect(
-      screen.getByRole('button', { name: 'settings.llmConfigurationTitle' }).className
-    ).toContain('font-bold');
-    expect(
-      screen.getByRole('button', { name: 'settings.systemStatus.title' }).className
-    ).not.toContain('font-bold');
+    expect(screen.getByRole('button', { name: 'settings.llmConfigurationTitle' })).toHaveAttribute(
+      'aria-current',
+      'location'
+    );
+    expect(screen.getByRole('button', { name: 'settings.systemStatus.title' })).not.toHaveAttribute(
+      'aria-current'
+    );
   });
 
   it('does not throw when scrollIntoView is unavailable (jsdom-style environment)', () => {

@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "Configure a Chave de API Primeiro",
     "charactersCount": "{count} caracteres",
     "matchScore": "Pontuação de Correspondência",
+    "ats": {
+      "title": "Detalhamento da pontuação ATS",
+      "keyword_match": "Correspondência de palavras-chave",
+      "skills_coverage": "Cobertura de habilidades",
+      "section_completeness": "Integridade das seções",
+      "missingKeywords": "Palavras-chave ausentes",
+      "injectableKeywords": "Confirmadas no currículo principal",
+      "recommendations": "Recomendações"
+    },
     "suggestions": "Sugestões",
     "keywords": "Palavras-Chave a Incluir",
     "footerTagline": "MECANISMO DE OTIMIZAÇÃO POWERED BY IA",

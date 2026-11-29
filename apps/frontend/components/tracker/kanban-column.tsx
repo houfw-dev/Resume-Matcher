@@ -32,12 +32,20 @@ export function KanbanColumn({
   const { setNodeRef, isOver } = useDroppable({ id: `column:${status}` });
 
   return (
-    <div className="flex h-full w-80 shrink-0 flex-col p-3">
-      <div className="mb-2 flex items-center justify-between border-b-2 border-black pb-1">
-        <h2 className="font-mono text-xs font-bold uppercase tracking-wide text-ink">
+    <section
+      className="flex w-full flex-col px-3 py-4 lg:h-full"
+      aria-labelledby={`column-${status}`}
+    >
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3 border-b-2 border-black px-1 pb-2">
+        <h2
+          id={`column-${status}`}
+          className="font-mono text-xs font-bold uppercase tracking-wider text-ink"
+        >
           {t(`tracker.columns.${status}`)}
         </h2>
-        <span className="font-mono text-xs text-steel-grey">{applications.length}</span>
+        <span className="font-mono text-xs font-bold tabular-nums text-ink">
+          {String(applications.length).padStart(2, '0')}
+        </span>
       </div>
 
       <SortableContext
@@ -46,10 +54,12 @@ export function KanbanColumn({
       >
         <div
           ref={setNodeRef}
-          className={`flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-1 ${isOver ? 'bg-paper-tint' : ''}`}
+          className={`flex min-h-24 flex-col gap-3 overflow-visible p-1 pb-3 lg:min-h-0 lg:flex-1 lg:overflow-y-auto ${
+            isOver ? 'bg-paper-tint outline outline-1 outline-primary' : ''
+          }`}
         >
           {applications.length === 0 ? (
-            <p className="px-2 py-6 text-center font-mono text-xs text-steel-grey">
+            <p className="px-2 py-6 text-left font-mono text-[11px] uppercase tracking-wide text-ink-soft">
               {t('tracker.columns.empty')}
             </p>
           ) : (
@@ -70,6 +80,6 @@ export function KanbanColumn({
           )}
         </div>
       </SortableContext>
-    </div>
+    </section>
   );
 }

@@ -65,39 +65,54 @@ export function QuestionCard({
   };
 
   return (
-    <section className="border-2 border-black bg-white shadow-sw-lg">
-      <div
-        className="flex gap-1 border-b-2 border-black p-2"
-        role="progressbar"
-        aria-valuemin={0}
-        aria-valuemax={totalSegments}
-        aria-valuenow={progress.current}
-      >
-        {Array.from({ length: totalSegments }).map((_, index) => (
-          <span
-            key={index}
-            className={
-              index < progress.current
-                ? 'h-1.5 flex-1 border border-black bg-black'
-                : 'h-1.5 flex-1 border border-black bg-white'
-            }
-          />
-        ))}
+    <section className="min-h-full bg-background">
+      <div className="border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
+              {sectionLabel}
+            </p>
+          </div>
+          <span className="shrink-0 font-mono text-xs font-bold tabular-nums text-steel-grey">
+            {progress.current} / {totalSegments}
+          </span>
+        </div>
+        <div
+          className="mt-3 flex gap-1"
+          role="progressbar"
+          aria-label={sectionLabel}
+          aria-valuemin={0}
+          aria-valuemax={totalSegments}
+          aria-valuenow={progress.current}
+          aria-valuetext={`${progress.current} / ${totalSegments}`}
+        >
+          {Array.from({ length: totalSegments }).map((_, index) => (
+            <span
+              aria-hidden="true"
+              key={index}
+              className={
+                index < progress.current
+                  ? 'h-2 flex-1 border border-black bg-ink'
+                  : 'h-2 flex-1 border border-black bg-background'
+              }
+            />
+          ))}
+        </div>
       </div>
 
-      <div className="grid gap-6 p-5 md:p-8">
-        <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
-          {sectionLabel}
-        </p>
-        <h2 className="font-serif text-3xl font-bold leading-tight md:text-4xl">{question}</h2>
+      <div className="grid gap-8 px-5 py-8 sm:px-8 sm:py-10 xl:px-12 xl:py-12">
+        <h2 className="max-w-4xl text-balance font-serif text-4xl font-bold leading-[1.1] tracking-tight md:text-5xl">
+          {question}
+        </h2>
 
         {isReview ? (
           warnings.length > 0 && (
-            <ul className="grid gap-2">
+            <ul className="max-w-3xl border border-black bg-background">
               {warnings.map((warning, index) => (
                 <li
                   key={index}
-                  className="border border-steel-grey bg-white px-3 py-2 font-sans text-sm text-steel-grey"
+                  className="border-b border-black px-4 py-3 font-sans text-sm leading-6 text-ink-soft last:border-b-0"
                 >
                   {warning}
                 </li>
@@ -105,10 +120,10 @@ export function QuestionCard({
             </ul>
           )
         ) : (
-          <div className="grid gap-2">
+          <div className="grid max-w-4xl gap-3">
             <label
               htmlFor="resume-wizard-answer"
-              className="font-mono text-xs font-bold uppercase tracking-wider text-steel-grey"
+              className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft"
             >
               {t('resumeWizard.answerLabel')}
             </label>
@@ -118,56 +133,88 @@ export function QuestionCard({
               onChange={(event) => onAnswerChange(event.target.value)}
               onKeyDown={handleKeyDown}
               disabled={isBusy}
-              className="min-h-40 bg-white font-sans text-base"
+              className="min-h-52 resize-y bg-background p-4 font-sans text-base leading-7 md:min-h-64"
             />
           </div>
         )}
 
         {isQuestion && isComplete && (
-          <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-success">
-            <span aria-hidden="true" className="inline-block h-3 w-3 bg-success" />
+          <p className="flex max-w-3xl items-start gap-3 font-mono text-xs font-bold uppercase leading-5 tracking-wider text-ink">
+            <span aria-hidden="true" className="mt-1 inline-block h-3 w-3 shrink-0 bg-success" />
             {t('resumeWizard.readyHint')}
           </p>
         )}
+      </div>
 
-        <div className="flex flex-wrap gap-3 border-t-2 border-black pt-5">
-          {isReview ? (
-            <>
+      <div className="flex flex-col gap-4 border-t border-black px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:px-8 xl:px-12">
+        {isReview ? (
+          <>
+            <Button
+              type="button"
+              variant="success"
+              size="lg"
+              onClick={onFinalize}
+              disabled={isBusy || !canFinalize}
+              className="w-full sm:w-auto"
+            >
+              {isBusy ? t('common.saving') : t('resumeWizard.actions.create')}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onKeepAdding}
+              disabled={isBusy}
+              className="w-full sm:w-auto"
+            >
+              {t('resumeWizard.actions.keepAdding')}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button
+              type="button"
+              size="lg"
+              onClick={onContinue}
+              disabled={!canContinue}
+              className="w-full sm:w-auto"
+            >
+              {isBusy ? t('common.loading') : t('resumeWizard.actions.continue')}
+            </Button>
+            {isQuestion && (
               <Button
                 type="button"
-                variant="success"
-                onClick={onFinalize}
-                disabled={isBusy || !canFinalize}
+                variant="outline"
+                onClick={onSkip}
+                disabled={isBusy}
+                className="w-full sm:w-auto"
               >
-                {isBusy ? t('common.saving') : t('resumeWizard.actions.create')}
+                {t('resumeWizard.actions.skip')}
               </Button>
-              <Button type="button" variant="outline" onClick={onKeepAdding} disabled={isBusy}>
-                {t('resumeWizard.actions.keepAdding')}
+            )}
+            {isQuestion && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onReview}
+                disabled={isBusy}
+                className="w-full sm:w-auto"
+              >
+                {t('resumeWizard.actions.review')}
               </Button>
-            </>
-          ) : (
-            <>
-              <Button type="button" onClick={onContinue} disabled={!canContinue}>
-                {isBusy ? t('common.loading') : t('resumeWizard.actions.continue')}
+            )}
+            {isQuestion && canGoBack && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={onBack}
+                disabled={isBusy}
+                className="w-full sm:ml-auto sm:w-auto"
+              >
+                {t('resumeWizard.actions.back')}
               </Button>
-              {isQuestion && (
-                <Button type="button" variant="outline" onClick={onSkip} disabled={isBusy}>
-                  {t('resumeWizard.actions.skip')}
-                </Button>
-              )}
-              {isQuestion && (
-                <Button type="button" variant="outline" onClick={onReview} disabled={isBusy}>
-                  {t('resumeWizard.actions.review')}
-                </Button>
-              )}
-              {isQuestion && canGoBack && (
-                <Button type="button" variant="ghost" onClick={onBack} disabled={isBusy}>
-                  {t('resumeWizard.actions.back')}
-                </Button>
-              )}
-            </>
-          )}
-        </div>
+            )}
+          </>
+        )}
       </div>
     </section>
   );

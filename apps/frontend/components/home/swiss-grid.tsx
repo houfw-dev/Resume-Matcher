@@ -5,62 +5,68 @@ import Image from 'next/image';
 import Link from 'next/link';
 import LayoutGrid from 'lucide-react/dist/esm/icons/layout-grid';
 import { useTranslations } from '@/lib/i18n';
+import { PageHeader } from '@/components/ui/page-header';
 
 export const SwissGrid = ({
   children,
   footerActions,
+  banner,
 }: {
   children: React.ReactNode;
-  /** Optional actions rendered in the footer bar, next to tracker/settings. */
+  /** Primary resume actions, presented in the page header instead of a distant footer. */
   footerActions?: React.ReactNode;
+  banner?: React.ReactNode;
 }) => {
   const { t } = useTranslations();
-
-  const footerActionClass =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border border-black bg-background px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide text-black shadow-sw-sm transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 sm:w-auto';
+  const actionClass =
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-black bg-background px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide text-ink shadow-sw-sm transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
   return (
-    <div className="min-h-screen w-full bg-background px-4 py-8 md:px-8 md:py-12">
-      <div className="flex w-full max-w-[86rem] flex-col border border-black bg-background shadow-sw-lg">
-        <header className="grid grid-cols-1 gap-6 border-b border-black px-6 pb-8 pt-6 md:grid-cols-12 md:items-end md:pb-12 md:pl-12 md:pr-16 md:pt-8">
-          <h1
-            id="dashboard-title"
-            className="font-serif text-5xl uppercase leading-[0.95] tracking-tight text-black md:col-span-8 md:text-7xl"
-          >
-            {t('nav.dashboard')}
-          </h1>
-          <p className="max-w-md font-mono text-sm font-bold uppercase tracking-wide text-primary md:col-span-4 md:pb-2">
-            {'// '}
-            {t('dashboard.selectModule')}
-          </p>
-        </header>
-
-        <section aria-labelledby="dashboard-title" className="@container flex-1">
-          <div
-            data-testid="dashboard-card-grid"
-            className="grid grid-cols-1 gap-4 p-4 @3xl:grid-cols-3 @5xl:grid-cols-5 md:p-6"
-          >
-            {children}
-          </div>
-        </section>
-
-        <footer className="flex flex-wrap items-center justify-between gap-4 border-t border-black p-4 font-mono text-xs text-primary">
-          <div className="flex items-center gap-2">
-            <Image src="/logo.svg" alt="" width={20} height={20} className="h-5 w-5" />
-            <span className="font-bold uppercase">Resume Matcher</span>
-          </div>
-          <div className="flex flex-wrap items-center justify-end gap-3 md:gap-4">
+    <main className="min-h-[calc(100dvh-7rem)] w-full bg-background lg:min-h-[calc(100dvh-4.5rem)]">
+      <PageHeader
+        eyebrow={t('dashboard.selectModule')}
+        title={t('nav.dashboard')}
+        description={t('dashboard.subtitle')}
+        index="01 / CV"
+        actions={
+          <>
             {footerActions}
-            <Link href="/tracker" className={footerActionClass}>
+            <Link href="/tracker" className={actionClass}>
               <LayoutGrid aria-hidden="true" className="h-4 w-4" />
               {t('nav.applicationTracker')}
             </Link>
-            <Link href="/settings" className={footerActionClass}>
+            <Link href="/settings" className={actionClass}>
               {t('nav.settings')}
             </Link>
-          </div>
-        </footer>
-      </div>
-    </div>
+          </>
+        }
+      />
+
+      {banner}
+
+      <section aria-label={t('dashboard.myResumes')} className="px-5 py-8 sm:px-8 xl:px-12">
+        <div className="mb-4 flex items-end justify-between gap-4">
+          <h2 className="font-serif text-2xl font-bold tracking-tight">
+            {t('dashboard.myResumes')}
+          </h2>
+          <span className="font-mono text-xs uppercase tracking-wider text-steel-grey">
+            INDEX / CV
+          </span>
+        </div>
+        <div data-testid="dashboard-card-grid" className="grid grid-cols-1 border-t-2 border-black">
+          {children}
+        </div>
+      </section>
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black px-5 py-4 font-mono text-xs text-ink-soft sm:px-8 xl:px-12">
+        <div className="flex items-center gap-2">
+          <Image src="/logo.svg" alt="" width={20} height={20} className="h-5 w-5" />
+          <span className="font-bold uppercase">
+            {t('home.brandLine1')} · {t('home.brandLine2')}
+          </span>
+        </div>
+        <span aria-hidden="true">CV — JD — PDF</span>
+      </footer>
+    </main>
   );
 };

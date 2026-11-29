@@ -126,7 +126,7 @@ function ToastCard({ entry, onDismiss }: ToastCardProps) {
         type="button"
         onClick={() => onDismiss(entry.id)}
         aria-label={t('common.close')}
-        className="shrink-0 opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        className="flex h-8 w-8 shrink-0 items-center justify-center border border-black transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
       >
         <X className="h-4 w-4" />
       </button>

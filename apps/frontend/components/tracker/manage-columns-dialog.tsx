@@ -32,8 +32,8 @@ export function ManageColumnsDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-6">
-        <DialogHeader>
+      <DialogContent className="max-w-md p-4 sm:p-6">
+        <DialogHeader className="pr-10 text-left">
           <DialogTitle>{t('tracker.manageDialog.title')}</DialogTitle>
           <DialogDescription>{t('tracker.manageDialog.description')}</DialogDescription>
         </DialogHeader>
@@ -67,8 +67,14 @@ export function ManageColumnsDialog({
           })}
         </div>
 
-        <DialogFooter>
-          <Button onClick={() => onOpenChange(false)}>{t('tracker.manageDialog.close')}</Button>
+        <DialogFooter className="mt-4">
+          <Button
+            variant="outline"
+            onClick={() => onOpenChange(false)}
+            className="min-h-11 sm:min-h-10"
+          >
+            {t('tracker.manageDialog.close')}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

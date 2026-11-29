@@ -17,7 +17,7 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
       <input
         type={type}
         className={cn(
-          'flex h-10 w-full border border-black bg-transparent px-3 py-2 text-sm',
+          'flex min-h-11 w-full border border-black bg-background px-3 py-2 font-sans text-base leading-6 text-ink',
           // Swiss style: hard borders only, no soft shadow on inputs.
           'placeholder:text-steel-grey',
           'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary',
