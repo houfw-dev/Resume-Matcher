@@ -9,6 +9,9 @@ vi.mock('next/navigation', () => ({ usePathname: () => route.pathname }));
 vi.mock('@/lib/i18n', () => ({
   useTranslations: () => ({ t: (key: string) => key, locale: 'en' }),
 }));
+vi.mock('@/components/ui/theme-toggle', () => ({
+  ThemeToggle: () => <button type="button">theme</button>,
+}));
 
 beforeEach(() => {
   route.pathname = '/dashboard';

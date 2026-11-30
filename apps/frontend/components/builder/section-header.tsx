@@ -109,12 +109,12 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
 
   return (
     <div
-      className={`space-y-0 border p-6 bg-white shadow-sw-default ${
-        isHidden ? 'border-dashed border-steel-grey opacity-60' : 'border-black'
+      className={`space-y-0 border p-6 bg-card shadow-sw-default ${
+        isHidden ? 'border-dashed border-steel-grey opacity-60' : 'border-border'
       }`}
     >
       {/* Section Header */}
-      <div className="flex justify-between items-center border-b border-black pb-2 mb-4">
+      <div className="flex justify-between items-center border-b border-border pb-2 mb-4">
         {/* Section Name (custom sections editable; defaults locked) */}
         <div className="flex items-center gap-2">
           {isEditing ? (
@@ -124,13 +124,13 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                   value={editedName}
                   onChange={(e) => handleNameChange(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  className="h-8 w-48 rounded-none border-black font-serif text-lg font-bold"
+                  className="h-8 w-48 rounded-xl border-border font-serif text-lg font-bold"
                   autoFocus
                 />
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-8 w-8 text-success hover:text-green-800 hover:bg-green-50"
+                  className="h-8 w-8 text-success-strong hover:text-success-strong hover:bg-success/10"
                   onClick={handleSaveEdit}
                   disabled={!canSave}
                   aria-label={t('common.save')}
@@ -149,7 +149,9 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                   <X className="w-4 h-4" />
                 </Button>
               </div>
-              {nameError && <p className="font-mono text-xs text-destructive">{nameError}</p>}
+              {nameError && (
+                <p className="font-mono text-xs text-destructive-strong">{nameError}</p>
+              )}
             </div>
           ) : (
             <>
@@ -184,7 +186,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
                 </span>
               )}
               {isHidden && (
-                <span className="font-mono text-[10px] uppercase tracking-wider text-orange-600 bg-white px-1.5 py-0.5 border border-warning">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-warning-strong bg-card px-1.5 py-0.5 border border-warning">
                   {t('builder.sectionHeader.hiddenFromPdfTag')}
                 </span>
               )}
@@ -198,7 +200,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-primary hover:text-blue-800"
+              className="h-8 w-8 text-primary-strong hover:text-blue-800"
               onClick={onFineTune}
               aria-label={t('fineTune.sectionButtonLabel')}
               title={t('fineTune.sectionButtonLabel')}
@@ -238,7 +240,7 @@ export const SectionHeader: React.FC<SectionHeaderProps> = ({
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 text-destructive hover:text-destructive hover:bg-destructive/10"
+              className="h-8 w-8 text-destructive-strong hover:text-destructive-strong hover:bg-destructive/10"
               onClick={handleDeleteClick}
               aria-label={
                 section.isDefault

@@ -128,7 +128,7 @@ export function Dropdown({
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
           aria-label={label}
-          className="flex min-h-14 w-full items-center justify-between border border-black bg-background px-4 py-3 text-left font-mono text-sm shadow-sw-sm transition-[transform,box-shadow] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex min-h-14 w-full items-center justify-between border border-border bg-background px-4 py-3 text-left font-mono text-sm shadow-sw-sm transition-[transform,box-shadow] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
           <span className="min-w-0 flex-1">
             {selectedOption ? (
@@ -159,7 +159,7 @@ export function Dropdown({
             role="menu"
             aria-label={label}
             onKeyDown={handleMenuKeyDown}
-            className="absolute left-0 right-0 top-full z-50 mt-1 border border-black bg-background shadow-sw-default"
+            className="absolute left-0 right-0 top-full z-50 mt-1 border border-border bg-background shadow-sw-default"
           >
             <div className="max-h-64 overflow-y-auto">
               {options.map((option, index) => (
@@ -181,9 +181,9 @@ export function Dropdown({
                     }
                   }}
                   className={cn(
-                    'flex min-h-12 w-full items-start justify-between gap-3 border-b border-black px-4 py-3 text-left font-mono last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
+                    'flex min-h-12 w-full items-start justify-between gap-3 border-b border-border px-4 py-3 text-left font-mono last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
                     index === activeIndex ? 'bg-secondary' : 'bg-background',
-                    option.id === value && 'text-primary'
+                    option.id === value && 'text-primary-strong'
                   )}
                 >
                   <span className="min-w-0 flex-1">
@@ -197,7 +197,7 @@ export function Dropdown({
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'mt-1 h-3 w-3 shrink-0 border border-black',
+                      'mt-1 h-3 w-3 shrink-0 border border-border',
                       option.id === value ? 'bg-primary' : 'bg-transparent'
                     )}
                   />

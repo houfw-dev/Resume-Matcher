@@ -5,9 +5,10 @@ import Link from 'next/link';
 import ArrowRight from 'lucide-react/dist/esm/icons/arrow-right';
 import ArrowUpRight from 'lucide-react/dist/esm/icons/arrow-up-right';
 import { useTranslations } from '@/lib/i18n';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const externalLinkClass =
-  'inline-flex min-h-12 items-center gap-2 border-l border-black px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6';
+  'inline-flex min-h-12 items-center gap-2 border-l border-border px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider hover:bg-ink hover:text-background focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6';
 
 export default function Hero() {
   const { t } = useTranslations();
@@ -32,7 +33,7 @@ export default function Hero() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-ink lg:h-dvh lg:overflow-hidden">
-      <header className="flex shrink-0 items-stretch justify-between border-b-2 border-black">
+      <header className="flex shrink-0 items-stretch justify-between border-b border-border">
         <Link
           href="/"
           aria-label={brand}
@@ -45,6 +46,7 @@ export default function Hero() {
         </Link>
 
         <nav aria-label={t('home.navigation')} className="flex items-stretch">
+          <ThemeToggle />
           <a
             href="https://github.com/houfw-dev/Resume-Matcher"
             target="_blank"
@@ -92,7 +94,7 @@ export default function Hero() {
               <span className="mt-2 block">{t('home.brandLine2')}</span>
             </h1>
 
-            <div className="mt-8 grid gap-8 border-t border-black pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:mt-6">
+            <div className="mt-8 grid gap-8 border-t border-border pt-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end lg:mt-6">
               <p className="max-w-xl font-sans text-lg leading-8 text-ink-soft md:text-xl md:leading-9">
                 {t('home.tagline')}
               </p>
@@ -107,7 +109,7 @@ export default function Hero() {
             <div className="mt-10 lg:mt-auto lg:pt-8">
               <Link
                 href="/dashboard"
-                className="inline-flex w-full items-center justify-between gap-10 border-2 border-black bg-primary px-6 py-4 font-mono text-sm font-bold uppercase tracking-wider text-white shadow-sw-default transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:min-w-72 sm:px-8"
+                className="inline-flex w-full items-center justify-between gap-10 border border-border bg-primary px-6 py-4 font-mono text-sm font-bold uppercase tracking-wider text-white shadow-sw-default transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[2px] hover:translate-y-[2px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary sm:w-auto sm:min-w-72 sm:px-8"
               >
                 <span>{t('home.launchApp')}</span>
                 <ArrowRight aria-hidden="true" className="h-5 w-5" strokeWidth={1.5} />
@@ -119,7 +121,7 @@ export default function Hero() {
             role="region"
             aria-label={t('home.workflowEyebrow')}
             tabIndex={0}
-            className="flex min-h-0 flex-col border-t-2 border-black bg-secondary px-5 pb-8 pt-8 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 lg:col-span-4 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-8 lg:pb-8 lg:pt-10 xl:px-10"
+            className="flex min-h-0 flex-col border-t border-border bg-secondary px-5 pb-8 pt-8 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-8 md:px-12 lg:col-span-4 lg:overflow-y-auto lg:border-l lg:border-t-0 lg:px-8 lg:pb-8 lg:pt-10 xl:px-10"
           >
             <div className="flex items-center justify-between gap-4 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
               <span>{t('home.workflowEyebrow')}</span>
@@ -134,13 +136,13 @@ export default function Hero() {
               {t('home.workflowDescription')}
             </p>
 
-            <ol className="mt-8 border-t-2 border-black">
+            <ol className="mt-8 border-t border-border">
               {steps.map((step) => (
                 <li
                   key={step.number}
-                  className="grid grid-cols-[3rem_1fr] gap-4 border-b border-black py-4"
+                  className="grid grid-cols-[3rem_1fr] gap-4 border-b border-border py-4"
                 >
-                  <span className="pt-1 font-mono text-xs font-bold tabular-nums text-primary">
+                  <span className="pt-1 font-mono text-xs font-bold tabular-nums text-primary-strong">
                     {step.number}
                   </span>
                   <div>
@@ -155,13 +157,17 @@ export default function Hero() {
 
             <div className="mt-auto flex items-center justify-between gap-4 pt-6 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
               <span>{brand}</span>
-              <ArrowRight aria-hidden="true" className="h-5 w-5 text-primary" strokeWidth={1.5} />
+              <ArrowRight
+                aria-hidden="true"
+                className="h-5 w-5 text-primary-strong"
+                strokeWidth={1.5}
+              />
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="grid shrink-0 grid-cols-1 gap-2 border-t border-black px-4 py-4 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft sm:px-6 md:grid-cols-3 md:items-center md:px-8">
+      <footer className="grid shrink-0 grid-cols-1 gap-2 border-t border-border px-4 py-4 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft sm:px-6 md:grid-cols-3 md:items-center md:px-8">
         <span>{brand}</span>
         <span className="md:text-center">{t('home.footerNote')}</span>
         <span aria-hidden="true" className="md:text-right">

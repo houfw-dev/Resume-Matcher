@@ -14,6 +14,9 @@ vi.mock('@/lib/i18n', () => ({
     },
   }),
 }));
+vi.mock('@/components/ui/theme-toggle', () => ({
+  ThemeToggle: () => <button type="button">theme</button>,
+}));
 
 describe('home hero', () => {
   it('shows the requested Chinese copy and repository link', () => {

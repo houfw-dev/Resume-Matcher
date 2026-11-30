@@ -10,7 +10,7 @@ import { useTranslations } from '@/lib/i18n';
  * Swiss International Style Dialog Component
  *
  * Native implementation without external dependencies.
- * - Square corners (rounded-none) - Brutalist aesthetic
+ * - Square corners (rounded-xl) - Brutalist aesthetic
  * - Black borders and hard shadows
  * - Canvas background (#F0F0E8)
  * - WCAG 2.2 AA: role="dialog", aria-modal, aria-labelledby wired to title
@@ -251,8 +251,8 @@ const DialogContent: React.FC<DialogContentProps> = ({
           tabIndex={-1}
           className={cn(
             'relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto outline-none',
-            'border-2 border-black bg-background shadow-sw-lg',
-            'rounded-none',
+            'border border-border bg-background shadow-sw-lg',
+            'rounded-xl',
             'animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none',
             className
           )}
@@ -263,7 +263,7 @@ const DialogContent: React.FC<DialogContentProps> = ({
           {showCloseButton && (
             <button
               onClick={() => onOpenChange(false)}
-              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-black bg-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-border bg-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
               <X className="h-5 w-5" />
               <span className="sr-only">{t('common.close')}</span>

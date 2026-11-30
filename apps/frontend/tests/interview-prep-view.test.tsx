@@ -156,4 +156,22 @@ describe('InterviewPrepView', () => {
     expect(screen.getByText('interviewPrep.missingContextDescription')).toBeInTheDocument();
     expect(screen.getByText('Backend API experience fits the role.')).toBeInTheDocument();
   });
+
+  it('uses semantic surfaces instead of fixed light backgrounds for dark-mode text', () => {
+    const { container } = render(
+      <InterviewPrepView
+        interviewPrep={null}
+        isGenerating={false}
+        error="Generation failed"
+        onGenerate={vi.fn()}
+        isTailoredResume
+        canGenerate={false}
+      />
+    );
+
+    expect(container.querySelector('[class*="bg-white"]')).toBeNull();
+    expect(
+      container.querySelector('[class*="#FEF2F2"],[class*="#FFF7ED"],[class*="#F5F5F0"]')
+    ).toBeNull();
+  });
 });

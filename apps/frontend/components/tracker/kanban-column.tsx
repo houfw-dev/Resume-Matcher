@@ -36,7 +36,7 @@ export function KanbanColumn({
       className="flex w-full flex-col px-3 py-4 lg:h-full"
       aria-labelledby={`column-${status}`}
     >
-      <div className="mb-3 flex min-h-8 items-center justify-between gap-3 border-b-2 border-black px-1 pb-2">
+      <div className="mb-3 flex min-h-8 items-center justify-between gap-3 border-b border-border px-1 pb-2">
         <h2
           id={`column-${status}`}
           className="font-mono text-xs font-bold uppercase tracking-wider text-ink"

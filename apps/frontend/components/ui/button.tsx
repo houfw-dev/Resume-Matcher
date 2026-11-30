@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
  *
  * Design Principles:
  * - Hard shadows (no blur) that create depth
- * - Square corners (rounded-none) - Brutalist aesthetic
+ * - Square corners (rounded-xl) - Brutalist aesthetic
  * - High contrast black borders
  * - Hover: translate + shadow removal creates "press" effect
  * - Clear semantic variants for different actions
@@ -53,8 +53,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       'disabled:pointer-events-none disabled:opacity-50',
       // SVG icon sizing
       "[&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0",
-      // Swiss Design: NO rounded corners
-      'rounded-none'
+      'rounded-xl'
     );
 
     // Hit-area expansion for icon-only buttons. Many call sites override
@@ -73,9 +72,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Use for: Save, Submit, Create, Primary CTA
       default: cn(
         'bg-primary text-white',
-        'border border-black',
+        'border border-border',
         'shadow-sw-sm',
-        'hover:bg-blue-800',
+        'hover:bg-primary/90',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
         'active:translate-y-[2px] active:translate-x-[2px]'
       ),
@@ -84,9 +83,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Use for: Delete, Remove, Destroy, Dangerous actions
       destructive: cn(
         'bg-destructive text-white',
-        'border border-black',
+        'border border-border',
         'shadow-sw-sm',
-        'hover:bg-red-700',
+        'hover:bg-destructive/90',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
         'active:translate-y-[2px] active:translate-x-[2px]'
       ),
@@ -95,9 +94,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // Use for: Download, Confirm, Complete, Positive actions
       success: cn(
         'bg-success text-white',
-        'border border-black',
+        'border border-border',
         'shadow-sw-sm',
-        'hover:bg-green-800',
+        'hover:bg-success/90',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
         'active:translate-y-[2px] active:translate-x-[2px]'
       ),
@@ -105,10 +104,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // WARNING - Alert Orange (#F97316 / orange-500)
       // Use for: Reset, Clear, Undo, Caution actions
       warning: cn(
-        'bg-warning text-black',
-        'border border-black',
+        'bg-warning text-warning-foreground',
+        'border border-border',
         'shadow-sw-sm',
-        'hover:bg-orange-600',
+        'hover:bg-warning/90',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
         'active:translate-y-[2px] active:translate-x-[2px]'
       ),
@@ -116,8 +115,8 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // OUTLINE - Canvas background with black border
       // Use for: Cancel, Back, Secondary actions, Navigation
       outline: cn(
-        'bg-background text-black',
-        'border border-black',
+        'bg-background text-foreground',
+        'border border-border',
         'shadow-sw-sm',
         'hover:bg-secondary',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
@@ -127,10 +126,10 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // SECONDARY - Panel Grey (#E5E5E0)
       // Use for: Less prominent actions, Toolbar buttons
       secondary: cn(
-        'bg-secondary text-black',
-        'border border-black',
+        'bg-secondary text-foreground',
+        'border border-border',
         'shadow-sw-sm',
-        'hover:bg-[#D8D8D2]',
+        'hover:bg-accent',
         'hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none',
         'active:translate-y-[2px] active:translate-x-[2px]'
       ),
@@ -138,7 +137,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // GHOST - No background, minimal styling
       // Use for: Icon buttons, Subtle navigation, Toolbars
       ghost: cn(
-        'bg-transparent text-black',
+        'bg-transparent text-foreground',
         'border-none shadow-none',
         'hover:bg-paper-tint',
         'active:bg-paper-tint'
@@ -147,7 +146,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       // LINK - Text only with underline
       // Use for: Inline links, Text navigation
       link: cn(
-        'bg-transparent text-primary',
+        'bg-transparent text-primary-strong',
         'border-none shadow-none',
         'underline-offset-4 hover:underline',
         'p-0 h-auto'

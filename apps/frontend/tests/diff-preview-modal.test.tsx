@@ -108,4 +108,61 @@ describe('DiffPreviewModal', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1);
     expect(onReject).toHaveBeenCalledTimes(1);
   });
+
+  it('keeps the ATS breakdown beside the change summary before confirmation', () => {
+    render(
+      <DiffPreviewModal
+        isOpen
+        onClose={vi.fn()}
+        onReject={vi.fn()}
+        onConfirm={vi.fn()}
+        diffSummary={diffSummary}
+        detailedChanges={detailedChanges}
+        atsScore={{
+          overall_score: 86.4,
+          sub_scores: { keyword_match: 82, skills_coverage: 90, section_completeness: 88 },
+          missing_keywords: ['用户访谈'],
+          injectable_keywords: ['设计系统'],
+          recommendations: ['补充量化结果'],
+        }}
+      />
+    );
+
+    expect(screen.getByText('tailor.ats.title')).toBeInTheDocument();
+    expect(screen.getByText('86.4')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'tailor.matchScore' })).toHaveAttribute(
+      'aria-valuenow',
+      '86.4'
+    );
+    expect(screen.getByText('tailor.diffModal.summary')).toBeInTheDocument();
+  });
+
+  it('scrolls summary, ATS and detailed changes together while keeping actions outside', () => {
+    render(
+      <DiffPreviewModal
+        isOpen
+        onClose={vi.fn()}
+        onReject={vi.fn()}
+        onConfirm={vi.fn()}
+        diffSummary={diffSummary}
+        detailedChanges={detailedChanges}
+        atsScore={{
+          overall_score: 86.4,
+          sub_scores: { keyword_match: 82, skills_coverage: 90, section_completeness: 88 },
+          missing_keywords: [],
+          injectable_keywords: [],
+          recommendations: [],
+        }}
+      />
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const scrollRegion = dialog.querySelector('.flex-1.min-h-0.overflow-y-auto');
+    expect(scrollRegion).not.toBeNull();
+    expect(scrollRegion).toContainElement(screen.getByText('tailor.ats.title'));
+    expect(scrollRegion).toContainElement(screen.getByText('new summary'));
+    expect(scrollRegion).not.toContainElement(
+      screen.getByRole('button', { name: 'tailor.diffModal.confirmButton' })
+    );
+  });
 });

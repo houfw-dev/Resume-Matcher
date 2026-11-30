@@ -23,8 +23,8 @@ export function PreviewStep({ enhancements, errors = [], onApply, onCancel }: Pr
       </div>
 
       {errors.length > 0 && (
-        <div role="alert" className="bg-orange-100 border-2 border-orange-600 p-4 mb-4">
-          <p className="font-mono uppercase text-sm font-bold text-orange-600 mb-1">
+        <div role="alert" className="bg-warning/10 border border-warning p-4 mb-4">
+          <p className="font-mono uppercase text-sm font-bold text-warning-strong mb-1">
             {t('enrichment.preview.partialFailure')}
           </p>
           <p className="text-sm mb-2">{t('enrichment.preview.partialFailureDescription')}</p>
@@ -73,9 +73,9 @@ function EnhancementCard({ enhancement }: EnhancementCardProps) {
       : t('enrichment.itemType.project');
 
   return (
-    <div className="border-2 border-black bg-white shadow-sw-default">
+    <div className="border border-border bg-card shadow-sw-default">
       {/* Card header */}
-      <div className="flex items-center gap-2 px-4 py-3 border-b border-black bg-paper-tint">
+      <div className="flex items-center gap-2 px-4 py-3 border-b border-border bg-paper-tint">
         {enhancement.item_type === 'experience' ? (
           <Briefcase className="w-4 h-4" />
         ) : (
@@ -118,10 +118,10 @@ function EnhancementCard({ enhancement }: EnhancementCardProps) {
           {/* New bullets - adding */}
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="text-xs font-mono font-bold uppercase text-green-600">
+              <span className="text-xs font-mono font-bold uppercase text-success-strong">
                 {t('enrichment.preview.addingLabel')}
               </span>
-              <span className="text-xs text-green-600">
+              <span className="text-xs text-success-strong">
                 {t('enrichment.preview.newCount', {
                   count: enhancement.enhanced_description.length,
                 })}
@@ -131,7 +131,7 @@ function EnhancementCard({ enhancement }: EnhancementCardProps) {
               {enhancement.enhanced_description.map((bullet, i) => (
                 <li
                   key={i}
-                  className="text-sm text-ink-soft pl-4 bg-green-50 py-1 pr-2 border border-green-500"
+                  className="text-sm text-ink-soft pl-4 bg-success/10 py-1 pr-2 border border-green-500"
                 >
                   {bullet}
                 </li>

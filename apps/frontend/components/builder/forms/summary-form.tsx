@@ -35,7 +35,7 @@ export const SummaryForm: React.FC<SummaryFormProps> = ({ value, onChange }) => 
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={t('builder.placeholders.summary')}
-          className="min-h-[150px] text-black rounded-none border-black focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary bg-white"
+          className="min-h-[150px] text-foreground rounded-xl border-border focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary bg-card"
         />
       </div>
     </div>

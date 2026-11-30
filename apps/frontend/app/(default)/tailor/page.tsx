@@ -27,7 +27,6 @@ import AlertTriangle from 'lucide-react/dist/esm/icons/alert-triangle';
 import Settings from 'lucide-react/dist/esm/icons/settings';
 import { useTranslations } from '@/lib/i18n';
 import { DiffPreviewModal } from '@/components/tailor/diff-preview-modal';
-import { ATSScoreCard } from '@/components/tailor/ats-score-card';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { useOperationOwner } from '@/hooks/use-operation-owner';
 import { useAbortController } from '@/hooks/use-abort-controller';
@@ -451,11 +450,11 @@ function TailorPageContent() {
       />
 
       {!statusLoading && !isLlmConfigured && (
-        <div className="border-b-2 border-warning bg-orange-100 px-5 py-4 sm:px-8 xl:px-12">
+        <div className="border-b border-warning bg-warning/10 px-5 py-4 sm:px-8 xl:px-12">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
-            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-700" />
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning-strong" />
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-700">
+              <p className="font-mono text-sm font-bold uppercase tracking-wider text-warning-strong">
                 {t('tailor.setupRequiredTitle')}
               </p>
               <p className="mt-1 font-sans text-sm leading-6 text-ink">
@@ -464,7 +463,7 @@ function TailorPageContent() {
             </div>
             <Link
               href="/settings"
-              className="inline-flex min-h-11 shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-orange-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-warning-strong underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             >
               <Settings className="h-4 w-4" />
               {t('tailor.configureApiKey')}
@@ -475,7 +474,7 @@ function TailorPageContent() {
 
       <div className="grid lg:grid-cols-12">
         <section aria-label={t('tailor.pasteJobDescription')} className="min-w-0 lg:col-span-8">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary px-5 py-4 sm:px-8 xl:px-12">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider">
@@ -498,7 +497,7 @@ function TailorPageContent() {
               id="tailor-job-description"
               aria-label={t('tailor.pasteJobDescription')}
               placeholder={t('tailor.jobDescriptionPlaceholder')}
-              className="min-h-[320px] resize-y border-black bg-background p-4 font-sans text-base leading-7 focus-visible:border-primary lg:min-h-[400px]"
+              className="min-h-[320px] resize-y border-border bg-background p-4 font-sans text-base leading-7 focus-visible:border-primary lg:min-h-[400px]"
               value={jobDescription}
               onValueChange={setJobDescription}
               disabled={isLoading}
@@ -507,7 +506,7 @@ function TailorPageContent() {
             {error && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-3 border-2 border-destructive bg-red-100 p-4 font-sans text-sm text-destructive"
+                className="mt-4 flex items-start gap-3 border border-destructive bg-destructive/10 p-4 font-sans text-sm text-destructive-strong"
               >
                 <span aria-hidden="true" className="font-mono font-bold">
                   !
@@ -564,9 +563,9 @@ function TailorPageContent() {
 
         <aside
           aria-label={t('tailor.selectResume')}
-          className="min-w-0 border-t border-black bg-secondary lg:col-span-4 lg:border-l lg:border-t-0"
+          className="min-w-0 border-t border-border bg-secondary lg:col-span-4 lg:border-l lg:border-t-0"
         >
-          <div className="border-b border-black px-5 py-4 sm:px-8">
+          <div className="border-b border-border px-5 py-4 sm:px-8">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider">
@@ -629,13 +628,6 @@ function TailorPageContent() {
         </aside>
       </div>
 
-      {/* ATS Score Breakdown — shown once a preview result is available */}
-      {pendingResult?.data?.ats_score && (
-        <div className="border-t border-black px-5 py-6 sm:px-8 xl:px-12">
-          <ATSScoreCard atsScore={pendingResult.data.ats_score} />
-        </div>
-      )}
-
       {/* Diff preview modal */}
       {showDiffModal && pendingResult && (
         <DiffPreviewModal
@@ -646,6 +638,7 @@ function TailorPageContent() {
           onConfirm={handleConfirmChanges}
           diffSummary={pendingResult?.data?.diff_summary}
           detailedChanges={pendingResult?.data?.detailed_changes}
+          atsScore={pendingResult?.data?.ats_score}
           errorMessage={diffConfirmError ?? undefined}
         />
       )}

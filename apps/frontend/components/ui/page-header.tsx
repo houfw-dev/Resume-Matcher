@@ -20,7 +20,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   return (
-    <header className={cn('grid border-b border-black lg:grid-cols-12', className)}>
+    <header className={cn('grid border-b border-border lg:grid-cols-12', className)}>
       <div className="px-5 py-8 sm:px-8 lg:col-span-8 lg:py-10 xl:px-12">
         <div className="flex items-center gap-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
           <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
@@ -39,7 +39,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex flex-wrap content-center items-center gap-3 border-t border-black bg-secondary px-5 py-5 sm:px-8 lg:col-span-4 lg:justify-end lg:border-l lg:border-t-0 xl:px-8">
+        <div className="flex flex-wrap content-center items-center gap-3 border-t border-border bg-secondary px-5 py-5 sm:px-8 lg:col-span-4 lg:justify-end lg:border-l lg:border-t-0 xl:px-8">
           {actions}
         </div>
       )}

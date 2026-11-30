@@ -9,13 +9,13 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = 'default', noPadding = false, ...props }, ref) => {
     const variants = {
-      default: 'border border-black bg-background',
+      default: 'border border-border bg-background',
       interactive: cn(
-        'cursor-pointer group border border-black bg-background shadow-sw-sm',
+        'cursor-pointer group border border-border bg-background shadow-sw-sm',
         'transition-[transform,box-shadow,background-color] duration-150 ease-out',
         'hover:-translate-y-[2px] hover:shadow-sw-default focus-within:ring-2 focus-within:ring-primary'
       ),
-      outline: 'border border-black bg-transparent',
+      outline: 'border border-border bg-transparent',
       ghost: 'border-none bg-transparent shadow-none',
     };
 
@@ -23,7 +23,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
       <div
         ref={ref}
         className={cn(
-          'relative flex flex-col rounded-none',
+          'relative flex flex-col rounded-xl',
           variants[variant],
           !noPadding && 'p-5 md:p-6',
           className

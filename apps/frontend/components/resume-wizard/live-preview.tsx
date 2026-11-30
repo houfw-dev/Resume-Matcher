@@ -43,9 +43,9 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
   return (
     <aside
       aria-label={t('resumeWizard.preview.label')}
-      className="min-w-0 border-t border-black bg-secondary lg:sticky lg:top-[72px] lg:col-span-4 lg:max-h-[calc(100dvh-72px)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-t-0"
+      className="min-w-0 border-t border-border bg-secondary lg:sticky lg:top-[72px] lg:col-span-4 lg:max-h-[calc(100dvh-72px)] lg:self-start lg:overflow-y-auto lg:border-l lg:border-t-0"
     >
-      <div className="flex items-center gap-3 border-b border-black px-5 py-4 sm:px-6">
+      <div className="flex items-center gap-3 border-b border-border px-5 py-4 sm:px-6">
         <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
         <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink">
           {t('resumeWizard.preview.label')}
@@ -72,7 +72,7 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
 
             {experience.length > 0 && (
               <section>
-                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                <h3 className="border-b border-border pb-2 font-mono text-xs font-bold uppercase tracking-wider">
                   {t('resumeWizard.preview.experience')}
                 </h3>
                 {experience.map((item) => (
@@ -97,7 +97,7 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
 
             {projects.length > 0 && (
               <section>
-                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                <h3 className="border-b border-border pb-2 font-mono text-xs font-bold uppercase tracking-wider">
                   {t('resumeWizard.preview.projects')}
                 </h3>
                 {projects.map((item) => (
@@ -110,7 +110,7 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
 
             {education.length > 0 && (
               <section>
-                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                <h3 className="border-b border-border pb-2 font-mono text-xs font-bold uppercase tracking-wider">
                   {t('resumeWizard.preview.education')}
                 </h3>
                 {education.map((item) => (
@@ -123,7 +123,7 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
 
             {skills.length > 0 && (
               <section>
-                <h3 className="border-b border-black pb-2 font-mono text-xs font-bold uppercase tracking-wider">
+                <h3 className="border-b border-border pb-2 font-mono text-xs font-bold uppercase tracking-wider">
                   {t('resumeWizard.preview.skills')}
                 </h3>
                 <div className="mt-3 flex flex-wrap gap-2">
@@ -135,7 +135,7 @@ export function LivePreview({ resumeData, inferredSkills }: LivePreviewProps) {
                         className={
                           isNew
                             ? 'max-w-full break-words border border-success bg-background px-2 py-1 font-mono text-xs text-ink'
-                            : 'max-w-full break-words border border-black bg-background px-2 py-1 font-mono text-xs'
+                            : 'max-w-full break-words border border-border bg-background px-2 py-1 font-mono text-xs'
                         }
                       >
                         {skill}

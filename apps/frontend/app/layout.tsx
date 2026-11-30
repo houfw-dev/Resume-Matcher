@@ -48,6 +48,8 @@ const notoSansJP = Noto_Sans_JP({
   preload: false,
 });
 
+const THEME_INIT_SCRIPT = `try{var d=localStorage.getItem('resume_matcher_theme')==='dark';document.documentElement.classList.toggle('dark',d);document.documentElement.style.colorScheme=d?'dark':'light';}catch(e){}`;
+
 export const metadata: Metadata = {
   title: 'Resume Matcher',
   description: 'Build your resume with Resume Matcher',
@@ -58,6 +60,9 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en-US" className="h-full" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
       <body
         className={`${geist.variable} ${geistMono.variable} ${notoSansSC.variable} ${notoSansKR.variable} ${notoSansJP.variable} antialiased bg-background text-ink-soft min-h-full`}
       >

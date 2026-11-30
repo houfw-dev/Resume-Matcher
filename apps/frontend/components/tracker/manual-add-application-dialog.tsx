@@ -157,7 +157,7 @@ export function ManualAddApplicationDialog({
           {error && (
             <p
               role="alert"
-              className="border-2 border-destructive bg-background p-3 font-mono text-xs text-ink"
+              className="border border-destructive bg-background p-3 font-mono text-xs text-ink"
             >
               {error}
             </p>

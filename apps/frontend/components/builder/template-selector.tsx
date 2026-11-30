@@ -54,10 +54,10 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({ value, onCha
         <button
           key={template.id}
           onClick={() => onChange(template.id)}
-          className={`group flex flex-col items-center p-3 border-2 transition-all ${
+          className={`group flex flex-col items-center p-3 border transition-all ${
             value === template.id
-              ? 'border-primary bg-white shadow-[3px_3px_0px_0px_#1D4ED8]'
-              : 'border-black bg-white hover:bg-background hover:shadow-sw-sm'
+              ? 'border-primary bg-card shadow-sw-sm'
+              : 'border-border bg-card hover:bg-background hover:shadow-sw-sm'
           }`}
           title={templateLabels[template.id].description}
         >
@@ -69,7 +69,7 @@ export const TemplateSelector: React.FC<TemplateSelectorProps> = ({ value, onCha
           {/* Template Name */}
           <span
             className={`font-mono text-[10px] uppercase tracking-wider font-bold ${
-              value === template.id ? 'text-primary' : 'text-ink-soft'
+              value === template.id ? 'text-primary-strong' : 'text-ink-soft'
             }`}
           >
             {templateLabels[template.id].name}
@@ -99,7 +99,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'swiss-single') {
     // Single column thumbnail
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Header */}
         <div className={`h-2 ${lineColor} w-full`}></div>
         <div className={`h-0.5 ${lineColor} w-3/4`}></div>
@@ -120,7 +120,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'latex') {
     // LaTeX thumbnail - centered name + Title-Case ruled section headers (serif feel)
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Centered name + contact */}
         <div className="flex flex-col items-center gap-0.5">
           <div className={`h-1.5 ${lineColor} w-2/3`}></div>
@@ -142,7 +142,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'clean') {
     // Clean thumbnail - centered light name + large understated gray uppercase headers
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Centered light name + contact line */}
         <div className="flex flex-col items-center gap-0.5">
           <div className={`h-1.5 ${lineColor} w-1/2 opacity-70`}></div>
@@ -164,7 +164,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'modern') {
     // Modern template thumbnail - with accent color highlights
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Header with accent underline */}
         <div className="flex flex-col items-center gap-0.5">
           <div className={`h-2 ${lineColor} w-3/4`}></div>
@@ -187,7 +187,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'modern-two-column') {
     // Modern two-column template thumbnail - accent colors + two columns
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Header with accent underline */}
         <div className="flex flex-col items-center gap-0.5">
           <div className={`h-1.5 ${lineColor} w-3/4`}></div>
@@ -223,7 +223,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
   if (type === 'vivid') {
     // Vivid thumbnail - two-tone accent name + accent headers + accent arrow bullets
     return (
-      <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+      <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
         {/* Two-tone name (left-aligned) */}
         <div className="flex items-center gap-0.5">
           <div className={`h-1.5 ${accentColor} w-1/3`}></div>
@@ -261,7 +261,7 @@ export const TemplateThumbnail: React.FC<TemplateThumbnailProps> = ({ type, isAc
 
   // Two column thumbnail (swiss-two-column)
   return (
-    <div className={`w-14 h-18 border ${borderColor} bg-white p-1.5 flex flex-col gap-1`}>
+    <div className={`w-14 h-18 border ${borderColor} bg-card p-1.5 flex flex-col gap-1`}>
       {/* Header - centered */}
       <div className="flex flex-col items-center gap-0.5">
         <div className={`h-1.5 ${lineColor} w-3/4`}></div>

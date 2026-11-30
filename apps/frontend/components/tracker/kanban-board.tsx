@@ -251,7 +251,7 @@ function KanbanBoardContent() {
 
   return (
     <div className="flex w-full flex-col lg:min-h-0 lg:flex-1">
-      <header className="flex shrink-0 flex-col gap-6 border-b-2 border-black px-4 py-6 md:px-8 lg:flex-row lg:items-end lg:justify-between">
+      <header className="flex shrink-0 flex-col gap-6 border-b border-border px-4 py-6 md:px-8 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">
           <h1 className="font-serif text-4xl font-bold leading-tight tracking-tight text-ink md:text-5xl">
             {t('tracker.title')}
@@ -276,7 +276,7 @@ function KanbanBoardContent() {
                 aria-label={t('tracker.scroll.prev')}
                 onClick={() => scrollByColumn(-1)}
                 disabled={!canScrollLeft}
-                className="flex h-11 w-11 items-center justify-center border border-black bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
+                className="flex h-11 w-11 items-center justify-center border border-border bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
               >
                 <ChevronLeft aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -285,7 +285,7 @@ function KanbanBoardContent() {
                 aria-label={t('tracker.scroll.next')}
                 onClick={() => scrollByColumn(1)}
                 disabled={!canScrollRight}
-                className="-ml-px flex h-11 w-11 items-center justify-center border border-black bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
+                className="-ml-px flex h-11 w-11 items-center justify-center border border-border bg-background text-ink shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-30 lg:h-10 lg:w-10"
               >
                 <ChevronRight aria-hidden="true" className="h-4 w-4" />
               </button>
@@ -304,7 +304,7 @@ function KanbanBoardContent() {
       {error && (
         <div
           role="alert"
-          className="flex shrink-0 items-center gap-3 border-b border-black bg-background px-4 py-3 font-mono text-xs uppercase tracking-wide text-destructive md:px-8"
+          className="flex shrink-0 items-center gap-3 border-b border-border bg-background px-4 py-3 font-mono text-xs uppercase tracking-wide text-destructive-strong md:px-8"
         >
           <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-destructive" />
           {error}
@@ -312,7 +312,7 @@ function KanbanBoardContent() {
       )}
 
       {isFilterActive && (
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-black bg-paper-tint px-4 py-3 md:px-8">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border bg-paper-tint px-4 py-3 md:px-8">
           <p className="flex items-center gap-2 font-mono text-xs uppercase tracking-wide text-ink">
             <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
             {t('tracker.filter.banner')}
@@ -329,7 +329,7 @@ function KanbanBoardContent() {
       )}
 
       {selectedIds.size > 0 && (
-        <div className="shrink-0 border-b border-black bg-paper-tint px-4 py-3 md:px-8">
+        <div className="shrink-0 border-b border-border bg-paper-tint px-4 py-3 md:px-8">
           <BulkActionBar
             selectedCount={selectedIds.size}
             onMove={handleBulkMove}
@@ -352,7 +352,7 @@ function KanbanBoardContent() {
           </div>
         ) : isEmpty ? (
           <div className="flex flex-1 flex-col px-4 py-12 md:px-8 md:py-16">
-            <div className="max-w-xl border-t-2 border-black pt-6">
+            <div className="max-w-xl border-t border-border pt-6">
               <p className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">
                 {t('tracker.empty.title')}
               </p>
@@ -380,7 +380,7 @@ function KanbanBoardContent() {
           </div>
         ) : isFilteredEmpty ? (
           <div className="flex flex-1 flex-col px-4 py-12 md:px-8 md:py-16">
-            <div className="max-w-xl border-t-2 border-primary pt-6">
+            <div className="max-w-xl border-t border-primary pt-6">
               <p className="font-serif text-2xl font-bold leading-tight text-ink md:text-3xl">
                 {t('tracker.filter.emptyTitle')}
               </p>
@@ -411,7 +411,7 @@ function KanbanBoardContent() {
                   key={status}
                   data-column={status}
                   className={`flex w-80 shrink-0 ${
-                    index < visibleStatuses.length - 1 ? 'border-r border-black' : ''
+                    index < visibleStatuses.length - 1 ? 'border-r border-border' : ''
                   }`}
                 >
                   <KanbanColumn
@@ -435,22 +435,22 @@ function KanbanBoardContent() {
       {visibleCount > 0 && (
         <nav
           aria-label={t('tracker.title')}
-          className="shrink-0 overflow-x-auto border-t-2 border-black bg-paper-tint px-4 py-3 md:px-8"
+          className="shrink-0 overflow-x-auto border-t border-border bg-paper-tint px-4 py-3 md:px-8"
         >
           <div className="flex min-w-max items-center gap-4">
             {canScrollRight && (
-              <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wide text-primary">
+              <span className="flex shrink-0 items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-wide text-primary-strong">
                 {t('tracker.scroll.hint')}
                 <ChevronRight aria-hidden="true" className="h-3.5 w-3.5" />
               </span>
             )}
-            <div className="flex items-stretch border border-black bg-background shadow-sw-xs">
+            <div className="flex items-stretch border border-border bg-background shadow-sw-xs">
               {visibleStatuses.map((status) => (
                 <button
                   key={status}
                   type="button"
                   onClick={() => scrollToColumn(status)}
-                  className="flex min-h-11 shrink-0 items-center gap-2 border-r border-black px-3 py-2 font-mono text-[11px] uppercase tracking-wide text-ink last:border-r-0 hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary lg:min-h-9"
+                  className="flex min-h-11 shrink-0 items-center gap-2 border-r border-border px-3 py-2 font-mono text-[11px] uppercase tracking-wide text-ink last:border-r-0 hover:bg-secondary focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary lg:min-h-9"
                 >
                   {t(`tracker.columns.${status}`)}
                   <span className="font-bold tabular-nums text-ink-soft">

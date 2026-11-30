@@ -32,7 +32,9 @@
     "keysCleared": "API 키가 성공적으로 삭제되었습니다",
     "databaseReset": "데이터베이스가 성공적으로 초기화되었습니다",
     "popupBlocked": "팝업이 차단되었습니다. 팝업을 허용하거나 다음 URL을 직접 열어주세요: {url}",
-    "resumeDeleted": "이 이력서는 삭제되었습니다. 다른 이력서를 업로드하거나 선택하세요."
+    "resumeDeleted": "이 이력서는 삭제되었습니다. 다른 이력서를 업로드하거나 선택하세요.",
+    "switchToDark": "다크 모드",
+    "switchToLight": "라이트 모드"
   },
   "home": {
     "brandLine1": "简历优化",

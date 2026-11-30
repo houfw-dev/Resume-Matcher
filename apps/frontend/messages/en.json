@@ -32,7 +32,9 @@
     "keysCleared": "API keys cleared successfully",
     "databaseReset": "Database reset successfully",
     "popupBlocked": "Popup blocked. Please allow popups or open this URL manually: {url}",
-    "resumeDeleted": "This resume was deleted. Upload or select another resume."
+    "resumeDeleted": "This resume was deleted. Upload or select another resume.",
+    "switchToDark": "Dark mode",
+    "switchToLight": "Light mode"
   },
   "home": {
     "brandLine1": "简历优化",

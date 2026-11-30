@@ -211,12 +211,12 @@ export function ResumeWizardPage() {
 
       {draftStorageUnavailable && state.step !== 'complete' && (
         <div
-          className="border-b-2 border-warning bg-orange-100 px-5 py-4 sm:px-8 xl:px-12"
+          className="border-b border-warning bg-warning/10 px-5 py-4 sm:px-8 xl:px-12"
           role="alert"
         >
           <div className="flex flex-col gap-4 md:flex-row md:items-center">
             <div className="min-w-0 flex-1">
-              <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-700">
+              <p className="font-mono text-sm font-bold uppercase tracking-wider text-warning-strong">
                 {t('resumeWizard.draftStorageUnavailable.title')}
               </p>
               <p className="mt-1 font-sans text-sm leading-6">
@@ -237,10 +237,10 @@ export function ResumeWizardPage() {
 
       {errorKey && (
         <div
-          className="border-b-2 border-destructive bg-red-100 px-5 py-4 sm:px-8 xl:px-12"
+          className="border-b border-destructive bg-destructive/10 px-5 py-4 sm:px-8 xl:px-12"
           role="alert"
         >
-          <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
+          <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive-strong">
             {t('common.error')}
           </p>
           <p className="mt-1 font-sans text-sm leading-6">{t(errorKey)}</p>
@@ -263,7 +263,7 @@ export function ResumeWizardPage() {
               <p className="mt-4 max-w-2xl font-sans text-base leading-7 text-ink-soft">
                 {t('resumeWizard.created.description')}
               </p>
-              <div className="mt-8 flex flex-col gap-4 border-t border-black pt-6 sm:flex-row sm:flex-wrap">
+              <div className="mt-8 flex flex-col gap-4 border-t border-border pt-6 sm:flex-row sm:flex-wrap">
                 <Button type="button" onClick={handleOpenCreated}>
                   <PenLine className="h-4 w-4" />
                   {t('resumeWizard.actions.openCreated')}

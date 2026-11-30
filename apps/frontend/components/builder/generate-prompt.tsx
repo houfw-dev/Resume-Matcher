@@ -82,11 +82,11 @@ export function GeneratePrompt({
 
   return (
     <div className={cn('flex min-h-[360px] items-center justify-center p-6 md:p-10', className)}>
-      <div className="w-full max-w-4xl border border-black bg-white shadow-sw-default">
+      <div className="w-full max-w-4xl border border-border bg-card shadow-sw-default">
         {/* Header band: content type + generation status */}
-        <div className="flex items-center justify-between gap-3 border-b border-black bg-[#F5F5F0] px-5 py-2.5">
+        <div className="flex items-center justify-between gap-3 border-b border-border bg-secondary px-5 py-2.5">
           <div className="flex min-w-0 items-center gap-2">
-            <Icon className="h-4 w-4 shrink-0 text-primary" />
+            <Icon className="h-4 w-4 shrink-0 text-primary-strong" />
             <span className="truncate font-mono text-xs font-bold uppercase tracking-wider">
               {title}
             </span>
@@ -98,7 +98,7 @@ export function GeneratePrompt({
 
         <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
           {/* Left info rail: what gets generated and the practical hint */}
-          <div className="flex flex-col gap-3 border-b border-black p-5 md:border-b-0 md:border-r">
+          <div className="flex flex-col gap-3 border-b border-border p-5 md:border-b-0 md:border-r">
             <h3 className="font-serif text-lg font-bold leading-snug">
               {t('builder.generatePrompt.generateTitle', { title })}
             </h3>
@@ -172,7 +172,7 @@ export function GeneratePrompt({
               <>
                 {/* Tailored resumes: the stored JD drives generation, so the
                     panel explains that instead of offering a second input. */}
-                <div className="border border-black bg-neutral-50 p-4">
+                <div className="border border-border bg-secondary p-4">
                   <p className="font-mono text-xs leading-relaxed text-ink-soft">
                     {t('builder.generatePrompt.tailoredJdNote')}
                   </p>

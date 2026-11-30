@@ -75,9 +75,9 @@ const PROVIDERS: LLMProvider[] = [
 ];
 
 const SEGMENTED_BUTTON_BASE =
-  'min-h-11 border border-black px-3 py-2 font-mono text-xs uppercase tracking-wide shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
-const SEGMENTED_BUTTON_ACTIVE = 'bg-primary text-white hover:bg-blue-800';
-const SEGMENTED_BUTTON_INACTIVE = 'bg-background text-black hover:bg-secondary';
+  'min-h-11 border border-border px-3 py-2 font-mono text-xs uppercase tracking-wide shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
+const SEGMENTED_BUTTON_ACTIVE = 'bg-primary text-white hover:bg-primary/90';
+const SEGMENTED_BUTTON_INACTIVE = 'bg-background text-foreground hover:bg-secondary';
 const SETTINGS_SECTION_CLASS = 'scroll-mt-44 space-y-6 lg:scroll-mt-36';
 
 const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -97,21 +97,21 @@ function SectionHeading({
 }) {
   return (
     <div
-      className={`flex flex-col gap-4 border-b-2 pb-5 sm:flex-row sm:items-end sm:justify-between ${
-        danger ? 'border-destructive' : 'border-black'
+      className={`flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-end sm:justify-between ${
+        danger ? 'border-destructive' : 'border-border'
       }`}
     >
       <div className="flex min-w-0 items-baseline gap-4">
         <span
           className={`shrink-0 font-mono text-xs font-bold tabular-nums ${
-            danger ? 'text-ink' : 'text-primary'
+            danger ? 'text-ink' : 'text-primary-strong'
           }`}
         >
           {index}
         </span>
         <h2
           className={`text-balance font-serif text-2xl font-bold leading-tight tracking-tight sm:text-3xl ${
-            danger ? 'text-destructive' : 'text-ink'
+            danger ? 'text-destructive-strong' : 'text-ink'
           }`}
         >
           {title}
@@ -138,7 +138,7 @@ function StatusMetric({
   };
 
   return (
-    <div className="flex min-h-28 flex-col justify-between gap-5 border-b border-r border-black bg-background p-4 sm:p-5">
+    <div className="flex min-h-28 flex-col justify-between gap-5 border-b border-r border-border bg-background p-4 sm:p-5">
       <dt className="font-mono text-xs font-bold uppercase tracking-wider text-steel-grey">
         {label}
       </dt>
@@ -146,7 +146,7 @@ function StatusMetric({
         {indicator && (
           <span
             aria-hidden="true"
-            className={`h-3 w-3 shrink-0 border border-black ${indicatorClass[indicator]}`}
+            className={`h-3 w-3 shrink-0 border border-border ${indicatorClass[indicator]}`}
           />
         )}
         {value}
@@ -768,7 +768,7 @@ export default function SettingsPage() {
         actions={
           <Link
             href="/dashboard"
-            className="inline-flex h-10 items-center justify-center gap-2 border border-black bg-background px-4 font-mono text-xs font-medium uppercase tracking-wide shadow-sw-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex h-10 items-center justify-center gap-2 border border-border bg-background px-4 font-mono text-xs font-medium uppercase tracking-wide shadow-sw-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             {t('common.back')}
@@ -780,14 +780,14 @@ export default function SettingsPage() {
 
       <main className="w-full px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-24 lg:pt-10">
         {!statusLoading && systemStatus && !systemStatus.llm_configured && (
-          <div role="alert" className="mb-10 border-2 border-warning bg-orange-50 p-4 sm:p-5">
+          <div role="alert" className="mb-10 border border-warning bg-warning/10 p-4 sm:p-5">
             <div className="flex items-start gap-3">
               <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 bg-warning" />
               <div>
-                <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-800">
+                <p className="font-mono text-sm font-bold uppercase tracking-wider text-warning-strong">
                   {t('settings.setupRequired.title')}
                 </p>
-                <p className="mt-2 max-w-4xl font-sans text-sm leading-6 text-orange-900">
+                <p className="mt-2 max-w-4xl font-sans text-sm leading-6 text-foreground">
                   {t('settings.setupRequired.description')}
                 </p>
               </div>
@@ -827,15 +827,15 @@ export default function SettingsPage() {
             />
 
             {statusLoading ? (
-              <div className="flex min-h-28 items-center gap-3 border border-black bg-background p-5">
+              <div className="flex min-h-28 items-center gap-3 border border-border bg-background p-5">
                 <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-steel-grey" />
                 <span className="font-mono text-xs uppercase tracking-wider text-steel-grey">
                   {t('settings.footer.status.checking')}
                 </span>
               </div>
             ) : !systemStatus ? (
-              <div role="alert" className="border-2 border-destructive bg-red-50 p-5">
-                <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
+              <div role="alert" className="border border-destructive bg-destructive/10 p-5">
+                <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive-strong">
                   {t('settings.systemStatus.unableToConnect')}
                 </p>
                 <p className="mt-2 break-words font-mono text-xs leading-5 text-ink-soft">
@@ -856,7 +856,7 @@ export default function SettingsPage() {
               <dl
                 data-testid="settings-status-grid"
                 aria-label={t('settings.systemStatus.title')}
-                className="grid grid-cols-2 border-l border-t border-black md:grid-cols-3 xl:grid-cols-6"
+                className="grid grid-cols-2 border-l border-t border-border md:grid-cols-3 xl:grid-cols-6"
               >
                 <StatusMetric
                   label={t('settings.statusCards.llm')}
@@ -983,7 +983,7 @@ export default function SettingsPage() {
               {/* Each provider owns an encrypted key; switching providers never
                   wipes another provider's saved value. Only masked keys render. */}
               {apiKeyStatuses.some((s) => s.configured) && (
-                <div className="border border-black bg-paper-tint lg:col-span-2">
+                <div className="border border-border bg-paper-tint lg:col-span-2">
                   <p className="px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                     {t('settings.apiKeys.savedTitle')}
                   </p>
@@ -993,12 +993,12 @@ export default function SettingsPage() {
                       .map((s) => (
                         <li
                           key={s.provider}
-                          className="flex flex-col gap-3 border-t border-black px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
+                          className="flex flex-col gap-3 border-t border-border px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                         >
                           <span className="flex min-w-0 flex-wrap items-center gap-2">
                             <CheckCircle2
                               aria-hidden="true"
-                              className="h-4 w-4 shrink-0 text-success"
+                              className="h-4 w-4 shrink-0 text-success-strong"
                             />
                             <span className="font-sans font-medium">
                               {API_KEY_PROVIDER_INFO[s.provider]?.name ?? s.provider}
@@ -1010,7 +1010,7 @@ export default function SettingsPage() {
                           <button
                             type="button"
                             onClick={() => setKeyToDelete(s.provider)}
-                            className="min-h-8 shrink-0 self-start px-2 font-mono text-xs uppercase tracking-wide text-destructive hover:bg-red-50 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
+                            className="min-h-8 shrink-0 self-start px-2 font-mono text-xs uppercase tracking-wide text-destructive-strong hover:bg-destructive/10 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
                             aria-label={t('settings.apiKeys.deleteAria', {
                               provider: API_KEY_PROVIDER_INFO[s.provider]?.name ?? s.provider,
                             })}
@@ -1025,7 +1025,8 @@ export default function SettingsPage() {
 
               <div className="space-y-2">
                 <Label className="block" htmlFor="apiBase">
-                  {baseUrlLabel} {requiresApiBase && <span className="text-destructive">*</span>}
+                  {baseUrlLabel}{' '}
+                  {requiresApiBase && <span className="text-destructive-strong">*</span>}
                 </Label>
                 <Input
                   id="apiBase"
@@ -1059,7 +1060,7 @@ export default function SettingsPage() {
                 </p>
               </div>
 
-              <div className="flex flex-col gap-4 border-t border-black pt-6 sm:flex-row lg:col-span-2">
+              <div className="flex flex-col gap-4 border-t border-border pt-6 sm:flex-row lg:col-span-2">
                 <Button
                   type="button"
                   onClick={handleSave}
@@ -1099,8 +1100,11 @@ export default function SettingsPage() {
               </div>
 
               {error && (
-                <div role="alert" className="border border-destructive bg-red-50 p-4 lg:col-span-2">
-                  <p className="break-words font-mono text-xs leading-5 text-destructive">
+                <div
+                  role="alert"
+                  className="border border-destructive bg-destructive/10 p-4 lg:col-span-2"
+                >
+                  <p className="break-words font-mono text-xs leading-5 text-destructive-strong">
                     {t('settings.llmConfiguration.errorPrefix', { error })}
                   </p>
                 </div>
@@ -1109,17 +1113,17 @@ export default function SettingsPage() {
               {healthCheck && (
                 <div
                   role={healthCheck.healthy ? 'status' : 'alert'}
-                  className={`break-words border-2 p-4 sm:p-5 lg:col-span-2 ${
+                  className={`break-words border p-4 sm:p-5 lg:col-span-2 ${
                     healthCheck.healthy
-                      ? 'border-success bg-green-50'
-                      : 'border-destructive bg-red-50'
+                      ? 'border-success bg-success/10'
+                      : 'border-destructive bg-destructive/10'
                   }`}
                 >
                   <div className="mb-2 flex items-center gap-2">
                     {healthCheck.healthy ? (
-                      <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-success" />
+                      <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-success-strong" />
                     ) : (
-                      <XCircle aria-hidden="true" className="h-5 w-5 text-destructive" />
+                      <XCircle aria-hidden="true" className="h-5 w-5 text-destructive-strong" />
                     )}
                     <span className="font-mono text-sm font-bold uppercase tracking-wide">
                       {healthCheck.healthy
@@ -1134,12 +1138,12 @@ export default function SettingsPage() {
                     })}
                   </p>
                   {healthCheckError && (
-                    <p className="mt-2 break-words font-mono text-xs leading-5 text-destructive">
+                    <p className="mt-2 break-words font-mono text-xs leading-5 text-destructive-strong">
                       {healthCheckError}
                     </p>
                   )}
                   {healthCheckWarning && (
-                    <p className="mt-2 break-words font-mono text-xs leading-5 text-orange-800">
+                    <p className="mt-2 break-words font-mono text-xs leading-5 text-warning-strong">
                       {healthCheckWarning}
                     </p>
                   )}
@@ -1148,10 +1152,10 @@ export default function SettingsPage() {
                       {healthDetailItems.map((item) =>
                         item.key === 'reasoningContent' ? (
                           <details key={item.key} className="group">
-                            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-ink-soft hover:text-black">
+                            <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-ink-soft hover:text-foreground">
                               {item.label}
                             </summary>
-                            <pre className="mt-2 whitespace-pre-wrap break-words border border-black bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
+                            <pre className="mt-2 whitespace-pre-wrap break-words border border-border bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
                               {item.value}
                             </pre>
                           </details>
@@ -1160,7 +1164,7 @@ export default function SettingsPage() {
                             <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
                               {item.label}
                             </p>
-                            <pre className="mt-2 whitespace-pre-wrap break-words border border-black bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
+                            <pre className="mt-2 whitespace-pre-wrap break-words border border-border bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
                               {item.value}
                             </pre>
                           </div>
@@ -1180,8 +1184,8 @@ export default function SettingsPage() {
               {t('settings.contentGeneration.description')}
             </p>
 
-            <div className="border-y border-black">
-              <div className="border-b border-black">
+            <div className="border-y border-border">
+              <div className="border-b border-border">
                 <ToggleSwitch
                   className="border-0"
                   checked={enableCoverLetter}
@@ -1194,7 +1198,7 @@ export default function SettingsPage() {
                   disabled={featureConfigLoading}
                 />
                 {enableCoverLetter && (
-                  <div className="space-y-3 border-t border-black px-4 py-6 sm:ml-12 sm:pl-6">
+                  <div className="space-y-3 border-t border-border px-4 py-6 sm:ml-12 sm:pl-6">
                     <Label className="block" htmlFor="coverLetterPrompt">
                       {t('settings.contentGeneration.customPromptLabel')}
                     </Label>
@@ -1205,13 +1209,16 @@ export default function SettingsPage() {
                       onChange={(e) => setCoverLetterPrompt(e.target.value)}
                       onKeyDown={handleTextareaKeyDown}
                       placeholder={coverLetterDefault}
-                      className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="min-h-40 w-full resize-y border border-border bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                     <p className="font-sans text-sm leading-6 text-steel-grey">
                       {t('settings.contentGeneration.customPromptHelp')}
                     </p>
                     {featurePromptError?.field === 'cover_letter_prompt' && (
-                      <p role="alert" className="break-words font-mono text-xs text-destructive">
+                      <p
+                        role="alert"
+                        className="break-words font-mono text-xs text-destructive-strong"
+                      >
                         {t('settings.contentGeneration.customPromptErrorMissing', {
                           missing: featurePromptError.missing.join(', '),
                         })}
@@ -1245,7 +1252,7 @@ export default function SettingsPage() {
                 )}
               </div>
 
-              <div className="border-b border-black">
+              <div className="border-b border-border">
                 <ToggleSwitch
                   className="border-0"
                   checked={enableOutreach}
@@ -1258,7 +1265,7 @@ export default function SettingsPage() {
                   disabled={featureConfigLoading}
                 />
                 {enableOutreach && (
-                  <div className="space-y-3 border-t border-black px-4 py-6 sm:ml-12 sm:pl-6">
+                  <div className="space-y-3 border-t border-border px-4 py-6 sm:ml-12 sm:pl-6">
                     <Label className="block" htmlFor="outreachPrompt">
                       {t('settings.contentGeneration.customPromptLabel')}
                     </Label>
@@ -1269,13 +1276,16 @@ export default function SettingsPage() {
                       onChange={(e) => setOutreachPrompt(e.target.value)}
                       onKeyDown={handleTextareaKeyDown}
                       placeholder={outreachDefault}
-                      className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
+                      className="min-h-40 w-full resize-y border border-border bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
                     />
                     <p className="font-sans text-sm leading-6 text-steel-grey">
                       {t('settings.contentGeneration.customPromptHelp')}
                     </p>
                     {featurePromptError?.field === 'outreach_message_prompt' && (
-                      <p role="alert" className="break-words font-mono text-xs text-destructive">
+                      <p
+                        role="alert"
+                        className="break-words font-mono text-xs text-destructive-strong"
+                      >
                         {t('settings.contentGeneration.customPromptErrorMissing', {
                           missing: featurePromptError.missing.join(', '),
                         })}
@@ -1322,7 +1332,7 @@ export default function SettingsPage() {
               />
             </div>
 
-            <div className="space-y-3 border-t-2 border-black pt-6">
+            <div className="space-y-3 border-t border-border pt-6">
               <Label className="block" htmlFor="parseResumePrompt">
                 {t('settings.contentGeneration.parseResumePrompt.label')}
               </Label>
@@ -1336,13 +1346,13 @@ export default function SettingsPage() {
                 onChange={(e) => setParseResumePrompt(e.target.value)}
                 onKeyDown={handleTextareaKeyDown}
                 placeholder={parseResumeDefault}
-                className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
+                className="min-h-40 w-full resize-y border border-border bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
               />
               <p className="max-w-4xl font-sans text-sm leading-6 text-steel-grey">
                 {t('settings.contentGeneration.parseResumePrompt.help')}
               </p>
               {featurePromptError?.field === 'parse_resume_prompt' && (
-                <p role="alert" className="break-words font-mono text-xs text-destructive">
+                <p role="alert" className="break-words font-mono text-xs text-destructive-strong">
                   {t('settings.contentGeneration.customPromptErrorMissing', {
                     missing: featurePromptError.missing.join(', '),
                   })}
@@ -1372,7 +1382,7 @@ export default function SettingsPage() {
               </div>
             </div>
 
-            <div className="border-t-2 border-black pt-6">
+            <div className="border-t border-border pt-6">
               <Dropdown
                 className="max-w-3xl"
                 options={localizedPromptOptions}
@@ -1392,7 +1402,7 @@ export default function SettingsPage() {
             />
 
             <div className="grid gap-10 xl:grid-cols-12">
-              <div className="min-w-0 border-t-2 border-black pt-5 xl:col-span-5">
+              <div className="min-w-0 border-t border-border pt-5 xl:col-span-5">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t('settings.uiLanguage')}
                 </h3>
@@ -1421,7 +1431,7 @@ export default function SettingsPage() {
                 </div>
               </div>
 
-              <div className="min-w-0 border-t-2 border-black pt-5 xl:col-span-7">
+              <div className="min-w-0 border-t border-border pt-5 xl:col-span-7">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t('settings.contentLanguage')}
                 </h3>
@@ -1457,20 +1467,20 @@ export default function SettingsPage() {
           <section id={sectionAnchorId(SETTINGS_SECTION_IDS[4])} className={SETTINGS_SECTION_CLASS}>
             <SectionHeading index="05" title={t('settings.dangerZone')} danger />
 
-            <div className="border border-destructive bg-red-50">
+            <div className="border border-destructive bg-destructive/10">
               <div className="grid gap-5 border-b border-destructive p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-red-900">
+                  <h3 className="font-serif text-xl font-bold text-destructive-strong">
                     {t('settings.clearApiKeys')}
                   </h3>
-                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-red-900">
+                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-destructive-strong">
                     {t('settings.clearApiKeysDescription')}
                   </p>
                 </div>
                 <Button
                   type="button"
                   variant="outline"
-                  className="w-full border-destructive text-destructive hover:bg-red-100 hover:text-destructive md:w-auto"
+                  className="w-full border-destructive text-destructive-strong hover:bg-destructive/10 hover:text-destructive-strong md:w-auto"
                   onClick={() => setShowClearApiKeysDialog(true)}
                   disabled={isResetting}
                 >
@@ -1481,10 +1491,10 @@ export default function SettingsPage() {
 
               <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-red-900">
+                  <h3 className="font-serif text-xl font-bold text-destructive-strong">
                     {t('settings.resetDatabase')}
                   </h3>
-                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-red-900">
+                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-destructive-strong">
                     {t('settings.resetDatabaseDescription')}
                   </p>
                 </div>
@@ -1504,7 +1514,7 @@ export default function SettingsPage() {
         </div>
       </main>
 
-      <footer className="flex flex-col gap-4 border-t border-black bg-secondary px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+      <footer className="flex flex-col gap-4 border-t border-border bg-secondary px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
         <div className="flex items-center gap-2">
           <Image src="/logo.svg" alt="Resume Matcher" width={20} height={20} className="h-5 w-5" />
           <span className="font-mono text-xs text-steel-grey">

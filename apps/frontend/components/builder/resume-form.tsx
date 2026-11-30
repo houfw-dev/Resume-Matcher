@@ -437,7 +437,7 @@ export const ResumeForm: React.FC<ResumeFormProps> = ({
   return (
     <div className="space-y-6 pb-20">
       {/* Order lock notice — section order is fixed by the canonical rule */}
-      <div className="flex items-center gap-2 border-b border-black pb-2 font-mono text-[10px] uppercase tracking-wider text-steel-grey">
+      <div className="flex items-center gap-2 border-b border-border pb-2 font-mono text-[10px] uppercase tracking-wider text-steel-grey">
         <Lock className="h-3 w-3" />
         {t('builder.sectionOrder.lockedNotice')}
       </div>

@@ -324,12 +324,12 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
         }}
       >
         <DialogContent
-          className="sm:max-w-[1040px] w-[94vw] h-[92vh] p-0 gap-0 rounded-none overflow-hidden flex flex-col"
+          className="sm:max-w-[1040px] w-[94vw] h-[92vh] p-0 gap-0 rounded-xl overflow-hidden flex flex-col"
           closeOnEscape={closeAllowed}
           closeOnBackdrop={closeAllowed}
           showCloseButton={closeAllowed}
         >
-          <DialogHeader className="p-6 pb-4 border-b border-black shrink-0">
+          <DialogHeader className="p-6 pb-4 border-b border-border shrink-0">
             <DialogTitle className="font-serif text-xl font-bold uppercase tracking-tight">
               {t('fineTune.preview.title')}
             </DialogTitle>
@@ -338,7 +338,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="px-6 pt-3 border-b border-black shrink-0">
+          <div className="px-6 pt-3 border-b border-border shrink-0">
             <RetroTabs
               tabs={[
                 { id: 'rendered', label: t('fineTune.preview.tabRendered') },
@@ -354,16 +354,16 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
             <div className="px-6 pt-3 shrink-0">
               <div
                 role="alert"
-                className="border-2 border-warning bg-orange-50 px-4 py-3 flex items-start gap-2"
+                className="border border-warning bg-warning/10 px-4 py-3 flex items-start gap-2"
               >
-                <AlertTriangle className="w-4 h-4 text-orange-600 mt-0.5 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-warning-strong mt-0.5 shrink-0" />
                 <div className="space-y-1">
-                  <p className="font-mono text-xs uppercase tracking-wider text-orange-700">
+                  <p className="font-mono text-xs uppercase tracking-wider text-warning-strong">
                     {t('fineTune.preview.warningsTitle')}
                   </p>
                   <ul className="space-y-0.5">
                     {warnings.map((warning, index) => (
-                      <li key={index} className="text-xs text-orange-800">
+                      <li key={index} className="text-xs text-warning-strong">
                         {localizeWarning(warning, t)}
                       </li>
                     ))}
@@ -377,7 +377,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
             <div className="px-6 pt-3 shrink-0">
               <div
                 role="alert"
-                className="border-2 border-destructive bg-red-50 px-4 py-3 text-sm text-red-800"
+                className="border border-destructive bg-destructive/10 px-4 py-3 text-sm text-destructive-strong"
               >
                 {error}
               </div>
@@ -397,25 +397,25 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                 <PaginatedPreview resumeData={localizedPreviewData} settings={settings} />
               </div>
             ) : (
-              <div className="h-full overflow-y-auto p-6 space-y-4 bg-[#D5D5D0]">
+              <div className="h-full overflow-y-auto p-6 space-y-4 bg-secondary">
                 {preview.diff_summary && (
                   <div className="flex flex-wrap gap-2 font-mono text-xs">
-                    <span className="border border-black bg-white px-2 py-1">
+                    <span className="border border-border bg-card px-2 py-1">
                       {t('fineTune.preview.changesCount', {
                         count: String(preview.diff_summary.total_changes),
                       })}
                     </span>
-                    <span className="border border-black bg-white px-2 py-1">
+                    <span className="border border-border bg-card px-2 py-1">
                       {t('fineTune.preview.descriptionsModified', {
                         count: String(preview.diff_summary.descriptions_modified),
                       })}
                     </span>
-                    <span className="border border-black bg-white px-2 py-1">
+                    <span className="border border-border bg-card px-2 py-1">
                       {t('fineTune.preview.skillsAdded', {
                         count: String(preview.diff_summary.skills_added),
                       })}
                     </span>
-                    <span className="border border-black bg-white px-2 py-1">
+                    <span className="border border-border bg-card px-2 py-1">
                       {t('fineTune.preview.skillsRemoved', {
                         count: String(preview.diff_summary.skills_removed),
                       })}
@@ -424,7 +424,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                 )}
 
                 {changes.length === 0 ? (
-                  <div className="border border-black bg-white p-6 text-center font-mono text-sm text-steel-grey">
+                  <div className="border border-border bg-card p-6 text-center font-mono text-sm text-steel-grey">
                     {t('fineTune.preview.noChanges')}
                   </div>
                 ) : (
@@ -436,7 +436,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
             )}
           </div>
 
-          <DialogFooter className="p-4 bg-secondary border-t border-black flex-row justify-between gap-3 items-center shrink-0">
+          <DialogFooter className="p-4 bg-secondary border-t border-border flex-row justify-between gap-3 items-center shrink-0">
             {copyPanelOpen ? (
               <div className="flex flex-1 flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <Input
@@ -445,14 +445,14 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                   placeholder={t('fineTune.preview.copyTitlePlaceholder')}
                   maxLength={200}
                   aria-label={t('fineTune.preview.copyTitleLabel')}
-                  className="rounded-none border-black h-9"
+                  className="rounded-xl border-border h-9"
                   autoFocus
                 />
                 <Button
                   variant="outline"
                   onClick={() => setCopyPanelOpen(false)}
                   disabled={isConfirming}
-                  className="rounded-none border-black"
+                  className="rounded-xl border-border"
                 >
                   {t('fineTune.dialog.cancel')}
                 </Button>
@@ -460,7 +460,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                   variant="success"
                   onClick={() => onConfirm('copy', copyTitle.trim() || undefined)}
                   disabled={isConfirming}
-                  className="rounded-none"
+                  className="rounded-xl"
                 >
                   {isConfirming ? (
                     <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -476,7 +476,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                   disabled={isConfirming}
-                  className="rounded-none border-black"
+                  className="rounded-xl border-border"
                 >
                   {t('fineTune.preview.cancel')}
                 </Button>
@@ -485,7 +485,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                     variant="outline"
                     onClick={() => setOverwriteConfirmOpen(true)}
                     disabled={isConfirming}
-                    className="rounded-none border-red-700 text-red-700 hover:bg-red-50"
+                    className="rounded-xl border-destructive text-destructive-strong hover:bg-destructive/10"
                   >
                     {t('fineTune.preview.overwrite')}
                   </Button>
@@ -493,7 +493,7 @@ export const FineTunePreviewDialog: React.FC<FineTunePreviewDialogProps> = ({
                     variant="success"
                     onClick={() => setCopyPanelOpen(true)}
                     disabled={isConfirming}
-                    className="rounded-none"
+                    className="rounded-xl"
                   >
                     <Save className="w-4 h-4 mr-2" />
                     {t('fineTune.preview.saveCopy')}
@@ -526,17 +526,17 @@ const CHANGE_META: Record<
 > = {
   added: {
     labelKey: 'fineTune.preview.changeAdded',
-    className: 'border-success text-green-800 bg-green-50',
+    className: 'border-success text-success-strong bg-success/10',
     icon: <Plus className="w-3 h-3" />,
   },
   removed: {
     labelKey: 'fineTune.preview.changeRemoved',
-    className: 'border-red-700 text-red-800 bg-red-50',
+    className: 'border-destructive text-destructive-strong bg-destructive/10',
     icon: <Minus className="w-3 h-3" />,
   },
   modified: {
     labelKey: 'fineTune.preview.changeModified',
-    className: 'border-primary text-blue-800 bg-blue-50',
+    className: 'border-primary text-primary-strong bg-primary/10',
     icon: <RefreshCw className="w-3 h-3" />,
   },
 };
@@ -545,8 +545,8 @@ const DiffCard: React.FC<{ change: FineTuneFieldDiff }> = ({ change }) => {
   const { t } = useTranslations();
   const meta = CHANGE_META[change.change_type];
   return (
-    <div className="border border-black bg-white">
-      <div className="flex items-center justify-between gap-2 border-b border-black px-4 py-2">
+    <div className="border border-border bg-card">
+      <div className="flex items-center justify-between gap-2 border-b border-border px-4 py-2">
         <span className="font-mono text-xs break-all">{change.field_path}</span>
         <span
           className={`inline-flex items-center gap-1 border px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider ${meta.className}`}
@@ -556,11 +556,11 @@ const DiffCard: React.FC<{ change: FineTuneFieldDiff }> = ({ change }) => {
         </span>
       </div>
       {change.original_value && (
-        <div className="px-4 py-2 border-b border-black">
+        <div className="px-4 py-2 border-b border-border">
           <div className="font-mono text-[10px] uppercase tracking-wider text-steel-grey mb-1">
             {t('fineTune.preview.originalLabel')}
           </div>
-          <p className="text-sm text-red-800 line-through whitespace-pre-line">
+          <p className="text-sm text-destructive-strong line-through whitespace-pre-line">
             {change.original_value}
           </p>
         </div>
@@ -570,7 +570,7 @@ const DiffCard: React.FC<{ change: FineTuneFieldDiff }> = ({ change }) => {
           <div className="font-mono text-[10px] uppercase tracking-wider text-steel-grey mb-1">
             {t('fineTune.preview.newLabel')}
           </div>
-          <p className="text-sm text-green-800 whitespace-pre-line">
+          <p className="text-sm text-success-strong whitespace-pre-line">
             <Check className="inline w-3 h-3 mr-1" />
             {change.new_value}
           </p>

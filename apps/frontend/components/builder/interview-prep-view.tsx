@@ -37,8 +37,8 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="border-2 border-black bg-white p-4 space-y-3">
-      <div className="flex items-center gap-2 border-b border-black/10 pb-2">
+    <section className="border border-border bg-card p-4 space-y-3">
+      <div className="flex items-center gap-2 border-b border-border/10 pb-2">
         <Icon className="w-4 h-4 text-primary" />
         <h3 className="font-mono text-sm font-bold uppercase tracking-wider">{title}</h3>
       </div>
@@ -68,7 +68,7 @@ function QuestionList({ items }: { items: InterviewPrepQuestion[] }) {
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
-        <div key={`${item.question}-${index}`} className="border border-black bg-paper-tint p-3">
+        <div key={`${item.question}-${index}`} className="border border-border bg-paper-tint p-3">
           <p className="font-mono text-sm font-bold leading-relaxed">{item.question}</p>
           {item.focus_area && (
             <p className="mt-2 text-xs font-mono uppercase tracking-wide text-primary">
@@ -96,7 +96,7 @@ function SkillGapList({ items }: { items: InterviewPrepSkillGap[] }) {
   return (
     <div className="space-y-3">
       {items.map((item, index) => (
-        <div key={`${item.skill}-${index}`} className="border border-black bg-paper-tint p-3">
+        <div key={`${item.skill}-${index}`} className="border border-border bg-paper-tint p-3">
           <p className="font-mono text-sm font-bold uppercase">{item.skill}</p>
           <div className="mt-3 space-y-2 text-sm text-ink-soft">
             <p>
@@ -138,7 +138,7 @@ export function InterviewPrepView({
     return (
       <div className={className}>
         {error && (
-          <div className="mb-4 flex items-start gap-3 border border-destructive bg-[#FEF2F2] p-4">
+          <div className="mb-4 flex items-start gap-3 border border-destructive bg-destructive/10 p-4">
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
             <p className="font-mono text-sm leading-relaxed text-destructive">{error}</p>
           </div>
@@ -148,22 +148,22 @@ export function InterviewPrepView({
           // attachment tabs share one visual language even when generation is
           // unavailable: header band, info rail, contextual note, no actions.
           <div className="flex min-h-[360px] items-center justify-center p-6 md:p-10">
-            <div className="w-full max-w-4xl border border-black bg-white shadow-sw-default">
-              <div className="flex items-center gap-2 border-b border-black bg-[#F5F5F0] px-5 py-2.5">
+            <div className="w-full max-w-4xl border border-border bg-card shadow-sw-default">
+              <div className="flex items-center gap-2 border-b border-border bg-secondary px-5 py-2.5">
                 <MessageSquareText className="h-4 w-4 shrink-0 text-warning" />
                 <span className="font-mono text-xs font-bold uppercase tracking-wider">
                   {t('interviewPrep.title')}
                 </span>
               </div>
               <div className="grid md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
-                <div className="flex flex-col gap-3 border-b border-black p-5 md:border-b-0 md:border-r">
+                <div className="flex flex-col gap-3 border-b border-border p-5 md:border-b-0 md:border-r">
                   <AlertTriangle className="h-5 w-5 text-warning" />
                   <h3 className="font-serif text-lg font-bold leading-snug">
                     {t('interviewPrep.unavailableTitle')}
                   </h3>
                 </div>
                 <div className="p-5">
-                  <div className="border border-warning bg-[#FFF7ED] p-4">
+                  <div className="border border-warning bg-warning/10 p-4">
                     <p className="font-mono text-xs leading-relaxed text-ink-soft">
                       {unavailableMessage ?? t('interviewPrep.missingContextDescription')}
                     </p>
@@ -190,13 +190,13 @@ export function InterviewPrepView({
   return (
     <div className={cn('space-y-4 p-6', className)}>
       {error && (
-        <div className="flex items-start gap-3 border border-destructive bg-[#FEF2F2] p-4">
+        <div className="flex items-start gap-3 border border-destructive bg-destructive/10 p-4">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
           <p className="font-mono text-sm leading-relaxed text-destructive">{error}</p>
         </div>
       )}
       {isTailoredResume && !canGenerate && (
-        <div className="flex items-start gap-3 border border-warning bg-[#FFF7ED] p-4">
+        <div className="flex items-start gap-3 border border-warning bg-warning/10 p-4">
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <p className="font-mono text-sm leading-relaxed text-ink-soft">
             {unavailableMessage ?? t('interviewPrep.missingContextDescription')}
