@@ -250,10 +250,10 @@ const DialogContent: React.FC<DialogContentProps> = ({
           aria-labelledby={titleId}
           tabIndex={-1}
           className={cn(
-            'relative w-full max-w-lg outline-none',
-            'border border-black bg-background shadow-sw-lg',
+            'relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto outline-none',
+            'border-2 border-black bg-background shadow-sw-lg',
             'rounded-none',
-            'animate-in fade-in-0 zoom-in-95 duration-200',
+            'animate-in fade-in-0 slide-in-from-bottom-2 duration-200 motion-reduce:animate-none',
             className
           )}
           // Clicks inside the dialog must not bubble to the backdrop handler.
@@ -263,7 +263,7 @@ const DialogContent: React.FC<DialogContentProps> = ({
           {showCloseButton && (
             <button
               onClick={() => onOpenChange(false)}
-              className="absolute right-4 top-4 opacity-70 transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center border border-black bg-background transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
             >
               <X className="h-5 w-5" />
               <span className="sr-only">{t('common.close')}</span>

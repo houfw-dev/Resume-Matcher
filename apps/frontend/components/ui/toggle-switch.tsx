@@ -40,9 +40,8 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-between p-4 border border-black bg-white',
-        'shadow-sw-sm',
-        disabled && 'opacity-50 cursor-not-allowed',
+        'flex items-center justify-between gap-4 border-y border-black bg-background px-0 py-5',
+        disabled && 'cursor-not-allowed opacity-50',
         className
       )}
     >
@@ -50,17 +49,25 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         <div id={labelId} className="font-mono text-sm font-bold uppercase tracking-wider">
           {label}
         </div>
-        {description && <div className="font-sans text-xs text-steel-grey mt-1">{description}</div>}
+        {description && (
+          <p
+            id={`${labelId}-description`}
+            className="mt-2 font-sans text-sm leading-6 text-ink-soft"
+          >
+            {description}
+          </p>
+        )}
       </div>
       <button
         type="button"
+        aria-describedby={description ? `${labelId}-description` : undefined}
         role="switch"
         aria-checked={checked}
         aria-labelledby={labelId}
         disabled={disabled}
         onClick={handleToggle}
         className={cn(
-          'relative inline-flex h-6 w-12 shrink-0 cursor-pointer items-center',
+          'relative inline-flex h-6 w-12 shrink-0 cursor-pointer items-center before:absolute before:-inset-2.5 before:content-[""]',
           'border-2 border-black transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
           'disabled:cursor-not-allowed',

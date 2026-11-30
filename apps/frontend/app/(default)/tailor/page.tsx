@@ -19,8 +19,12 @@ import { fetchPromptConfig, type PromptOption } from '@/lib/api/config';
 import { getPreviewErrorMessage } from '@/lib/utils/preview-error';
 import { selectTailorSource } from '@/lib/utils/tailor-source';
 import { Dropdown } from '@/components/ui/dropdown';
+import { PageHeader } from '@/components/ui/page-header';
 import { useStatusCache } from '@/lib/context/status-cache';
-import { Loader2, ArrowLeft, AlertTriangle, Settings } from 'lucide-react';
+import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
+import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
+import AlertTriangle from 'lucide-react/dist/esm/icons/alert-triangle';
+import Settings from 'lucide-react/dist/esm/icons/settings';
 import { useTranslations } from '@/lib/i18n';
 import { DiffPreviewModal } from '@/components/tailor/diff-preview-modal';
 import { ATSScoreCard } from '@/components/tailor/ats-score-card';
@@ -432,159 +436,202 @@ function TailorPageContent() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#F6F5EE] flex flex-col items-center justify-center p-4 md:p-8 font-sans">
-      <div className="w-full max-w-4xl bg-white border border-black shadow-sw-lg p-8 md:p-12 lg:p-14 relative">
-        {/* Back Button */}
-        <Button variant="link" className="absolute top-4 left-4" onClick={() => router.back()}>
-          <ArrowLeft className="w-4 h-4" />
-          {t('common.back')}
-        </Button>
+    <main className="min-h-[calc(100dvh-7rem)] w-full bg-background font-sans text-ink lg:min-h-[calc(100dvh-4.5rem)]">
+      <PageHeader
+        eyebrow={t('tailor.pasteJobDescriptionBelow')}
+        title={t('tailor.heroTitle')}
+        description={t('tailor.subtitle')}
+        index="02"
+        actions={
+          <Button variant="ghost" onClick={() => router.back()}>
+            <ArrowLeft className="h-4 w-4" />
+            {t('common.back')}
+          </Button>
+        }
+      />
 
-        <div className="mb-8 mt-4 text-center">
-          <h1 className="font-serif text-4xl font-bold uppercase tracking-tight mb-2">
-            {t('tailor.heroTitle')}
-          </h1>
-          <p className="font-mono text-sm text-primary font-bold uppercase">
-            {'// '}
-            {t('tailor.pasteJobDescriptionBelow')}
-          </p>
-        </div>
-
-        {/* LLM Not Configured Warning */}
-        {!statusLoading && !isLlmConfigured && (
-          <div className="mb-6 border-2 border-amber-500 bg-amber-50 p-4 shadow-sw-default">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
-              <div className="flex-1">
-                <p className="font-mono text-sm font-bold uppercase tracking-wider text-amber-800">
-                  {t('tailor.setupRequiredTitle')}
-                </p>
-                <p className="font-mono text-xs text-amber-700 mt-1">
-                  {t('tailor.noApiKeyMessage')}
-                </p>
-                <Link
-                  href="/settings"
-                  className="inline-flex items-center gap-2 mt-3 text-amber-700 hover:text-amber-900 transition-colors"
-                >
-                  <Settings className="w-4 h-4" />
-                  <span className="font-mono text-xs font-bold uppercase underline">
-                    {t('tailor.configureApiKey')}
-                  </span>
-                </Link>
-              </div>
+      {!statusLoading && !isLlmConfigured && (
+        <div className="border-b-2 border-warning bg-orange-100 px-5 py-4 sm:px-8 xl:px-12">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-orange-700" />
+            <div className="min-w-0 flex-1">
+              <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-700">
+                {t('tailor.setupRequiredTitle')}
+              </p>
+              <p className="mt-1 font-sans text-sm leading-6 text-ink">
+                {t('tailor.noApiKeyMessage')}
+              </p>
             </div>
+            <Link
+              href="/settings"
+              className="inline-flex min-h-11 shrink-0 items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-orange-700 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <Settings className="h-4 w-4" />
+              {t('tailor.configureApiKey')}
+            </Link>
           </div>
-        )}
+        </div>
+      )}
 
-        <div className="space-y-6">
-          <Dropdown
-            options={sourceOptions.map((item) => ({
-              id: item.resume_id,
-              label: item.title?.trim() || item.filename || item.resume_id,
-              description: item.is_master ? t('tailor.sourceMaster') : t('tailor.sourceStandalone'),
-            }))}
-            value={sourceResumeId ?? ''}
-            onChange={(value) => setSourceResumeId(value)}
-            label={t('tailor.selectResume')}
-            description={t('tailor.sourceDescription')}
-            disabled={isLoading || sourceOptions.length === 0}
-          />
+      <div className="grid lg:grid-cols-12">
+        <section aria-label={t('tailor.pasteJobDescription')} className="min-w-0 lg:col-span-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider">
+                {t('tailor.pasteJobDescription')}
+              </h2>
+            </div>
+            <span
+              className={`font-mono text-xs tabular-nums ${
+                jobDescription.trim().length > 0 && jobDescription.trim().length < 50
+                  ? 'font-bold text-ink'
+                  : 'text-steel-grey'
+              }`}
+            >
+              {t('tailor.charactersCount', { count: jobDescription.length })}
+            </span>
+          </div>
 
-          <Dropdown
-            options={
-              promptOptions.length > 0
-                ? promptOptions.map((opt) => ({
-                    id: opt.id,
-                    label: t(`tailor.promptOptions.${opt.id}.label`),
-                    description: t(`tailor.promptOptions.${opt.id}.description`),
-                  }))
-                : [
-                    {
-                      id: 'nudge',
-                      label: t('tailor.promptOptions.nudge.label'),
-                      description: t('tailor.promptOptions.nudge.description'),
-                    },
-                    {
-                      id: 'keywords',
-                      label: t('tailor.promptOptions.keywords.label'),
-                      description: t('tailor.promptOptions.keywords.description'),
-                    },
-                    {
-                      id: 'full',
-                      label: t('tailor.promptOptions.full.label'),
-                      description: t('tailor.promptOptions.full.description'),
-                    },
-                  ]
-            }
-            value={selectedPromptId}
-            onChange={(value) => {
-              hasUserSelectedPrompt.current = true;
-              setSelectedPromptId(value);
-            }}
-            label={t('tailor.promptLabel')}
-            description={t('tailor.promptDescription')}
-            disabled={isLoading || promptLoading}
-          />
-
-          <div className="relative">
+          <div className="px-5 py-6 sm:px-8 sm:py-8 xl:px-12 xl:pb-12">
             <JobDescriptionTextarea
+              id="tailor-job-description"
+              aria-label={t('tailor.pasteJobDescription')}
               placeholder={t('tailor.jobDescriptionPlaceholder')}
-              className="min-h-[300px] bg-background border-2 border-black focus:ring-0 focus:border-primary resize-none p-4 rounded-none"
+              className="min-h-[320px] resize-y border-black bg-background p-4 font-sans text-base leading-7 focus-visible:border-primary lg:min-h-[400px]"
               value={jobDescription}
               onValueChange={setJobDescription}
               disabled={isLoading}
             />
-            <div className="absolute bottom-2 right-2 text-xs font-mono text-steel-grey pointer-events-none">
-              {t('tailor.charactersCount', { count: jobDescription.length })}
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-3 border-2 border-destructive bg-red-100 p-4 font-sans text-sm text-destructive"
+              >
+                <span aria-hidden="true" className="font-mono font-bold">
+                  !
+                </span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <div className="mt-6 flex flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button
+                size="lg"
+                onClick={handleGenerate}
+                disabled={isLoading || statusLoading || !jobDescription.trim() || !isLlmConfigured}
+                className="w-full sm:w-auto"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    {t('common.processing')}
+                    {elapsed > 0 && (
+                      <span className="ml-2 font-mono text-xs tabular-nums opacity-70">
+                        {elapsed}s
+                      </span>
+                    )}
+                  </>
+                ) : statusLoading ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    {t('common.checking')}
+                  </>
+                ) : !isLlmConfigured ? (
+                  t('tailor.configureApiKeyFirst')
+                ) : (
+                  t('tailor.generateTailored')
+                )}
+              </Button>
+
+              {/* Only the generation phase is cancelable: while a diff/missing-diff
+                  dialog is open, isLoading may describe a confirmation save instead,
+                  whose controller belongs to an already-finished request. */}
+              {isLoading && !showDiffModal && !showMissingDiffDialog && !showRegenerateDialog && (
+                <Button
+                  variant="outline"
+                  size="lg"
+                  onClick={handleCancel}
+                  className="w-full sm:w-auto"
+                >
+                  {t('common.cancel')}
+                </Button>
+              )}
             </div>
           </div>
+        </section>
 
-          {error && (
-            <div className="p-4 bg-red-100 border-2 border-destructive text-destructive text-sm font-mono flex items-center gap-2">
-              <span>!</span> {error}
+        <aside
+          aria-label={t('tailor.selectResume')}
+          className="min-w-0 border-t border-black bg-secondary lg:col-span-4 lg:border-l lg:border-t-0"
+        >
+          <div className="border-b border-black px-5 py-4 sm:px-8">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider">
+                {t('tailor.selectResume')} / {t('tailor.promptLabel')}
+              </h2>
             </div>
-          )}
+          </div>
+          <div className="grid gap-8 px-5 py-6 sm:px-8 sm:py-8 xl:pb-12">
+            <Dropdown
+              options={sourceOptions.map((item) => ({
+                id: item.resume_id,
+                label: item.title?.trim() || item.filename || item.resume_id,
+                description: item.is_master
+                  ? t('tailor.sourceMaster')
+                  : t('tailor.sourceStandalone'),
+              }))}
+              value={sourceResumeId ?? ''}
+              onChange={(value) => setSourceResumeId(value)}
+              label={t('tailor.selectResume')}
+              description={t('tailor.sourceDescription')}
+              disabled={isLoading || sourceOptions.length === 0}
+            />
 
-          <Button
-            size="lg"
-            onClick={handleGenerate}
-            disabled={isLoading || statusLoading || !jobDescription.trim() || !isLlmConfigured}
-            className="w-full"
-          >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                {t('common.processing')}
-                {elapsed > 0 && (
-                  <span className="font-mono text-xs opacity-70 ml-2">{elapsed}s</span>
-                )}
-              </>
-            ) : statusLoading ? (
-              <>
-                <Loader2 className="w-5 h-5 animate-spin" />
-                {t('common.checking')}
-              </>
-            ) : !isLlmConfigured ? (
-              t('tailor.configureApiKeyFirst')
-            ) : (
-              t('tailor.generateTailored')
-            )}
-          </Button>
-
-          {/* Only the generation phase is cancelable: while a diff/missing-diff
-              dialog is open, isLoading may describe a confirmation save instead,
-              whose controller belongs to an already-finished request. */}
-          {isLoading && !showDiffModal && !showMissingDiffDialog && !showRegenerateDialog && (
-            <Button variant="outline" size="lg" onClick={handleCancel} className="mt-3 w-full">
-              {t('common.cancel')}
-            </Button>
-          )}
-        </div>
+            <Dropdown
+              options={
+                promptOptions.length > 0
+                  ? promptOptions.map((opt) => ({
+                      id: opt.id,
+                      label: t(`tailor.promptOptions.${opt.id}.label`),
+                      description: t(`tailor.promptOptions.${opt.id}.description`),
+                    }))
+                  : [
+                      {
+                        id: 'nudge',
+                        label: t('tailor.promptOptions.nudge.label'),
+                        description: t('tailor.promptOptions.nudge.description'),
+                      },
+                      {
+                        id: 'keywords',
+                        label: t('tailor.promptOptions.keywords.label'),
+                        description: t('tailor.promptOptions.keywords.description'),
+                      },
+                      {
+                        id: 'full',
+                        label: t('tailor.promptOptions.full.label'),
+                        description: t('tailor.promptOptions.full.description'),
+                      },
+                    ]
+              }
+              value={selectedPromptId}
+              onChange={(value) => {
+                hasUserSelectedPrompt.current = true;
+                setSelectedPromptId(value);
+              }}
+              label={t('tailor.promptLabel')}
+              description={t('tailor.promptDescription')}
+              disabled={isLoading || promptLoading}
+            />
+          </div>
+        </aside>
       </div>
 
       {/* ATS Score Breakdown — shown once a preview result is available */}
       {pendingResult?.data?.ats_score && (
-        <div className="w-full max-w-4xl mt-6">
+        <div className="border-t border-black px-5 py-6 sm:px-8 xl:px-12">
           <ATSScoreCard atsScore={pendingResult.data.ats_score} />
         </div>
       )}
@@ -635,7 +682,7 @@ function TailorPageContent() {
         cancelDisabled={isLoading}
         errorMessage={missingDiffError ?? undefined}
       />
-    </div>
+    </main>
   );
 }
 

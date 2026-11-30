@@ -411,7 +411,7 @@ export default function DashboardPage() {
   };
 
   const dashboardCardClass =
-    'border-ink bg-canvas shadow-sw-default transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+    'rounded-none border-black bg-transparent shadow-none transition-[transform,background-color] duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
   const dashboardCardLinkClass =
     'absolute inset-0 z-10 rounded-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary';
 
@@ -424,9 +424,7 @@ export default function DashboardPage() {
     }
   };
 
-  // Resume import and create entries share the SwissGrid footer bar with the
-  // application-tracker and settings actions (per product decision: module
-  // entries grouped together instead of square grid cards).
+  // Resume and module actions stay in the page header, even for long indexes.
   const footerActionClass =
     'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border border-black px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide shadow-sw-sm transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none sm:w-auto';
 
@@ -448,6 +446,7 @@ export default function DashboardPage() {
         disabled={!isTailorEnabled}
         className={`${footerActionClass} bg-primary text-white`}
         aria-label={t('dashboard.createResume')}
+        aria-describedby={!isTailorEnabled ? 'create-resume-disabled-reason' : undefined}
         title={
           isTailorEnabled ? t('dashboard.createResume') : t('dashboard.initializeMasterResume')
         }
@@ -455,13 +454,21 @@ export default function DashboardPage() {
         <Plus aria-hidden="true" className="h-4 w-4" />
         {t('dashboard.createResume')}
       </button>
+      {!isTailorEnabled && (
+        <p
+          id="create-resume-disabled-reason"
+          className="w-full font-sans text-xs leading-5 text-ink-soft lg:text-right"
+        >
+          {t('dashboard.initializeMasterResume')}
+        </p>
+      )}
     </>
   );
 
   const listErrorAlert = listError ? (
     <div
       role="alert"
-      className="m-6 rounded-none border-2 border-destructive bg-red-100 p-6 shadow-sw-default"
+      className="border-b-2 border-destructive bg-red-100 px-5 py-5 text-ink sm:px-8 xl:px-12"
     >
       <div className="flex items-start gap-3">
         <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
@@ -477,38 +484,40 @@ export default function DashboardPage() {
       </div>
     </div>
   ) : null;
-  if (listError && !masterResumeId && tailoredResumes.length === 0) return listErrorAlert;
-
   return (
-    <div className="space-y-6">
-      {listErrorAlert}
-      {/* Configuration Warning Banner */}
-      {masterResumeId && !isLlmConfigured && !statusLoading && (
-        <div className="border-2 border-warning bg-amber-50 p-4 shadow-sw-default mb-6 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 text-warning" />
-            <div>
-              <p className="font-mono text-sm font-bold uppercase tracking-wider text-amber-800">
-                {t('dashboard.llmNotConfiguredTitle')}
-              </p>
-              <p className="font-mono text-xs text-amber-700 mt-0.5">
-                {t('dashboard.llmNotConfiguredMessage')}
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/settings"
-            className={`${footerActionClass} border-warning bg-background text-amber-700`}
-          >
-            <Settings aria-hidden="true" className="h-4 w-4" />
-            {t('nav.settings')}
-          </Link>
-        </div>
-      )}
-
-      <SwissGrid footerActions={footerActions}>
+    <div>
+      <SwissGrid
+        footerActions={footerActions}
+        banner={
+          <>
+            {listErrorAlert}
+            {masterResumeId && !isLlmConfigured && !statusLoading && (
+              <div className="flex flex-col gap-4 border-b-2 border-warning bg-orange-50 px-5 py-5 text-ink sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12">
+                <div className="flex items-start gap-3">
+                  <AlertTriangle
+                    aria-hidden="true"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+                  />
+                  <div>
+                    <p className="font-mono text-sm font-bold uppercase tracking-wider">
+                      {t('dashboard.llmNotConfiguredTitle')}
+                    </p>
+                    <p className="mt-1 font-sans text-sm leading-6">
+                      {t('dashboard.llmNotConfiguredMessage')}
+                    </p>
+                  </div>
+                </div>
+                <Link href="/settings" className={`${footerActionClass} bg-background`}>
+                  <Settings aria-hidden="true" className="h-4 w-4" />
+                  {t('nav.settings')}
+                </Link>
+              </div>
+            )}
+          </>
+        }
+      >
         {/* 1. Master Resume Logic */}
-        {!masterResumeId ? (
+        {listError && !masterResumeId && tailoredResumes.length === 0 ? null : !masterResumeId ? (
           // LLM Not Configured or Upload State
           !isLlmConfigured && !statusLoading ? (
             <>
@@ -583,81 +592,71 @@ export default function DashboardPage() {
           )
         ) : (
           // Master Resume Exists
-          <Card variant="interactive" className={`${dashboardCardClass} col-span-full min-h-64`}>
-            <div className="flex-1 flex flex-col h-full">
-              <div className="flex justify-between items-start mb-6">
-                <div className="w-16 h-16 border-2 border-black bg-primary text-white flex items-center justify-center">
-                  <span className="font-mono font-bold text-lg">M</span>
-                </div>
-                <div className="relative z-20 flex gap-1">
+          <Card
+            variant="interactive"
+            noPadding
+            className={`${dashboardCardClass} mb-8 border-2 bg-secondary shadow-sw-default`}
+          >
+            <div className="grid gap-6 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:p-8">
+              <div
+                aria-hidden="true"
+                className="flex h-20 w-20 items-center justify-center border-2 border-black bg-primary font-mono text-3xl font-bold text-white shadow-sw-sm"
+              >
+                M
+              </div>
+              <div className="min-w-0">
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+                  01 / {t('dashboard.preview')}
+                </p>
+                <CardTitle className="mt-3 text-4xl md:text-5xl">
+                  {t('dashboard.masterResume')}
+                </CardTitle>
+                <CardDescription className="mt-3 max-w-2xl font-sans text-base leading-7 text-ink-soft">
+                  {t('dashboard.subtitle')}
+                </CardDescription>
+
+                <div className="mt-6 flex flex-col gap-4 border-t border-black pt-4 font-mono text-xs uppercase text-ink">
+                  <div
+                    role="status"
+                    aria-live="polite"
+                    aria-atomic="true"
+                    className="flex items-center gap-2"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`h-3 w-3 shrink-0 ${getStatusDisplay().indicator}`}
+                    />
+                    {t('dashboard.statusLine', { status: getStatusDisplay().text })}
+                  </div>
                   {(processingStatus === 'failed' || processingStatus === 'processing') && (
-                    <>
+                    <div className="relative z-20 flex flex-wrap gap-3">
                       <Button
-                        variant="ghost"
-                        size="icon"
-                        className="relative h-11 w-11 rounded-none hover:bg-blue-100 hover:text-primary"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 rounded-none border-black px-4 text-xs"
                         onClick={handleRetryProcessing}
                         disabled={isRetrying}
-                        aria-label={t('dashboard.retryProcessing')}
-                        title={t('dashboard.retryProcessing')}
                       >
                         {isRetrying ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
-                          <RefreshCw className="w-4 h-4" />
+                          <RefreshCw className="h-4 w-4" />
                         )}
+                        {isRetrying
+                          ? t('dashboard.retryingProcessing')
+                          : t('dashboard.retryProcessing')}
                       </Button>
-                    </>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="min-h-11 rounded-none border-destructive px-4 text-xs text-destructive hover:bg-red-50"
+                        onClick={handleDeleteAndReupload}
+                      >
+                        {t('dashboard.deleteAndReupload')}
+                      </Button>
+                    </div>
                   )}
                 </div>
-              </div>
-
-              <CardTitle className="text-3xl group-hover:text-primary md:text-4xl">
-                {t('dashboard.masterResume')}
-              </CardTitle>
-              <CardDescription className="mt-3 text-sm text-ink-soft">
-                {'// '}
-                {t('dashboard.preview')}
-              </CardDescription>
-
-              <div
-                className={`mt-auto flex flex-col gap-2 pt-6 font-mono text-xs uppercase ${getStatusDisplay().color}`}
-              >
-                <div
-                  role="status"
-                  aria-live="polite"
-                  aria-atomic="true"
-                  className="flex items-center gap-2"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`h-3 w-3 shrink-0 ${getStatusDisplay().indicator}`}
-                  />
-                  {t('dashboard.statusLine', { status: getStatusDisplay().text })}
-                </div>
-                {(processingStatus === 'failed' || processingStatus === 'processing') && (
-                  <div className="relative z-20 flex flex-wrap gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-11 rounded-none border-black px-4 text-xs"
-                      onClick={handleRetryProcessing}
-                      disabled={isRetrying}
-                    >
-                      {isRetrying
-                        ? t('dashboard.retryingProcessing')
-                        : t('dashboard.retryProcessing')}
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="min-h-11 rounded-none border-destructive px-4 text-xs text-destructive hover:bg-red-50"
-                      onClick={handleDeleteAndReupload}
-                    >
-                      {t('dashboard.deleteAndReupload')}
-                    </Button>
-                  </div>
-                )}
               </div>
             </div>
             <Link
@@ -669,7 +668,7 @@ export default function DashboardPage() {
         )}
 
         {/* 2. Tailored Resumes */}
-        {tailoredResumes.map((resume) => {
+        {tailoredResumes.map((resume, index) => {
           const title =
             resume.title || resume.jobSnippet || resume.filename || t('dashboard.tailoredResume');
           const statusStyle = getTailoredStatusStyle(resume.processing_status);
@@ -677,27 +676,34 @@ export default function DashboardPage() {
             <Card
               key={resume.resume_id}
               variant="interactive"
-              className={`${dashboardCardClass} min-h-52`}
+              noPadding
+              className={`${dashboardCardClass} border-0 border-b`}
             >
-              <div className="flex flex-1 flex-col">
-                <div
-                  className={`mb-6 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider ${statusStyle.color}`}
+              <div className="grid flex-1 gap-4 px-1 py-6 md:grid-cols-[3rem_minmax(0,1fr)_12rem] md:items-center md:gap-6 md:px-4">
+                <span
+                  aria-hidden="true"
+                  className="font-mono text-xs font-bold tabular-nums text-steel-grey"
                 >
-                  <span
-                    aria-hidden="true"
-                    className={`h-3 w-3 shrink-0 ${statusStyle.indicator}`}
-                  />
-                  {t(getProcessingStatusLabelKey(resume.processing_status))}
+                  {String(index + 2).padStart(2, '0')}
+                </span>
+                <div className="min-w-0">
+                  <div className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-ink">
+                    <span
+                      aria-hidden="true"
+                      className={`h-3 w-3 shrink-0 ${statusStyle.indicator}`}
+                    />
+                    {t(getProcessingStatusLabelKey(resume.processing_status))}
+                  </div>
+                  <CardTitle className="font-serif text-2xl font-semibold leading-tight [overflow-wrap:anywhere] md:text-3xl">
+                    {title}
+                  </CardTitle>
+                  {resume.jobSnippet && resume.title && (
+                    <p className="mt-2 line-clamp-2 max-w-2xl font-sans text-sm leading-6 text-ink-soft">
+                      {resume.jobSnippet}
+                    </p>
+                  )}
                 </div>
-                <CardTitle className="line-clamp-2 font-serif text-2xl font-semibold leading-tight [overflow-wrap:anywhere]">
-                  {title}
-                </CardTitle>
-                {resume.jobSnippet && resume.title && (
-                  <p className="mt-3 line-clamp-2 font-sans text-sm leading-6 text-ink-soft">
-                    {resume.jobSnippet}
-                  </p>
-                )}
-                <CardDescription className="mt-auto pt-6 font-mono text-xs uppercase text-ink-soft">
+                <CardDescription className="font-mono text-xs uppercase text-ink-soft md:text-right">
                   {t('dashboard.edited', {
                     date: formatDate(resume.updated_at || resume.created_at),
                   })}

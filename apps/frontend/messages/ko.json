@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "먼저 API 키를 구성하세요",
     "charactersCount": "{count}자",
     "matchScore": "일치 점수",
+    "ats": {
+      "title": "ATS 점수 세부 정보",
+      "keyword_match": "키워드 일치",
+      "skills_coverage": "기술 커버리지",
+      "section_completeness": "섹션 완성도",
+      "missingKeywords": "누락된 키워드",
+      "injectableKeywords": "마스터 이력서에서 확인됨",
+      "recommendations": "개선 제안"
+    },
     "suggestions": "제안",
     "keywords": "포함할 키워드",
     "footerTagline": "AI 기반 최적화 엔진",

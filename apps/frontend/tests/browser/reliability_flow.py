@@ -150,11 +150,11 @@ async def check_flow(base_url: str, output: Path) -> None:
         page.on("pageerror", lambda error: errors.append(str(error)))
         try:
             await page.goto(f"{base_url}/dashboard", wait_until="domcontentloaded")
-            await page.get_by_text("A route card", exact=True).click()
+            await page.get_by_role("link", name="A route card", exact=True).click()
             await page.wait_for_url("**/resumes/a")
             await asyncio.wait_for(pending_a.wait(), 20)
             await page.go_back(wait_until="domcontentloaded")
-            await page.get_by_text("B route card", exact=True).click()
+            await page.get_by_role("link", name="B route card", exact=True).click()
             await page.wait_for_url("**/resumes/b")
             await page.get_by_text("Bob Synthetic", exact=True).wait_for()
             release_a.set()
@@ -170,7 +170,7 @@ async def check_flow(base_url: str, output: Path) -> None:
 
             async with page.expect_download() as downloading:
                 await page.get_by_role(
-                    "button", name="Download Resume", exact=True
+                    "button", name="Download PDF", exact=True
                 ).click()
             download = await downloading.value
             downloaded = output / "synthetic-download.pdf"

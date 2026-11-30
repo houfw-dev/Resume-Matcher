@@ -90,8 +90,8 @@ export function CardDetailModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
-        <DialogHeader>
+      <DialogContent className="max-w-2xl p-4 sm:p-6">
+        <DialogHeader className="pr-10 text-left">
           <DialogTitle>{detail?.company || t('tracker.card.companyUnknown')}</DialogTitle>
           <DialogDescription>{detail?.role || t('tracker.card.roleUnknown')}</DialogDescription>
         </DialogHeader>
@@ -101,7 +101,7 @@ export function CardDetailModal({
             <Loader2 className="h-5 w-5 animate-spin text-steel-grey" />
           </div>
         ) : detail ? (
-          <div className="space-y-4">
+          <div className="mt-4 space-y-4">
             <div className="flex items-center gap-2 font-mono text-xs uppercase text-ink-soft">
               <span className="border border-black bg-paper-tint px-2 py-0.5">
                 {t(`tracker.columns.${detail.status}`)}
@@ -126,7 +126,7 @@ export function CardDetailModal({
                 placeholder={t('tracker.modal.notesPlaceholder')}
                 rows={3}
               />
-              <div className="flex items-center justify-end gap-3">
+              <div className="flex flex-wrap items-center justify-end gap-3">
                 {notesError && (
                   <span className="font-mono text-xs text-destructive">{notesError}</span>
                 )}
@@ -135,6 +135,7 @@ export function CardDetailModal({
                   variant="outline"
                   onClick={handleSaveNotes}
                   disabled={savingNotes}
+                  className="min-h-11 sm:min-h-8"
                 >
                   {savingNotes ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -152,19 +153,24 @@ export function CardDetailModal({
             )}
           </div>
         ) : (
-          <p className="py-6 text-center font-mono text-sm text-steel-grey">
+          <p
+            role="alert"
+            className="border-2 border-destructive bg-background p-4 font-mono text-sm text-ink"
+          >
             {t('tracker.modal.loadFailed')}
           </p>
         )}
 
-        <DialogFooter>
+        <DialogFooter className="mt-6">
           <Button
+            variant="outline"
             onClick={() => {
               if (detail?.resume_id) router.push(`/builder?id=${detail.resume_id}`);
             }}
             disabled={!resumeAvailable}
+            className="min-h-11"
           >
-            <Pencil className="h-4 w-4" />
+            <Pencil aria-hidden="true" className="h-4 w-4" />
             {t('tracker.modal.editResume')}
           </Button>
         </DialogFooter>

@@ -96,4 +96,35 @@ describe('QuestionCard', () => {
     rerender(<QuestionCard step="review" {...baseProps} canFinalize />);
     expect(screen.getByRole('button', { name: 'resumeWizard.actions.create' })).toBeEnabled();
   });
+
+  it('exposes readable numeric and segmented progress', () => {
+    render(<QuestionCard step="question" {...baseProps} />);
+
+    const progress = screen.getByRole('progressbar', {
+      name: 'resumeWizard.sections.workExperience',
+    });
+    expect(progress).toHaveAttribute('aria-valuemin', '0');
+    expect(progress).toHaveAttribute('aria-valuemax', '8');
+    expect(progress).toHaveAttribute('aria-valuenow', '2');
+    expect(progress).toHaveAttribute('aria-valuetext', '2 / 8');
+    expect(screen.getByText('2 / 8')).toBeInTheDocument();
+  });
+
+  it('submits with Enter, preserves Shift+Enter, and stops Enter propagation', () => {
+    const onContinue = vi.fn();
+    const onParentKeyDown = vi.fn();
+    render(
+      <div onKeyDown={onParentKeyDown}>
+        <QuestionCard step="question" {...baseProps} answer="My answer" onContinue={onContinue} />
+      </div>
+    );
+    const answer = screen.getByRole('textbox');
+
+    fireEvent.keyDown(answer, { key: 'Enter', shiftKey: true });
+    expect(onContinue).not.toHaveBeenCalled();
+    fireEvent.keyDown(answer, { key: 'Enter' });
+
+    expect(onContinue).toHaveBeenCalledTimes(1);
+    expect(onParentKeyDown).not.toHaveBeenCalled();
+  });
 });

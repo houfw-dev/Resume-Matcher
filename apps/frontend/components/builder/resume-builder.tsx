@@ -1613,6 +1613,16 @@ const ResumeBuilderContent = () => {
     },
   ];
 
+  const handlePreviewTabChange = (nextTab: string) => {
+    if (!TAB_IDS.includes(nextTab as TabId)) return;
+    setActiveTab(nextTab as TabId);
+    // Tabs are shareable document views. Preserve the resume, section deep link
+    // and any other valid query values while creating a browser history entry.
+    const nextParams = new URLSearchParams(searchParams.toString());
+    nextParams.set('tab', nextTab);
+    router.push(`/builder?${nextParams.toString()}`, { scroll: false });
+  };
+
   const doGenerateInterviewPrep = async (jobDescription = '') => {
     if (!canGenerateInterviewPrep || !resumeId) return;
     const activeResumeId = resumeId;
@@ -1703,19 +1713,19 @@ const ResumeBuilderContent = () => {
   const ResumeSaveStatusIcon = resumeSaveStatus?.tone === 'green' ? Check : AlertTriangle;
 
   return (
-    <div className="h-screen w-full bg-background flex justify-center items-center p-4 md:p-8">
-      {/* Main Container */}
-      <div className="w-full h-full max-w-[90%] md:max-w-[95%] xl:max-w-[1800px] border border-black bg-background shadow-sw-lg flex flex-col">
+    <main className="w-full bg-background lg:flex lg:h-[calc(100dvh-4.5rem)] lg:justify-center lg:overflow-hidden">
+      {/* Full-width workspace below the shared focus-mode header. */}
+      <div className="flex w-full flex-col bg-background lg:h-full lg:min-h-0">
         {/* Header Section */}
-        <div className="border-b border-black p-6 md:p-8 bg-background no-print">
-          {/* Top Row: Back button and Actions */}
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+        <div className="border-b border-black bg-background px-5 py-4 no-print md:px-6">
+          {/* Guarded exit, document identity and a wrapping action rail. */}
+          <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
             <div>
               <Button variant="link" onClick={handleBackToDashboard} className="mb-2 -ml-1">
                 <ArrowLeft className="w-4 h-4" />
                 {t('nav.backToDashboard')}
               </Button>
-              <h1 className="font-serif text-3xl md:text-5xl text-black tracking-tight leading-[0.95] uppercase">
+              <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-black md:text-4xl">
                 {t('nav.builder')}
               </h1>
               <div className="mt-3 flex items-center gap-3">
@@ -1734,7 +1744,7 @@ const ResumeBuilderContent = () => {
               </div>
             </div>
 
-            <div className="flex gap-3 mt-4 md:mt-0">
+            <div className="flex flex-wrap gap-2 xl:max-w-4xl xl:justify-end">
               {/* Resume tab actions */}
               {activeTab === 'resume' && (
                 <>
@@ -1757,7 +1767,7 @@ const ResumeBuilderContent = () => {
                     {t('fineTune.buttonLabel')}
                   </Button>
                   <Button
-                    variant="warning"
+                    variant="ghost"
                     size="sm"
                     onClick={() => setShowResetDialog(true)}
                     disabled={!hasUnsavedChanges}
@@ -1789,7 +1799,7 @@ const ResumeBuilderContent = () => {
                     {isDownloading ? t('common.generating') : t('dashboard.downloadPdf')}
                   </Button>
                   <Button
-                    variant="success"
+                    variant="outline"
                     size="sm"
                     onClick={() => void handleDownload('docx')}
                     disabled={!resumeId || isDownloading || loadingState !== 'loaded'}
@@ -1918,15 +1928,21 @@ const ResumeBuilderContent = () => {
         {isFullWidthLayout ? (
           <div className="bg-secondary flex flex-col flex-1 min-h-0 no-print">
             {/* Tabs Header */}
-            <div className="px-6 pt-3 shrink-0 bg-secondary">
+            <div className="shrink-0 bg-background">
               <RetroTabs
                 tabs={previewTabs}
                 activeTab={activeTab}
-                onTabChange={(id) => setActiveTab(id as TabId)}
+                onTabChange={handlePreviewTabChange}
+                panelId="builder-document-panel"
               />
             </div>
 
-            <div className="flex-1 overflow-y-auto">
+            <div
+              id="builder-document-panel"
+              role="tabpanel"
+              aria-labelledby={`builder-document-panel-tab-${activeTab}`}
+              className="flex-1 overflow-y-auto"
+            >
               {activeTab === 'cover-letter' && (
                 <GeneratePrompt
                   type="cover-letter"
@@ -1968,10 +1984,10 @@ const ResumeBuilderContent = () => {
           </div>
         ) : (
           /* Two-column layout: editor | preview */
-          <div className="grid grid-cols-1 lg:grid-cols-2 bg-black gap-[1px] flex-1 min-h-0">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-px bg-black lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {/* Left Panel: Editor */}
-            <div className="bg-background p-6 md:p-8 overflow-y-auto no-print">
-              <div className="max-w-3xl mx-auto space-y-6">
+            <div className="overflow-y-auto bg-background p-5 no-print md:p-6">
+              <div className="w-full space-y-6">
                 <div className="flex items-center gap-2 border-b-2 border-black pb-2">
                   <div className="w-3 h-3 bg-primary"></div>
                   <h2 className="font-mono text-lg font-bold uppercase tracking-wider">
@@ -2080,16 +2096,22 @@ const ResumeBuilderContent = () => {
             {/* Right Panel: Preview with Tabs */}
             <div className="bg-secondary overflow-hidden flex flex-col no-print">
               {/* Tabs Header */}
-              <div className="px-6 pt-3 shrink-0 bg-secondary">
+              <div className="shrink-0 bg-background">
                 <RetroTabs
                   tabs={previewTabs}
                   activeTab={activeTab}
-                  onTabChange={(id) => setActiveTab(id as TabId)}
+                  onTabChange={handlePreviewTabChange}
+                  panelId="builder-document-panel"
                 />
               </div>
 
               {/* Preview Content */}
-              <div className="flex-1 overflow-y-auto">
+              <div
+                id="builder-document-panel"
+                role="tabpanel"
+                aria-labelledby={`builder-document-panel-tab-${activeTab}`}
+                className="flex-1 overflow-y-auto"
+              >
                 {/* Resume Preview */}
                 {activeTab === 'resume' && (
                   <PaginatedPreview
@@ -2126,7 +2148,7 @@ const ResumeBuilderContent = () => {
         )}
 
         {/* Footer */}
-        <div className="p-4 bg-background flex justify-between items-center font-mono text-xs text-primary border-t border-black no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black bg-background px-5 py-3 font-mono text-xs text-ink-soft no-print">
           <span className="uppercase font-bold flex items-center gap-2">
             <Image
               src="/logo.svg"
@@ -2290,7 +2312,7 @@ const ResumeBuilderContent = () => {
         customModules={fineTuneModules.customModules}
         settings={templateSettings}
       />
-    </div>
+    </main>
   );
 };
 

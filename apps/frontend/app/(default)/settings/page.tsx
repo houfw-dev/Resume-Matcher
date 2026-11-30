@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -40,27 +40,18 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { Dropdown } from '@/components/ui/dropdown';
+import { PageHeader } from '@/components/ui/page-header';
 import { SettingsSectionNav } from '@/components/settings/section-nav';
-import {
-  Save,
-  Key,
-  Database,
-  Activity,
-  Loader2,
-  ArrowLeft,
-  CheckCircle2,
-  XCircle,
-  RefreshCw,
-  Server,
-  FileText,
-  Briefcase,
-  Sparkles,
-  Clock,
-  Settings2,
-  Globe,
-  Trash2,
-  AlertTriangle,
-} from 'lucide-react';
+import Save from 'lucide-react/dist/esm/icons/save';
+import Key from 'lucide-react/dist/esm/icons/key';
+import Activity from 'lucide-react/dist/esm/icons/activity';
+import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
+import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
+import CheckCircle2 from 'lucide-react/dist/esm/icons/check-circle-2';
+import XCircle from 'lucide-react/dist/esm/icons/x-circle';
+import RefreshCw from 'lucide-react/dist/esm/icons/refresh-cw';
+import Clock from 'lucide-react/dist/esm/icons/clock';
+import Trash2 from 'lucide-react/dist/esm/icons/trash-2';
 import { useLanguage } from '@/lib/context/language-context';
 import { useTranslations } from '@/lib/i18n';
 import { ATTACHMENT_DRAFT_STORAGE_PREFIX } from '@/lib/utils/attachment-draft-storage';
@@ -84,9 +75,85 @@ const PROVIDERS: LLMProvider[] = [
 ];
 
 const SEGMENTED_BUTTON_BASE =
-  'border border-black font-mono transition-all duration-150 ease-out shadow-sw-sm hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none disabled:cursor-not-allowed disabled:opacity-50';
-const SEGMENTED_BUTTON_ACTIVE = 'bg-primary text-white border-black hover:bg-blue-800';
-const SEGMENTED_BUTTON_INACTIVE = 'bg-white text-black hover:bg-secondary';
+  'min-h-11 border border-black px-3 py-2 font-mono text-xs uppercase tracking-wide shadow-sw-xs hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50';
+const SEGMENTED_BUTTON_ACTIVE = 'bg-primary text-white hover:bg-blue-800';
+const SEGMENTED_BUTTON_INACTIVE = 'bg-background text-black hover:bg-secondary';
+const SETTINGS_SECTION_CLASS = 'scroll-mt-44 space-y-6 lg:scroll-mt-36';
+
+const handleTextareaKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
+  if (event.key === 'Enter') event.stopPropagation();
+};
+
+function SectionHeading({
+  index,
+  title,
+  action,
+  danger = false,
+}: {
+  index: string;
+  title: string;
+  action?: ReactNode;
+  danger?: boolean;
+}) {
+  return (
+    <div
+      className={`flex flex-col gap-4 border-b-2 pb-5 sm:flex-row sm:items-end sm:justify-between ${
+        danger ? 'border-destructive' : 'border-black'
+      }`}
+    >
+      <div className="flex min-w-0 items-baseline gap-4">
+        <span
+          className={`shrink-0 font-mono text-xs font-bold tabular-nums ${
+            danger ? 'text-ink' : 'text-primary'
+          }`}
+        >
+          {index}
+        </span>
+        <h2
+          className={`text-balance font-serif text-2xl font-bold leading-tight tracking-tight sm:text-3xl ${
+            danger ? 'text-destructive' : 'text-ink'
+          }`}
+        >
+          {title}
+        </h2>
+      </div>
+      {action && <div className="flex shrink-0 flex-wrap items-center gap-3">{action}</div>}
+    </div>
+  );
+}
+
+function StatusMetric({
+  label,
+  value,
+  indicator,
+}: {
+  label: string;
+  value: string | number;
+  indicator?: 'success' | 'danger' | 'warning';
+}) {
+  const indicatorClass = {
+    success: 'bg-success',
+    danger: 'bg-destructive',
+    warning: 'bg-warning',
+  };
+
+  return (
+    <div className="flex min-h-28 flex-col justify-between gap-5 border-b border-r border-black bg-background p-4 sm:p-5">
+      <dt className="font-mono text-xs font-bold uppercase tracking-wider text-steel-grey">
+        {label}
+      </dt>
+      <dd className="m-0 flex items-center gap-2 font-mono text-xl font-bold tabular-nums text-ink">
+        {indicator && (
+          <span
+            aria-hidden="true"
+            className={`h-3 w-3 shrink-0 border border-black ${indicatorClass[indicator]}`}
+          />
+        )}
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 const unwrapCodeBlock = (value?: string | null): string | null => {
   if (!value) return null;
@@ -692,233 +759,169 @@ export default function SettingsPage() {
     : t('settings.llmConfiguration.baseUrlDescription');
 
   return (
-    <div className="flex flex-col items-center justify-start p-6 md:p-12 min-h-screen overflow-y-auto">
-      <div className="w-full max-w-4xl border border-black bg-background shadow-sw-lg">
-        {/* Header */}
-        <div className="border-b border-black p-8 bg-white flex justify-between items-start">
-          <div>
-            <h1 className="font-serif text-3xl font-bold tracking-tight uppercase">
-              {t('settings.title')}
-            </h1>
-            <p className="font-mono text-xs text-steel-grey mt-2 uppercase tracking-wider">
-              {'// '}
-              {t('settings.subtitle')}
-            </p>
-          </div>
-          <Link href="/dashboard">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="w-4 h-4" />
-              {t('common.back')}
-            </Button>
+    <div data-testid="settings-workbench" className="min-h-full w-full bg-background text-ink">
+      <PageHeader
+        eyebrow={t('nav.settings')}
+        title={t('settings.title')}
+        description={t('settings.subtitle')}
+        index="04"
+        actions={
+          <Link
+            href="/dashboard"
+            className="inline-flex h-10 items-center justify-center gap-2 border border-black bg-background px-4 font-mono text-xs font-medium uppercase tracking-wide shadow-sw-sm hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            {t('common.back')}
           </Link>
-        </div>
+        }
+      />
 
-        <SettingsSectionNav />
+      <SettingsSectionNav />
 
-        <div className="p-8 space-y-10">
-          {/* API Key Not Configured Warning */}
-          {!statusLoading && systemStatus && !systemStatus.llm_configured && (
-            <div className="border-2 border-amber-500 bg-amber-50 p-4 shadow-sw-default">
-              <div className="flex items-start gap-3">
-                <div className="w-3 h-3 bg-amber-500 mt-1 shrink-0"></div>
-                <div className="flex-1">
-                  <p className="font-mono text-sm font-bold uppercase tracking-wider text-amber-800">
-                    {t('settings.setupRequired.title')}
-                  </p>
-                  <p className="font-mono text-xs text-amber-700 mt-1">
-                    {t('settings.setupRequired.description')}
-                  </p>
-                </div>
+      <main className="w-full px-5 pb-16 pt-8 sm:px-8 lg:px-12 lg:pb-24 lg:pt-10">
+        {!statusLoading && systemStatus && !systemStatus.llm_configured && (
+          <div role="alert" className="mb-10 border-2 border-warning bg-orange-50 p-4 sm:p-5">
+            <div className="flex items-start gap-3">
+              <span aria-hidden="true" className="mt-1 h-3 w-3 shrink-0 bg-warning" />
+              <div>
+                <p className="font-mono text-sm font-bold uppercase tracking-wider text-orange-800">
+                  {t('settings.setupRequired.title')}
+                </p>
+                <p className="mt-2 max-w-4xl font-sans text-sm leading-6 text-orange-900">
+                  {t('settings.setupRequired.description')}
+                </p>
               </div>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* System Status Panel */}
-          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[0])} className="space-y-4 scroll-mt-24">
-            <div className="flex items-center justify-between border-b border-black/10 pb-2">
-              <div className="flex items-center gap-3">
-                <div className="flex items-center gap-2">
-                  <Activity className="w-4 h-4" />
-                  <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                    {t('settings.systemStatus.title')}
-                  </h2>
-                </div>
-                {lastFetched && (
-                  <span className="font-mono text-xs text-steel-grey flex items-center gap-1">
-                    <Clock className="w-3 h-3" />
-                    {formatLastFetched()}
-                  </span>
-                )}
-              </div>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={refreshStatus}
-                disabled={statusLoading}
-                className="gap-1 text-xs"
-              >
-                <RefreshCw className={`w-3 h-3 ${statusLoading ? 'animate-spin' : ''}`} />
-                {t('settings.systemStatus.refresh')}
-              </Button>
-            </div>
+        <div className="space-y-16 md:space-y-20">
+          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[0])} className={SETTINGS_SECTION_CLASS}>
+            <SectionHeading
+              index="01"
+              title={t('settings.systemStatus.title')}
+              action={
+                <>
+                  {lastFetched && (
+                    <span className="flex items-center gap-2 font-mono text-xs text-steel-grey">
+                      <Clock aria-hidden="true" className="h-3 w-3" />
+                      {formatLastFetched()}
+                    </span>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={refreshStatus}
+                    disabled={statusLoading}
+                    className="gap-1 text-xs"
+                  >
+                    <RefreshCw
+                      aria-hidden="true"
+                      className={`h-3 w-3 ${statusLoading ? 'animate-spin' : ''}`}
+                    />
+                    {t('settings.systemStatus.refresh')}
+                  </Button>
+                </>
+              }
+            />
 
             {statusLoading ? (
-              <div className="flex items-center justify-center p-8">
-                <Loader2 className="w-6 h-6 animate-spin text-steel-grey" />
+              <div className="flex min-h-28 items-center gap-3 border border-black bg-background p-5">
+                <Loader2 aria-hidden="true" className="h-5 w-5 animate-spin text-steel-grey" />
+                <span className="font-mono text-xs uppercase tracking-wider text-steel-grey">
+                  {t('settings.footer.status.checking')}
+                </span>
               </div>
             ) : !systemStatus ? (
-              <div className="flex flex-col items-center justify-center p-8 gap-3 border border-dashed border-red-300 bg-red-50">
-                <p className="font-mono text-xs text-destructive uppercase">
+              <div role="alert" className="border-2 border-destructive bg-red-50 p-5">
+                <p className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
                   {t('settings.systemStatus.unableToConnect')}
                 </p>
-                <p className="font-mono text-xs text-ink-soft">
+                <p className="mt-2 break-words font-mono text-xs leading-5 text-ink-soft">
                   {t('settings.systemStatus.expectedAt', { apiUrl: API_URL })}
                 </p>
                 <Button
+                  type="button"
                   variant="outline"
                   size="sm"
                   onClick={refreshStatus}
-                  className="gap-1 text-xs"
+                  className="mt-4 gap-1 text-xs"
                 >
-                  <RefreshCw className="w-3 h-3" />
+                  <RefreshCw aria-hidden="true" className="h-3 w-3" />
                   {t('common.retry')}
                 </Button>
               </div>
             ) : (
-              // @container so the status cards adapt to the section width
-              // rather than the viewport — useful when the settings page is
-              // shown alongside a sidebar or in a split view.
-              <div className="@container">
-                <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-4">
-                  {/* LLM Status */}
-                  <div className="border border-black bg-white p-4 shadow-sw-sm">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Server className="w-4 h-4 text-steel-grey" />
-                      <span className="font-mono text-xs uppercase text-steel-grey">
-                        {t('settings.statusCards.llm')}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      {systemStatus.llm_healthy ? (
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      ) : (
-                        <XCircle className="w-5 h-5 text-red-500" />
-                      )}
-                      <span className="font-mono text-sm font-bold">
-                        {systemStatus.llm_healthy
-                          ? t('settings.statusValues.healthy')
-                          : t('settings.statusValues.offline')}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Database Status */}
-                  <div className="border border-black bg-white p-4 shadow-sw-sm">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Database className="w-4 h-4 text-steel-grey" />
-                      <span className="font-mono text-xs uppercase text-steel-grey">
-                        {t('settings.statusCards.database')}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      <span className="font-mono text-sm font-bold">
-                        {t('settings.statusValues.connected')}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Resumes Count */}
-                  <div className="border border-black bg-white p-4 shadow-sw-sm">
-                    <div className="flex items-center gap-2 mb-2">
-                      <FileText className="w-4 h-4 text-steel-grey" />
-                      <span className="font-mono text-xs uppercase text-steel-grey">
-                        {t('settings.statusCards.resumes')}
-                      </span>
-                    </div>
-                    <span className="font-mono text-2xl font-bold">
-                      {systemStatus.database_stats.total_resumes}
-                    </span>
-                  </div>
-
-                  {/* Jobs Count */}
-                  <div className="border border-black bg-white p-4 shadow-sw-sm">
-                    <div className="flex items-center gap-2 mb-2">
-                      <Briefcase className="w-4 h-4 text-steel-grey" />
-                      <span className="font-mono text-xs uppercase text-steel-grey">
-                        {t('settings.statusCards.jobs')}
-                      </span>
-                    </div>
-                    <span className="font-mono text-2xl font-bold">
-                      {systemStatus.database_stats.total_jobs}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {/* Additional Stats Row */}
-            {systemStatus && (
-              <div className="grid grid-cols-2 gap-4">
-                <div className="border border-black bg-white p-4 shadow-sw-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <Sparkles className="w-4 h-4 text-steel-grey" />
-                    <span className="font-mono text-xs uppercase text-steel-grey">
-                      {t('settings.statusCards.improvements')}
-                    </span>
-                  </div>
-                  <span className="font-mono text-2xl font-bold">
-                    {systemStatus.database_stats.total_improvements}
-                  </span>
-                </div>
-                <div className="border border-black bg-white p-4 shadow-sw-sm">
-                  <div className="flex items-center gap-2 mb-2">
-                    <FileText className="w-4 h-4 text-steel-grey" />
-                    <span className="font-mono text-xs uppercase text-steel-grey">
-                      {t('settings.statusCards.masterResume')}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {systemStatus.has_master_resume ? (
-                      <>
-                        <CheckCircle2 className="w-5 h-5 text-green-600" />
-                        <span className="font-mono text-sm font-bold">
-                          {t('settings.statusValues.configured')}
-                        </span>
-                      </>
-                    ) : (
-                      <>
-                        <XCircle className="w-5 h-5 text-amber-500" />
-                        <span className="font-mono text-sm font-bold">
-                          {t('settings.statusValues.notSet')}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
+              <dl
+                data-testid="settings-status-grid"
+                aria-label={t('settings.systemStatus.title')}
+                className="grid grid-cols-2 border-l border-t border-black md:grid-cols-3 xl:grid-cols-6"
+              >
+                <StatusMetric
+                  label={t('settings.statusCards.llm')}
+                  value={
+                    systemStatus.llm_healthy
+                      ? t('settings.statusValues.healthy')
+                      : t('settings.statusValues.offline')
+                  }
+                  indicator={systemStatus.llm_healthy ? 'success' : 'danger'}
+                />
+                <StatusMetric
+                  label={t('settings.statusCards.database')}
+                  value={t('settings.statusValues.connected')}
+                  indicator="success"
+                />
+                <StatusMetric
+                  label={t('settings.statusCards.resumes')}
+                  value={systemStatus.database_stats.total_resumes}
+                />
+                <StatusMetric
+                  label={t('settings.statusCards.jobs')}
+                  value={systemStatus.database_stats.total_jobs}
+                />
+                <StatusMetric
+                  label={t('settings.statusCards.improvements')}
+                  value={systemStatus.database_stats.total_improvements}
+                />
+                <StatusMetric
+                  label={t('settings.statusCards.masterResume')}
+                  value={
+                    systemStatus.has_master_resume
+                      ? t('settings.statusValues.configured')
+                      : t('settings.statusValues.notSet')
+                  }
+                  indicator={systemStatus.has_master_resume ? 'success' : 'warning'}
+                />
+              </dl>
             )}
           </section>
 
-          {/* LLM Configuration */}
-          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[1])} className="space-y-6 scroll-mt-24">
-            <div className="flex items-center gap-2 border-b border-black/10 pb-2">
-              <Key className="w-4 h-4" />
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                {t('settings.llmConfigurationTitle')}
-              </h2>
-            </div>
+          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[1])} className={SETTINGS_SECTION_CLASS}>
+            <SectionHeading index="02" title={t('settings.llmConfigurationTitle')} />
 
-            <div className="grid gap-6">
-              {/* Provider Selection */}
-              <div className="space-y-2">
-                <Label>{t('settings.providerLabel')}</Label>
-                <div className="grid grid-cols-3 md:grid-cols-6 gap-2">
+            <div className="grid gap-x-8 gap-y-8 lg:grid-cols-2">
+              <div className="space-y-3 lg:col-span-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                  <Label id="llm-provider-label">{t('settings.providerLabel')}</Label>
+                  <p className="font-mono text-xs uppercase tracking-wide text-steel-grey">
+                    {t('settings.llmConfiguration.selectedProvider', {
+                      provider: providerInfo.name,
+                    })}
+                  </p>
+                </div>
+                <div
+                  role="group"
+                  aria-labelledby="llm-provider-label"
+                  className="grid grid-cols-3 gap-2 xl:grid-cols-9"
+                >
                   {PROVIDERS.map((p) => (
                     <button
                       key={p}
+                      type="button"
+                      aria-pressed={provider === p}
                       onClick={() => handleProviderChange(p)}
-                      className={`px-3 py-2 text-xs uppercase ${SEGMENTED_BUTTON_BASE} ${
+                      className={`${SEGMENTED_BUTTON_BASE} ${
                         provider === p ? SEGMENTED_BUTTON_ACTIVE : SEGMENTED_BUTTON_INACTIVE
                       }`}
                     >
@@ -926,38 +929,31 @@ export default function SettingsPage() {
                     </button>
                   ))}
                 </div>
-                <p className="text-xs text-steel-grey font-mono">
-                  {t('settings.llmConfiguration.selectedProvider', {
-                    provider: providerInfo.name,
-                  })}
-                </p>
               </div>
 
-              {/* Model Input */}
               <div className="space-y-2">
-                <Label htmlFor="model">{t('settings.llmConfiguration.modelLabel')}</Label>
+                <Label className="block" htmlFor="model">
+                  {t('settings.llmConfiguration.modelLabel')}
+                </Label>
                 <Input
                   id="model"
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
                   placeholder={providerInfo.defaultModel}
-                  className="font-mono"
+                  className="bg-background font-mono"
                 />
-                <p className="text-xs text-steel-grey font-mono">
+                <p className="font-mono text-xs leading-5 text-steel-grey">
                   {t('settings.llmConfiguration.defaultModel', {
                     model: providerInfo.defaultModel,
                   })}
                 </p>
               </div>
 
-              {/* API Key Input — always enabled. For providers that don't
-                  require a key (Ollama, OpenAI-Compatible local servers), the
-                  field is marked optional so users can STILL enter a key if
-                  their deployment needs auth (e.g., a secured LM Studio or a
-                  hosted OpenAI-compatible proxy). Save-time validation only
-                  fails when `requiresApiKey` is true. */}
+              {/* The key field stays enabled for optional-key providers so secured
+                  local servers and hosted compatible proxies can still authenticate.
+                  Save-time validation only requires a value when the provider does. */}
               <div className="space-y-2">
-                <Label htmlFor="apiKey">
+                <Label className="block" htmlFor="apiKey">
                   {t('settings.llmConfiguration.apiKeyLabel')}{' '}
                   {!requiresApiKey && (
                     <span className="text-steel-grey">
@@ -975,43 +971,46 @@ export default function SettingsPage() {
                       ? t('settings.llmConfiguration.apiKeyPlaceholder')
                       : t('settings.llmConfiguration.apiKeyOptionalPlaceholder')
                   }
-                  className="font-mono"
+                  className="bg-background font-mono"
                 />
                 {hasStoredApiKey && !apiKey && (
-                  <p className="text-xs text-steel-grey font-mono">
+                  <p className="font-mono text-xs uppercase leading-5 tracking-wide text-steel-grey">
                     {t('settings.llmConfiguration.leaveBlankToKeepExistingKey')}
                   </p>
                 )}
               </div>
 
-              {/* Saved per-provider keys — each provider keeps its own encrypted
-                  key, so switching providers never wipes another's. */}
+              {/* Each provider owns an encrypted key; switching providers never
+                  wipes another provider's saved value. Only masked keys render. */}
               {apiKeyStatuses.some((s) => s.configured) && (
-                <div className="space-y-2 border border-black bg-paper-tint p-3 shadow-sw-xs">
-                  <p className="font-mono text-xs uppercase tracking-wide text-ink-soft">
+                <div className="border border-black bg-paper-tint lg:col-span-2">
+                  <p className="px-4 py-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                     {t('settings.apiKeys.savedTitle')}
                   </p>
-                  <ul className="space-y-1.5">
+                  <ul>
                     {apiKeyStatuses
                       .filter((s) => s.configured)
                       .map((s) => (
                         <li
                           key={s.provider}
-                          className="flex items-center justify-between gap-2 text-sm"
+                          className="flex flex-col gap-3 border-t border-black px-4 py-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <span className="flex items-center gap-2">
-                            <CheckCircle2 className="h-3.5 w-3.5 text-success" />
-                            <span className="font-medium">
+                          <span className="flex min-w-0 flex-wrap items-center gap-2">
+                            <CheckCircle2
+                              aria-hidden="true"
+                              className="h-4 w-4 shrink-0 text-success"
+                            />
+                            <span className="font-sans font-medium">
                               {API_KEY_PROVIDER_INFO[s.provider]?.name ?? s.provider}
                             </span>
-                            <span className="font-mono text-xs text-steel-grey">
+                            <span className="break-all font-mono text-xs text-steel-grey">
                               {s.masked_key}
                             </span>
                           </span>
                           <button
                             type="button"
                             onClick={() => setKeyToDelete(s.provider)}
-                            className="font-mono text-xs uppercase text-destructive hover:underline"
+                            className="min-h-8 shrink-0 self-start px-2 font-mono text-xs uppercase tracking-wide text-destructive hover:bg-red-50 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:self-auto"
                             aria-label={t('settings.apiKeys.deleteAria', {
                               provider: API_KEY_PROVIDER_INFO[s.provider]?.name ?? s.provider,
                             })}
@@ -1024,9 +1023,8 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              {/* API Base URL (optional, for proxies/aggregators/custom endpoints) */}
               <div className="space-y-2">
-                <Label htmlFor="apiBase">
+                <Label className="block" htmlFor="apiBase">
                   {baseUrlLabel} {requiresApiBase && <span className="text-destructive">*</span>}
                 </Label>
                 <Input
@@ -1034,12 +1032,11 @@ export default function SettingsPage() {
                   value={apiBase}
                   onChange={(e) => setApiBase(e.target.value)}
                   placeholder={baseUrlPlaceholder}
-                  className="font-mono"
+                  className="bg-background font-mono"
                 />
-                <p className="text-xs text-steel-grey font-mono">{baseUrlDescription}</p>
+                <p className="font-sans text-sm leading-6 text-steel-grey">{baseUrlDescription}</p>
               </div>
 
-              {/* Reasoning Effort (optional, only applies to reasoning-capable models) */}
               <div className="space-y-2">
                 <Dropdown
                   label={t('settings.llmConfiguration.reasoningEffortLabel')}
@@ -1057,103 +1054,104 @@ export default function SettingsPage() {
                     { id: 'high', label: t('settings.llmConfiguration.reasoningEffortHigh') },
                   ]}
                 />
-                <p className="text-xs text-steel-grey font-mono">
+                <p className="font-sans text-sm leading-6 text-steel-grey">
                   {t('settings.llmConfiguration.reasoningEffortDescription')}
                 </p>
               </div>
 
-              {/* Action Buttons */}
-              <div className="flex gap-4">
+              <div className="flex flex-col gap-4 border-t border-black pt-6 sm:flex-row lg:col-span-2">
                 <Button
+                  type="button"
                   onClick={handleSave}
                   disabled={status === 'saving' || status === 'loading'}
-                  className="flex-1"
+                  className="sm:flex-1"
                 >
                   {status === 'saving' ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                   ) : status === 'saved' ? (
                     <>
-                      <CheckCircle2 className="w-4 h-4" />
+                      <CheckCircle2 aria-hidden="true" className="h-4 w-4" />
                       {t('common.success')}
                     </>
                   ) : (
                     <>
-                      <Save className="w-4 h-4" />
+                      <Save aria-hidden="true" className="h-4 w-4" />
                       {t('common.save')}
                     </>
                   )}
                 </Button>
                 <Button
+                  type="button"
                   variant="outline"
                   onClick={handleTestConnection}
                   disabled={status === 'testing' || status === 'saving'}
+                  className="sm:min-w-56"
                 >
                   {status === 'testing' ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                   ) : (
                     <>
-                      <Activity className="w-4 h-4" />
+                      <Activity aria-hidden="true" className="h-4 w-4" />
                       {t('settings.llmConfiguration.testConnection')}
                     </>
                   )}
                 </Button>
               </div>
 
-              {/* Error Message */}
               {error && (
-                <div className="border border-red-300 bg-red-50 p-3">
-                  <p className="text-xs text-destructive font-mono break-words">
+                <div role="alert" className="border border-destructive bg-red-50 p-4 lg:col-span-2">
+                  <p className="break-words font-mono text-xs leading-5 text-destructive">
                     {t('settings.llmConfiguration.errorPrefix', { error })}
                   </p>
                 </div>
               )}
 
-              {/* Health Check Result */}
               {healthCheck && (
                 <div
-                  className={`border p-4 break-words ${
+                  role={healthCheck.healthy ? 'status' : 'alert'}
+                  className={`break-words border-2 p-4 sm:p-5 lg:col-span-2 ${
                     healthCheck.healthy
-                      ? 'border-green-300 bg-green-50'
-                      : 'border-red-300 bg-red-50'
+                      ? 'border-success bg-green-50'
+                      : 'border-destructive bg-red-50'
                   }`}
                 >
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="mb-2 flex items-center gap-2">
                     {healthCheck.healthy ? (
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
+                      <CheckCircle2 aria-hidden="true" className="h-5 w-5 text-success" />
                     ) : (
-                      <XCircle className="w-5 h-5 text-red-500" />
+                      <XCircle aria-hidden="true" className="h-5 w-5 text-destructive" />
                     )}
-                    <span className="font-mono text-sm font-bold">
+                    <span className="font-mono text-sm font-bold uppercase tracking-wide">
                       {healthCheck.healthy
                         ? t('settings.llmConfiguration.connectionSuccessful')
                         : t('settings.llmConfiguration.connectionFailed')}
                     </span>
                   </div>
-                  <p className="font-mono text-xs text-ink-soft">
+                  <p className="font-mono text-xs leading-5 text-ink-soft">
                     {t('settings.llmConfiguration.connectionDetails', {
                       provider: healthCheck.provider,
                       model: healthCheck.model,
                     })}
                   </p>
                   {healthCheckError && (
-                    <p className="font-mono text-xs text-destructive mt-1 break-words">
+                    <p className="mt-2 break-words font-mono text-xs leading-5 text-destructive">
                       {healthCheckError}
                     </p>
                   )}
                   {healthCheckWarning && (
-                    <p className="font-mono text-xs text-amber-700 mt-1 break-words">
+                    <p className="mt-2 break-words font-mono text-xs leading-5 text-orange-800">
                       {healthCheckWarning}
                     </p>
                   )}
                   {healthDetailItems.length > 0 && (
-                    <div className="mt-3 space-y-3">
+                    <div className="mt-4 space-y-4">
                       {healthDetailItems.map((item) =>
                         item.key === 'reasoningContent' ? (
                           <details key={item.key} className="group">
                             <summary className="cursor-pointer font-mono text-[10px] uppercase tracking-wider text-ink-soft hover:text-black">
                               {item.label}
                             </summary>
-                            <pre className="mt-1 whitespace-pre-wrap break-words rounded-none border border-black bg-white p-3 text-xs text-ink-soft shadow-sw-sm">
+                            <pre className="mt-2 whitespace-pre-wrap break-words border border-black bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
                               {item.value}
                             </pre>
                           </details>
@@ -1162,7 +1160,7 @@ export default function SettingsPage() {
                             <p className="font-mono text-[10px] uppercase tracking-wider text-ink-soft">
                               {item.label}
                             </p>
-                            <pre className="mt-1 whitespace-pre-wrap break-words rounded-none border border-black bg-white p-3 text-xs text-ink-soft shadow-sw-sm">
+                            <pre className="mt-2 whitespace-pre-wrap break-words border border-black bg-background p-3 font-mono text-xs leading-5 text-ink-soft">
                               {item.value}
                             </pre>
                           </div>
@@ -1175,22 +1173,17 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* Content Generation Section */}
-          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[2])} className="space-y-6 scroll-mt-24">
-            <div className="flex items-center gap-2 border-b border-black/10 pb-2">
-              <Settings2 className="w-4 h-4" />
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                {t('settings.contentGeneration.title')}
-              </h2>
-            </div>
+          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[2])} className={SETTINGS_SECTION_CLASS}>
+            <SectionHeading index="03" title={t('settings.contentGeneration.title')} />
 
-            <div className="space-y-2">
-              <p className="text-sm text-ink-soft mb-4">
-                {t('settings.contentGeneration.description')}
-              </p>
+            <p className="max-w-4xl font-sans text-sm leading-6 text-ink-soft">
+              {t('settings.contentGeneration.description')}
+            </p>
 
-              <div className="space-y-3">
+            <div className="border-y border-black">
+              <div className="border-b border-black">
                 <ToggleSwitch
+                  className="border-0"
                   checked={enableCoverLetter}
                   onCheckedChange={(checked) => {
                     setEnableCoverLetter(checked);
@@ -1201,8 +1194,8 @@ export default function SettingsPage() {
                   disabled={featureConfigLoading}
                 />
                 {enableCoverLetter && (
-                  <div className="pl-6 space-y-2">
-                    <Label htmlFor="coverLetterPrompt">
+                  <div className="space-y-3 border-t border-black px-4 py-6 sm:ml-12 sm:pl-6">
+                    <Label className="block" htmlFor="coverLetterPrompt">
                       {t('settings.contentGeneration.customPromptLabel')}
                     </Label>
                     <textarea
@@ -1210,21 +1203,23 @@ export default function SettingsPage() {
                       rows={8}
                       value={coverLetterPrompt}
                       onChange={(e) => setCoverLetterPrompt(e.target.value)}
+                      onKeyDown={handleTextareaKeyDown}
                       placeholder={coverLetterDefault}
-                      className="w-full rounded-none border border-black bg-white p-3 font-mono text-xs break-words focus:outline-none focus:shadow-[4px_4px_0_0_#000]"
+                      className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
                     />
-                    <p className="text-xs text-steel-grey font-mono">
+                    <p className="font-sans text-sm leading-6 text-steel-grey">
                       {t('settings.contentGeneration.customPromptHelp')}
                     </p>
                     {featurePromptError?.field === 'cover_letter_prompt' && (
-                      <p className="text-xs text-destructive font-mono break-words">
+                      <p role="alert" className="break-words font-mono text-xs text-destructive">
                         {t('settings.contentGeneration.customPromptErrorMissing', {
                           missing: featurePromptError.missing.join(', '),
                         })}
                       </p>
                     )}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-3">
                       <Button
+                        type="button"
                         variant="outline"
                         onClick={() =>
                           handleFeaturePromptSave('cover_letter_prompt', coverLetterPrompt)
@@ -1232,12 +1227,13 @@ export default function SettingsPage() {
                         disabled={featurePromptSaving === 'cover_letter_prompt'}
                       >
                         {featurePromptSaving === 'cover_letter_prompt' ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                         ) : (
                           t('common.save')
                         )}
                       </Button>
                       <Button
+                        type="button"
                         variant="outline"
                         onClick={() => handleFeaturePromptSave('cover_letter_prompt', '')}
                         disabled={featurePromptSaving === 'cover_letter_prompt'}
@@ -1247,7 +1243,11 @@ export default function SettingsPage() {
                     </div>
                   </div>
                 )}
+              </div>
+
+              <div className="border-b border-black">
                 <ToggleSwitch
+                  className="border-0"
                   checked={enableOutreach}
                   onCheckedChange={(checked) => {
                     setEnableOutreach(checked);
@@ -1258,8 +1258,8 @@ export default function SettingsPage() {
                   disabled={featureConfigLoading}
                 />
                 {enableOutreach && (
-                  <div className="pl-6 space-y-2">
-                    <Label htmlFor="outreachPrompt">
+                  <div className="space-y-3 border-t border-black px-4 py-6 sm:ml-12 sm:pl-6">
+                    <Label className="block" htmlFor="outreachPrompt">
                       {t('settings.contentGeneration.customPromptLabel')}
                     </Label>
                     <textarea
@@ -1267,21 +1267,23 @@ export default function SettingsPage() {
                       rows={8}
                       value={outreachPrompt}
                       onChange={(e) => setOutreachPrompt(e.target.value)}
+                      onKeyDown={handleTextareaKeyDown}
                       placeholder={outreachDefault}
-                      className="w-full rounded-none border border-black bg-white p-3 font-mono text-xs break-words focus:outline-none focus:shadow-[4px_4px_0_0_#000]"
+                      className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
                     />
-                    <p className="text-xs text-steel-grey font-mono">
+                    <p className="font-sans text-sm leading-6 text-steel-grey">
                       {t('settings.contentGeneration.customPromptHelp')}
                     </p>
                     {featurePromptError?.field === 'outreach_message_prompt' && (
-                      <p className="text-xs text-destructive font-mono break-words">
+                      <p role="alert" className="break-words font-mono text-xs text-destructive">
                         {t('settings.contentGeneration.customPromptErrorMissing', {
                           missing: featurePromptError.missing.join(', '),
                         })}
                       </p>
                     )}
-                    <div className="flex gap-2">
+                    <div className="flex flex-wrap gap-3">
                       <Button
+                        type="button"
                         variant="outline"
                         onClick={() =>
                           handleFeaturePromptSave('outreach_message_prompt', outreachPrompt)
@@ -1289,12 +1291,13 @@ export default function SettingsPage() {
                         disabled={featurePromptSaving === 'outreach_message_prompt'}
                       >
                         {featurePromptSaving === 'outreach_message_prompt' ? (
-                          <Loader2 className="w-4 h-4 animate-spin" />
+                          <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
                         ) : (
                           t('common.save')
                         )}
                       </Button>
                       <Button
+                        type="button"
                         variant="outline"
                         onClick={() => handleFeaturePromptSave('outreach_message_prompt', '')}
                         disabled={featurePromptSaving === 'outreach_message_prompt'}
@@ -1304,136 +1307,146 @@ export default function SettingsPage() {
                     </div>
                   </div>
                 )}
-                <ToggleSwitch
-                  checked={enableInterviewPrep}
-                  onCheckedChange={(checked) => {
-                    setEnableInterviewPrep(checked);
-                    handleFeatureConfigChange('enable_interview_prep', checked);
-                  }}
-                  label={t('settings.contentGeneration.interviewPrep.label')}
-                  description={t('settings.contentGeneration.interviewPrep.description')}
-                  disabled={featureConfigLoading}
-                />
               </div>
 
-              {/* Resume parse prompt: always available, not gated by a feature toggle. */}
-              <div className="pt-4 border-t border-paper-tint space-y-2">
-                <Label htmlFor="parseResumePrompt">
-                  {t('settings.contentGeneration.parseResumePrompt.label')}
-                </Label>
-                <p className="text-sm text-ink-soft">
-                  {t('settings.contentGeneration.parseResumePrompt.description')}
-                </p>
-                <textarea
-                  id="parseResumePrompt"
-                  rows={8}
-                  value={parseResumePrompt}
-                  onChange={(e) => setParseResumePrompt(e.target.value)}
-                  placeholder={parseResumeDefault}
-                  className="w-full rounded-none border border-black bg-white p-3 font-mono text-xs break-words focus:outline-none focus:shadow-[4px_4px_0_0_#000]"
-                />
-                <p className="text-xs text-steel-grey font-mono">
-                  {t('settings.contentGeneration.parseResumePrompt.help')}
-                </p>
-                {featurePromptError?.field === 'parse_resume_prompt' && (
-                  <p className="text-xs text-destructive font-mono break-words">
-                    {t('settings.contentGeneration.customPromptErrorMissing', {
-                      missing: featurePromptError.missing.join(', '),
-                    })}
-                  </p>
-                )}
-                <div className="flex gap-2">
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      handleFeaturePromptSave('parse_resume_prompt', parseResumePrompt)
-                    }
-                    disabled={featurePromptSaving === 'parse_resume_prompt'}
-                  >
-                    {featurePromptSaving === 'parse_resume_prompt' ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      t('common.save')
-                    )}
-                  </Button>
-                  <Button
-                    variant="outline"
-                    onClick={() => handleFeaturePromptSave('parse_resume_prompt', '')}
-                    disabled={featurePromptSaving === 'parse_resume_prompt'}
-                  >
-                    {t('settings.contentGeneration.customPromptResetButton')}
-                  </Button>
-                </div>
-              </div>
+              <ToggleSwitch
+                className="border-0"
+                checked={enableInterviewPrep}
+                onCheckedChange={(checked) => {
+                  setEnableInterviewPrep(checked);
+                  handleFeatureConfigChange('enable_interview_prep', checked);
+                }}
+                label={t('settings.contentGeneration.interviewPrep.label')}
+                description={t('settings.contentGeneration.interviewPrep.description')}
+                disabled={featureConfigLoading}
+              />
+            </div>
 
-              <div className="pt-4 border-t border-paper-tint">
-                <Dropdown
-                  options={localizedPromptOptions}
-                  value={defaultPromptId}
-                  onChange={handlePromptConfigChange}
-                  label={t('settings.promptSettings.title')}
-                  description={t('settings.promptSettings.description')}
-                  disabled={promptConfigLoading}
-                />
+            <div className="space-y-3 border-t-2 border-black pt-6">
+              <Label className="block" htmlFor="parseResumePrompt">
+                {t('settings.contentGeneration.parseResumePrompt.label')}
+              </Label>
+              <p className="max-w-4xl font-sans text-sm leading-6 text-ink-soft">
+                {t('settings.contentGeneration.parseResumePrompt.description')}
+              </p>
+              <textarea
+                id="parseResumePrompt"
+                rows={8}
+                value={parseResumePrompt}
+                onChange={(e) => setParseResumePrompt(e.target.value)}
+                onKeyDown={handleTextareaKeyDown}
+                placeholder={parseResumeDefault}
+                className="min-h-40 w-full resize-y border border-black bg-background p-3 font-mono text-xs leading-5 focus:outline-none focus:ring-1 focus:ring-primary"
+              />
+              <p className="max-w-4xl font-sans text-sm leading-6 text-steel-grey">
+                {t('settings.contentGeneration.parseResumePrompt.help')}
+              </p>
+              {featurePromptError?.field === 'parse_resume_prompt' && (
+                <p role="alert" className="break-words font-mono text-xs text-destructive">
+                  {t('settings.contentGeneration.customPromptErrorMissing', {
+                    missing: featurePromptError.missing.join(', '),
+                  })}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-3">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleFeaturePromptSave('parse_resume_prompt', parseResumePrompt)}
+                  disabled={featurePromptSaving === 'parse_resume_prompt'}
+                >
+                  {featurePromptSaving === 'parse_resume_prompt' ? (
+                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                  ) : (
+                    t('common.save')
+                  )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => handleFeaturePromptSave('parse_resume_prompt', '')}
+                  disabled={featurePromptSaving === 'parse_resume_prompt'}
+                >
+                  {t('settings.contentGeneration.customPromptResetButton')}
+                </Button>
               </div>
+            </div>
+
+            <div className="border-t-2 border-black pt-6">
+              <Dropdown
+                className="max-w-3xl"
+                options={localizedPromptOptions}
+                value={defaultPromptId}
+                onChange={handlePromptConfigChange}
+                label={t('settings.promptSettings.title')}
+                description={t('settings.promptSettings.description')}
+                disabled={promptConfigLoading}
+              />
             </div>
           </section>
 
-          {/* Language Settings Section */}
-          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[3])} className="space-y-6 scroll-mt-24">
-            <div className="flex items-center gap-2 border-b border-black/10 pb-2">
-              <Globe className="w-4 h-4" />
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider">
-                {t('settings.uiLanguage')} & {t('settings.contentLanguage')}
-              </h2>
-            </div>
+          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[3])} className={SETTINGS_SECTION_CLASS}>
+            <SectionHeading
+              index="04"
+              title={`${t('settings.uiLanguage')} & ${t('settings.contentLanguage')}`}
+            />
 
-            {/* UI Language */}
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft mb-2">
+            <div className="grid gap-10 xl:grid-cols-12">
+              <div className="min-w-0 border-t-2 border-black pt-5 xl:col-span-5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t('settings.uiLanguage')}
                 </h3>
-                <p className="text-sm text-ink-soft mb-3">{t('settings.uiLanguageDescription')}</p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <p className="mt-2 font-sans text-sm leading-6 text-ink-soft">
+                  {t('settings.uiLanguageDescription')}
+                </p>
+                <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-4">
                   {supportedLanguages.map((lang) => (
                     <button
                       key={`ui-${lang}`}
+                      type="button"
+                      aria-label={languageNames[lang]}
+                      aria-pressed={uiLanguage === lang}
                       onClick={() => setUiLanguage(lang as Locale)}
                       disabled={languageLoading}
-                      className={`px-4 py-3 text-sm ${SEGMENTED_BUTTON_BASE} ${uiLanguage === lang ? SEGMENTED_BUTTON_ACTIVE : SEGMENTED_BUTTON_INACTIVE}`}
+                      className={`flex items-center justify-between gap-2 text-left ${SEGMENTED_BUTTON_BASE} ${
+                        uiLanguage === lang ? SEGMENTED_BUTTON_ACTIVE : SEGMENTED_BUTTON_INACTIVE
+                      }`}
                     >
-                      {languageNames[lang]}
+                      <span>{languageNames[lang]}</span>
+                      <span aria-hidden="true" className="text-[10px] opacity-70">
+                        {lang.toUpperCase()}
+                      </span>
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
 
-            {/* Content Language */}
-            <div className="space-y-4 pt-4 border-t border-paper-tint">
-              <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft mb-2">
+              <div className="min-w-0 border-t-2 border-black pt-5 xl:col-span-7">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
                   {t('settings.contentLanguage')}
                 </h3>
-                <p className="text-sm text-ink-soft mb-3">
+                <p className="mt-2 font-sans text-sm leading-6 text-ink-soft">
                   {t('settings.contentLanguageDescription')}
                 </p>
-              </div>
-
-              <div className="space-y-2">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+                <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 2xl:grid-cols-4">
                   {supportedLanguages.map((lang) => (
                     <button
                       key={`content-${lang}`}
+                      type="button"
+                      aria-label={languageNames[lang]}
+                      aria-pressed={contentLanguage === lang}
                       onClick={() => setContentLanguage(lang as SupportedLanguage)}
                       disabled={languageLoading}
-                      className={`px-4 py-3 text-sm ${SEGMENTED_BUTTON_BASE} ${contentLanguage === lang ? SEGMENTED_BUTTON_ACTIVE : SEGMENTED_BUTTON_INACTIVE}`}
+                      className={`flex items-center justify-between gap-2 text-left ${SEGMENTED_BUTTON_BASE} ${
+                        contentLanguage === lang
+                          ? SEGMENTED_BUTTON_ACTIVE
+                          : SEGMENTED_BUTTON_INACTIVE
+                      }`}
                     >
-                      {languageNames[lang]}
+                      <span>{languageNames[lang]}</span>
+                      <span aria-hidden="true" className="text-[10px] opacity-70">
+                        {lang.toUpperCase()}
+                      </span>
                     </button>
                   ))}
                 </div>
@@ -1441,100 +1454,90 @@ export default function SettingsPage() {
             </div>
           </section>
 
-          {/* Danger Zone */}
-          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[4])} className="space-y-6 scroll-mt-24">
-            <div className="flex items-center gap-2 border-b border-red-200 pb-2">
-              <AlertTriangle className="w-4 h-4 text-destructive" />
-              <h2 className="font-mono text-sm font-bold uppercase tracking-wider text-destructive">
-                {t('settings.dangerZone')}
-              </h2>
-            </div>
+          <section id={sectionAnchorId(SETTINGS_SECTION_IDS[4])} className={SETTINGS_SECTION_CLASS}>
+            <SectionHeading index="05" title={t('settings.dangerZone')} danger />
 
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Clear API Keys */}
-              <div className="border border-red-200 bg-red-50/50 p-6 space-y-4">
+            <div className="border border-destructive bg-red-50">
+              <div className="grid gap-5 border-b border-destructive p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
-                  <h3 className="font-bold text-sm text-red-900 mb-1">
+                  <h3 className="font-serif text-xl font-bold text-red-900">
                     {t('settings.clearApiKeys')}
                   </h3>
-                  <p className="text-xs text-red-700">{t('settings.clearApiKeysDescription')}</p>
+                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-red-900">
+                    {t('settings.clearApiKeysDescription')}
+                  </p>
                 </div>
                 <Button
+                  type="button"
                   variant="outline"
-                  className="w-full border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800 hover:border-red-300"
+                  className="w-full border-destructive text-destructive hover:bg-red-100 hover:text-destructive md:w-auto"
                   onClick={() => setShowClearApiKeysDialog(true)}
                   disabled={isResetting}
                 >
-                  <Key className="w-4 h-4 mr-2" />
+                  <Key aria-hidden="true" className="h-4 w-4" />
                   {t('settings.clearApiKeys')}
                 </Button>
               </div>
 
-              {/* Reset Database */}
-              <div className="border border-red-200 bg-red-50/50 p-6 space-y-4">
+              <div className="grid gap-5 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:items-center">
                 <div>
-                  <h3 className="font-bold text-sm text-red-900 mb-1">
+                  <h3 className="font-serif text-xl font-bold text-red-900">
                     {t('settings.resetDatabase')}
                   </h3>
-                  <p className="text-xs text-red-700">{t('settings.resetDatabaseDescription')}</p>
+                  <p className="mt-2 max-w-3xl font-sans text-sm leading-6 text-red-900">
+                    {t('settings.resetDatabaseDescription')}
+                  </p>
                 </div>
                 <Button
+                  type="button"
                   variant="destructive"
-                  className="w-full"
+                  className="w-full md:w-auto"
                   onClick={() => setShowResetDatabaseDialog(true)}
                   disabled={isResetting}
                 >
-                  <Trash2 className="w-4 h-4 mr-2" />
+                  <Trash2 aria-hidden="true" className="h-4 w-4" />
                   {t('settings.resetDatabase')}
                 </Button>
               </div>
             </div>
           </section>
         </div>
+      </main>
 
-        {/* Footer */}
-        <div className="bg-secondary p-4 border-t border-black flex justify-between items-center">
-          <div className="flex items-center gap-2">
-            <Image
-              src="/logo.svg"
-              alt="Resume Matcher"
-              width={20}
-              height={20}
-              className="w-5 h-5"
-            />
-            <span className="font-mono text-xs text-steel-grey">
-              {getVersionString().toUpperCase()}
-            </span>
-          </div>
-          <div className="flex items-center gap-2">
-            {statusLoading ? (
-              <>
-                <Loader2 className="w-3 h-3 animate-spin text-steel-grey" />
-                <span className="font-mono text-xs text-steel-grey">
-                  {t('settings.footer.status.checking')}
-                </span>
-              </>
-            ) : systemStatus ? (
-              <>
-                <div
-                  className={`w-3 h-3 ${systemStatus.status === 'ready' ? 'bg-success' : 'bg-amber-500'}`}
-                ></div>
-                <span
-                  className={`font-mono text-xs font-bold ${systemStatus.status === 'ready' ? 'text-success' : 'text-amber-600'}`}
-                >
-                  {systemStatus.status === 'ready'
-                    ? t('settings.footer.status.ready')
-                    : t('settings.footer.status.setupRequired')}
-                </span>
-              </>
-            ) : (
-              <span className="font-mono text-xs text-steel-grey">
-                {t('settings.footer.status.offline')}
-              </span>
-            )}
-          </div>
+      <footer className="flex flex-col gap-4 border-t border-black bg-secondary px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
+        <div className="flex items-center gap-2">
+          <Image src="/logo.svg" alt="Resume Matcher" width={20} height={20} className="h-5 w-5" />
+          <span className="font-mono text-xs text-steel-grey">
+            {getVersionString().toUpperCase()}
+          </span>
         </div>
-      </div>
+        <div className="flex items-center gap-2">
+          {statusLoading ? (
+            <>
+              <Loader2 aria-hidden="true" className="h-3 w-3 animate-spin text-steel-grey" />
+              <span className="font-mono text-xs text-steel-grey">
+                {t('settings.footer.status.checking')}
+              </span>
+            </>
+          ) : systemStatus ? (
+            <>
+              <span
+                aria-hidden="true"
+                className={`h-3 w-3 ${systemStatus.status === 'ready' ? 'bg-success' : 'bg-warning'}`}
+              />
+              <span className="font-mono text-xs font-bold text-ink">
+                {systemStatus.status === 'ready'
+                  ? t('settings.footer.status.ready')
+                  : t('settings.footer.status.setupRequired')}
+              </span>
+            </>
+          ) : (
+            <span className="font-mono text-xs text-steel-grey">
+              {t('settings.footer.status.offline')}
+            </span>
+          )}
+        </div>
+      </footer>
 
       <ConfirmDialog
         open={keyToDelete !== null}

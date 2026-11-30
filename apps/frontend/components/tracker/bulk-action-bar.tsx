@@ -29,12 +29,13 @@ export function BulkActionBar({ selectedCount, onMove, onDelete, onClear }: Bulk
   ];
 
   return (
-    <div className="flex flex-wrap items-center gap-3 border border-black bg-background p-3 shadow-sw-sm">
-      <span className="font-mono text-sm font-bold text-ink">
+    <div className="flex flex-wrap items-center gap-3">
+      <span className="flex items-center gap-2 font-mono text-sm font-bold uppercase tracking-wide text-ink">
+        <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
         {t('tracker.bulk.selected', { count: String(selectedCount) })}
       </span>
 
-      <div className="w-48">
+      <div className="w-full sm:w-52">
         <Dropdown
           options={moveOptions}
           value=""
@@ -44,13 +45,18 @@ export function BulkActionBar({ selectedCount, onMove, onDelete, onClear }: Bulk
         />
       </div>
 
-      <Button variant="destructive" size="sm" onClick={() => setConfirmDelete(true)}>
-        <Trash2 className="h-4 w-4" />
+      <Button
+        variant="destructive"
+        size="sm"
+        onClick={() => setConfirmDelete(true)}
+        className="min-h-11 sm:min-h-8"
+      >
+        <Trash2 aria-hidden="true" className="h-4 w-4" />
         {t('common.delete')}
       </Button>
 
-      <Button variant="ghost" size="sm" onClick={onClear}>
-        <X className="h-4 w-4" />
+      <Button variant="outline" size="sm" onClick={onClear} className="min-h-11 sm:min-h-8">
+        <X aria-hidden="true" className="h-4 w-4" />
         {t('tracker.bulk.clear')}
       </Button>
 

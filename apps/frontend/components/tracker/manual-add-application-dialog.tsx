@@ -93,13 +93,13 @@ export function ManualAddApplicationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <DialogContent className="max-w-xl p-4 sm:p-6">
+        <DialogHeader className="pr-10 text-left">
           <DialogTitle>{t('tracker.manualAdd.title')}</DialogTitle>
           <DialogDescription>{t('tracker.manualAdd.description')}</DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-4">
+        <div className="mt-6 space-y-4">
           <div className="space-y-1">
             <Label>{t('tracker.manualAdd.resume')}</Label>
             <Dropdown
@@ -121,7 +121,7 @@ export function ManualAddApplicationDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1">
               <Label htmlFor="manual-company">{t('tracker.manualAdd.company')}</Label>
               <Input
@@ -154,11 +154,18 @@ export function ManualAddApplicationDialog({
             />
           </div>
 
-          {error && <p className="font-mono text-xs text-destructive">{error}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="border-2 border-destructive bg-background p-3 font-mono text-xs text-ink"
+            >
+              {error}
+            </p>
+          )}
         </div>
 
-        <DialogFooter>
-          <Button onClick={handleSubmit} disabled={submitting}>
+        <DialogFooter className="mt-6">
+          <Button onClick={handleSubmit} disabled={submitting} className="min-h-11">
             {submitting ? (
               <Loader2 className="h-4 w-4 animate-spin" />
             ) : (

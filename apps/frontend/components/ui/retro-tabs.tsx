@@ -3,16 +3,6 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 
-/**
- * Swiss International Style Tabs Component
- *
- * Design Principles:
- * - Square corners (rounded-none) - Brutalist aesthetic
- * - Hard shadows on active tab
- * - Black borders for high contrast
- * - Monospace uppercase text
- */
-
 export interface Tab {
   id: string;
   label: string;
@@ -24,37 +14,95 @@ export interface RetroTabsProps {
   activeTab: string;
   onTabChange: (tabId: string) => void;
   className?: string;
+  /** Anchor navigation keeps button/nav semantics instead of impersonating tabs. */
+  navigation?: boolean;
+  /** Optional tabpanel controlled by every tab in a single-view workspace. */
+  panelId?: string;
 }
 
+/** Swiss tabs with roving focus and familiar arrow/Home/End keyboard controls. */
 export const RetroTabs: React.FC<RetroTabsProps> = ({
   tabs,
   activeTab,
   onTabChange,
   className,
+  navigation = false,
+  panelId,
 }) => {
-  return (
-    <div className={cn('flex gap-0 border-b border-black', className)}>
-      {tabs.map((tab) => {
-        const isActive = activeTab === tab.id;
-        const isDisabled = tab.disabled;
+  const baseId = React.useId();
+  const buttonRefs = React.useRef<Array<HTMLButtonElement | null>>([]);
+  const activeEnabled = tabs.some((tab) => tab.id === activeTab && !tab.disabled);
+  const firstEnabledIndex = tabs.findIndex((tab) => !tab.disabled);
 
+  const moveFocus = (index: number, direction?: 1 | -1) => {
+    if (tabs.length === 0) return;
+    const step = direction ?? (index < 0 ? -1 : 1);
+    let nextIndex = index;
+    for (let count = 0; count < tabs.length; count += 1) {
+      const normalizedIndex = (nextIndex + tabs.length) % tabs.length;
+      const tab = tabs[normalizedIndex];
+      if (tab && !tab.disabled) {
+        buttonRefs.current[normalizedIndex]?.focus();
+        onTabChange(tab.id);
+        return;
+      }
+      nextIndex += step;
+    }
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (navigation) return;
+    if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      moveFocus(index + 1, 1);
+    } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      moveFocus(index - 1, -1);
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      moveFocus(0, 1);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      moveFocus(tabs.length - 1, -1);
+    }
+  };
+
+  return (
+    <div
+      role={navigation ? undefined : 'tablist'}
+      className={cn('flex gap-0 overflow-x-auto border-b border-black', className)}
+    >
+      {tabs.map((tab, index) => {
+        const isActive = activeTab === tab.id;
         return (
           <button
             key={tab.id}
-            onClick={() => !isDisabled && onTabChange(tab.id)}
-            disabled={isDisabled}
+            ref={(node) => {
+              buttonRefs.current[index] = node;
+            }}
+            id={panelId ? `${panelId}-tab-${tab.id}` : `${baseId}-${tab.id}`}
+            type="button"
+            role={navigation ? undefined : 'tab'}
+            aria-selected={navigation ? undefined : isActive}
+            aria-current={navigation && isActive ? 'location' : undefined}
+            aria-controls={navigation ? undefined : panelId}
+            tabIndex={
+              navigation ||
+              (isActive && !tab.disabled) ||
+              (!activeEnabled && index === firstEnabledIndex)
+                ? 0
+                : -1
+            }
+            disabled={tab.disabled}
+            onClick={() => !tab.disabled && onTabChange(tab.id)}
+            onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              'px-4 py-2 font-mono text-xs uppercase tracking-wider transition-all',
-              'border border-b-0 border-black -mb-px',
-              'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
-              isActive && [
-                'bg-white text-black font-bold',
-                'shadow-[2px_-2px_0px_0px_rgba(0,0,0,0.1)]',
-                'border-b-white',
-              ],
-              !isActive &&
-                !isDisabled && ['bg-secondary text-ink-soft hover:bg-[#D8D8D2] hover:text-black'],
-              isDisabled && ['bg-paper-tint text-steel-grey cursor-not-allowed opacity-50']
+              'min-h-11 shrink-0 border-r border-black px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
+              'last:border-r-0 disabled:cursor-not-allowed disabled:opacity-40',
+              isActive
+                ? 'bg-primary text-white'
+                : 'bg-background text-ink-soft hover:bg-secondary hover:text-ink'
             )}
           >
             {tab.label}

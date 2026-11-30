@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import { ChevronDown } from 'lucide-react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import ChevronDown from 'lucide-react/dist/esm/icons/chevron-down';
 import { useTranslations } from '@/lib/i18n';
+import { cn } from '@/lib/utils';
 
 export interface DropdownOption {
   id: string;
@@ -31,119 +32,176 @@ export function Dropdown({
 }: DropdownProps) {
   const { t } = useTranslations();
   const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
-  // Stable id wiring the trigger's aria-controls to the popup's id, and
-  // the popup's role="menu" to its role="menuitem" children.
-  const menuId = React.useId();
+  const optionRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const menuId = useId();
+  const selectedOption = options.find((option) => option.id === value);
+  const selectedIndex = Math.max(
+    0,
+    options.findIndex((option) => option.id === value)
+  );
 
-  const selectedOption = options.find((opt) => opt.id === value);
+  const openMenu = (index = selectedIndex) => {
+    if (disabled || options.length === 0) {
+      setIsOpen(false);
+      return;
+    }
+    setActiveIndex(Math.min(Math.max(index, 0), options.length - 1));
+    setIsOpen(true);
+  };
 
-  // Close dropdown on outside click
+  const closeMenu = (restoreFocus = false) => {
+    setIsOpen(false);
+    if (restoreFocus) buttonRef.current?.focus();
+  };
+
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
         setIsOpen(false);
       }
     }
-
     if (isOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
   }, [isOpen]);
 
-  const handleSelect = (optionId: string) => {
-    onChange(optionId);
-    setIsOpen(false);
+  useEffect(() => {
+    if (isOpen) optionRefs.current[activeIndex]?.focus();
+  }, [activeIndex, isOpen]);
+
+  const selectOption = (index: number) => {
+    const option = options[index];
+    if (!option) return;
+    onChange(option.id);
+    closeMenu(true);
+  };
+
+  const handleMenuKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      // A menu inside a modal owns this Escape; never close the parent dialog.
+      event.stopPropagation();
+      closeMenu(true);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      setActiveIndex((index) => Math.min(index + 1, options.length - 1));
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      setActiveIndex((index) => Math.max(index - 1, 0));
+    } else if (event.key === 'Home') {
+      event.preventDefault();
+      setActiveIndex(0);
+    } else if (event.key === 'End') {
+      event.preventDefault();
+      setActiveIndex(options.length - 1);
+    } else if (event.key === 'Tab') {
+      setIsOpen(false);
+    }
   };
 
   return (
-    <div className={`space-y-1 ${className}`} ref={containerRef}>
+    <div className={`space-y-2 ${className}`} ref={containerRef}>
       {label && (
-        <label className="font-mono text-xs font-bold uppercase tracking-wider text-ink-soft block">
+        <span className="block font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
           {label}
-        </label>
+        </span>
       )}
-
-      {description && <p className="text-sm text-ink-soft">{description}</p>}
+      {description && <p className="font-sans text-sm leading-6 text-ink-soft">{description}</p>}
 
       <div className="relative">
-        {/* Trigger Button.
-            aria-haspopup="menu" matches the actual popup semantics: options
-            commit on click (not select-then-activate), which is a menu
-            pattern, not listbox. aria-controls wires the trigger to the
-            popup id so screen readers know they're linked. */}
         <button
           ref={buttonRef}
           type="button"
-          onClick={() => setIsOpen(!isOpen)}
+          onClick={() => (isOpen ? closeMenu() : openMenu())}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+              event.preventDefault();
+              openMenu(event.key === 'ArrowUp' ? options.length - 1 : selectedIndex);
+            }
+          }}
           disabled={disabled}
           aria-haspopup="menu"
           aria-expanded={isOpen}
           aria-controls={isOpen ? menuId : undefined}
           aria-label={label}
-          className="w-full flex items-center justify-between border border-black bg-white px-4 py-3 font-mono text-sm transition-all duration-150 ease-out shadow-sw-sm hover:shadow-none hover:translate-y-[2px] hover:translate-x-[2px] disabled:opacity-50 disabled:cursor-not-allowed rounded-none"
+          className="flex min-h-14 w-full items-center justify-between border border-black bg-background px-4 py-3 text-left font-mono text-sm shadow-sw-sm transition-[transform,box-shadow] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <div className="flex-1 text-left min-w-0">
+          <span className="min-w-0 flex-1">
             {selectedOption ? (
-              <div>
-                <div className="font-bold text-black truncate">{selectedOption.label}</div>
+              <>
+                <span className="block truncate font-bold text-ink">{selectedOption.label}</span>
                 {selectedOption.description && (
-                  <div className="text-xs text-steel-grey mt-1 font-normal truncate">
+                  <span className="mt-1 block truncate font-sans text-xs font-normal text-ink-soft">
                     {selectedOption.description}
-                  </div>
+                  </span>
                 )}
-              </div>
+              </>
             ) : (
               <span className="text-steel-grey">{t('common.selectOption')}</span>
             )}
-          </div>
+          </span>
           <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ml-2 shrink-0 ${
-              isOpen ? 'rotate-180' : ''
-            }`}
+            aria-hidden="true"
+            className={cn(
+              'ml-3 h-4 w-4 shrink-0 transition-transform duration-150',
+              isOpen && 'rotate-180'
+            )}
           />
         </button>
 
-        {/* Dropdown Menu. Uses menuitemradio (not plain menuitem) because
-            this is a single-value selector, not a command menu — options
-            express a mutually-exclusive selection. aria-checked on the
-            selected item lets screen readers announce which option is
-            currently active. A full listbox pattern would also be valid
-            but needs arrow-key navigation + aria-activedescendant, which
-            is tracked as a follow-up. */}
         {isOpen && (
           <div
             id={menuId}
             role="menu"
             aria-label={label}
-            className="absolute top-full left-0 right-0 mt-1 z-50 border border-black bg-white shadow-sw-default rounded-none"
+            onKeyDown={handleMenuKeyDown}
+            className="absolute left-0 right-0 top-full z-50 mt-1 border border-black bg-background shadow-sw-default"
           >
             <div className="max-h-64 overflow-y-auto">
               {options.map((option, index) => (
-                <React.Fragment key={option.id}>
-                  <button
-                    role="menuitemradio"
-                    aria-checked={option.id === value}
-                    onClick={() => handleSelect(option.id)}
-                    className={`w-full px-4 py-3 text-left font-mono transition-colors duration-150 border border-black ${
-                      option.id === value
-                        ? 'bg-success text-white'
-                        : 'bg-white text-black hover:bg-paper-tint'
-                    } ${index > 0 ? '-mt-[1px]' : ''} active:bg-paper-tint`}
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex-1">
-                        <div className="font-bold text-sm">{option.label}</div>
-                        {option.description && (
-                          <div className="text-xs mt-1 opacity-80">{option.description}</div>
-                        )}
-                      </div>
-                      {option.id === value && <div className="text-lg font-bold mt-0.5">✓</div>}
-                    </div>
-                  </button>
-                </React.Fragment>
+                <button
+                  key={option.id}
+                  ref={(node) => {
+                    optionRefs.current[index] = node;
+                  }}
+                  type="button"
+                  role="menuitemradio"
+                  aria-checked={option.id === value}
+                  tabIndex={index === activeIndex ? 0 : -1}
+                  onFocus={() => setActiveIndex(index)}
+                  onClick={() => selectOption(index)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      selectOption(index);
+                    }
+                  }}
+                  className={cn(
+                    'flex min-h-12 w-full items-start justify-between gap-3 border-b border-black px-4 py-3 text-left font-mono last:border-b-0 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
+                    index === activeIndex ? 'bg-secondary' : 'bg-background',
+                    option.id === value && 'text-primary'
+                  )}
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-bold">{option.label}</span>
+                    {option.description && (
+                      <span className="mt-1 block font-sans text-xs leading-5 text-ink-soft">
+                        {option.description}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'mt-1 h-3 w-3 shrink-0 border border-black',
+                      option.id === value ? 'bg-primary' : 'bg-transparent'
+                    )}
+                  />
+                </button>
               ))}
             </div>
           </div>

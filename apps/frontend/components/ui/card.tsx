@@ -8,29 +8,26 @@ interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   ({ className, variant = 'default', noPadding = false, ...props }, ref) => {
-    const baseStyles = 'rounded-none flex flex-col relative overflow-hidden';
-
     const variants = {
-      default: 'bg-canvas',
+      default: 'border border-black bg-background',
       interactive: cn(
-        'bg-canvas border-2 border-transparent', // Initial state
-        'transition-all duration-200 ease-in-out',
-        'cursor-pointer group',
-        'hover:z-20 hover:border-ink hover:shadow-sw-default hover:-translate-y-[2px] hover:-translate-x-[2px]'
+        'cursor-pointer group border border-black bg-background shadow-sw-sm',
+        'transition-[transform,box-shadow,background-color] duration-150 ease-out',
+        'hover:-translate-y-[2px] hover:shadow-sw-default focus-within:ring-2 focus-within:ring-primary'
       ),
-      outline: 'bg-canvas border-2 border-ink',
-      ghost: 'bg-transparent border-none shadow-none',
+      outline: 'border border-black bg-transparent',
+      ghost: 'border-none bg-transparent shadow-none',
     };
-
-    // Dashboard specific style that was common:
-    // border-2 border-dashed border-amber-500 bg-amber-50
-    // We can handle specific overrides via className, but the base interactive card
-    // in dashboard had: bg-background (canvas)
 
     return (
       <div
         ref={ref}
-        className={cn(baseStyles, variants[variant], !noPadding && 'p-6 md:p-8', className)}
+        className={cn(
+          'relative flex flex-col rounded-none',
+          variants[variant],
+          !noPadding && 'p-5 md:p-6',
+          className
+        )}
         {...props}
       />
     );
@@ -40,7 +37,7 @@ Card.displayName = 'Card';
 
 const CardHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col space-y-1.5 mb-4', className)} {...props} />
+    <div ref={ref} className={cn('mb-4 flex flex-col space-y-2', className)} {...props} />
   )
 );
 CardHeader.displayName = 'CardHeader';
@@ -49,7 +46,7 @@ const CardTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTML
   ({ className, ...props }, ref) => (
     <h3
       ref={ref}
-      className={cn('font-serif text-2xl font-semibold leading-none tracking-tight', className)}
+      className={cn('font-serif text-2xl font-semibold leading-tight tracking-tight', className)}
       {...props}
     />
   )
@@ -60,7 +57,7 @@ const CardDescription = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('text-sm text-steel-grey font-mono', className)} {...props} />
+  <p ref={ref} className={cn('font-sans text-sm leading-6 text-ink-soft', className)} {...props} />
 ));
 CardDescription.displayName = 'CardDescription';
 
@@ -71,7 +68,7 @@ CardContent.displayName = 'CardContent';
 
 const CardFooter = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex items-center pt-4 mt-auto', className)} {...props} />
+    <div ref={ref} className={cn('mt-auto flex items-center pt-4', className)} {...props} />
   )
 );
 CardFooter.displayName = 'CardFooter';

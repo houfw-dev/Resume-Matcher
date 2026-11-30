@@ -4,7 +4,6 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import ArrowLeft from 'lucide-react/dist/esm/icons/arrow-left';
 import Loader2 from 'lucide-react/dist/esm/icons/loader-2';
-import Sparkles from 'lucide-react/dist/esm/icons/sparkles';
 import Save from 'lucide-react/dist/esm/icons/save';
 import Download from 'lucide-react/dist/esm/icons/download';
 import Copy from 'lucide-react/dist/esm/icons/copy';
@@ -12,6 +11,7 @@ import Check from 'lucide-react/dist/esm/icons/check';
 import AlertCircle from 'lucide-react/dist/esm/icons/alert-circle';
 
 import { Button } from '@/components/ui/button';
+import { PageHeader } from '@/components/ui/page-header';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useTranslations } from '@/lib/i18n';
@@ -172,129 +172,165 @@ export function CoverLetterStudio({ resumeId }: CoverLetterStudioProps) {
     .filter((w) => w.length > 0).length;
 
   return (
-    <div className="min-h-screen bg-background py-12 px-4 md:px-8">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <Button variant="outline" onClick={() => router.push(`/resumes/${resumeId}`)}>
-            <ArrowLeft className="w-4 h-4" />
+    <main className="min-h-[calc(100dvh-7rem)] bg-background font-sans text-ink lg:min-h-[calc(100dvh-4.5rem)]">
+      <PageHeader
+        eyebrow={t('coverLetter.studio.jobDescriptionLabel')}
+        title={t('coverLetter.title')}
+        description={t('coverLetter.editor.tip')}
+        index="04"
+        actions={
+          <Button variant="ghost" onClick={() => router.push(`/resumes/${resumeId}`)}>
+            <ArrowLeft className="h-4 w-4" />
             {t('coverLetter.studio.backToResume')}
           </Button>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold">{t('coverLetter.title')}</h1>
+        }
+      />
+
+      {error && (
+        <div
+          role="alert"
+          className="flex items-start gap-3 border-b-2 border-destructive bg-red-100 px-5 py-4 sm:px-8 xl:px-12"
+        >
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+          <p className="font-sans text-sm leading-6 text-destructive">{error}</p>
         </div>
+      )}
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 border-2 border-destructive bg-red-50 p-4 flex items-start gap-3 shadow-sw-default"
-          >
-            <AlertCircle className="w-5 h-5 text-destructive shrink-0 mt-0.5" />
-            <p className="font-mono text-sm text-red-700">{error}</p>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* JD input */}
-          <section className="border-2 border-black bg-white shadow-sw-default flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b-2 border-black bg-[#F5F5F0]">
-              <Label htmlFor="cover-letter-jd" className="text-sm">
+      <div className="grid lg:grid-cols-12">
+        <section
+          aria-label={t('coverLetter.studio.jobDescriptionLabel')}
+          className="flex min-w-0 flex-col lg:col-span-5 lg:border-r lg:border-black"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
+              <Label
+                htmlFor="cover-letter-jd"
+                className="font-mono text-xs font-bold uppercase tracking-wider"
+              >
                 {t('coverLetter.studio.jobDescriptionLabel')}
               </Label>
-              <span className="font-mono text-xs uppercase text-steel-grey">
-                {t('common.optional')}
-              </span>
             </div>
-            <div className="p-4 flex flex-col flex-1">
-              <p className="font-mono text-xs text-steel-grey mb-3">
-                {t('coverLetter.studio.jobDescriptionHint')}
-              </p>
-              <Textarea
-                id="cover-letter-jd"
-                value={jobDescription}
-                onChange={(e) => setJobDescription(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={t('coverLetter.studio.jobDescriptionPlaceholder')}
-                className="min-h-[260px] flex-1 font-mono text-sm leading-relaxed resize-y"
-              />
-              <p className="font-mono text-xs text-steel-grey mt-2 text-right">
-                {t('tailor.charactersCount', { count: jobDescription.length })}
-              </p>
-              <Button onClick={handleGenerate} disabled={isGenerating} className="mt-3 w-full">
-                {isGenerating ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Sparkles className="w-4 h-4" />
-                )}
+            <span className="font-mono text-xs uppercase tracking-wider text-steel-grey">
+              {t('common.optional')}
+            </span>
+          </div>
+          <div className="flex flex-1 flex-col px-5 py-6 sm:px-8 sm:py-8">
+            <p className="max-w-xl font-sans text-sm leading-6 text-ink-soft">
+              {t('coverLetter.studio.jobDescriptionHint')}
+            </p>
+            <Textarea
+              id="cover-letter-jd"
+              value={jobDescription}
+              onChange={(e) => setJobDescription(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder={t('coverLetter.studio.jobDescriptionPlaceholder')}
+              className="mt-4 min-h-[320px] flex-1 resize-y bg-background p-4 font-sans text-base leading-7 lg:min-h-[440px]"
+            />
+            <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+              <Button
+                onClick={handleGenerate}
+                disabled={isGenerating}
+                size="lg"
+                className="w-full sm:w-auto"
+              >
+                {isGenerating && <Loader2 className="h-4 w-4 animate-spin" />}
                 {isGenerating
                   ? t('common.generating')
                   : content
                     ? t('coverLetter.regenerate')
                     : t('coverLetter.generate')}
               </Button>
+              <p className="font-mono text-xs tabular-nums text-steel-grey sm:text-right">
+                {t('tailor.charactersCount', { count: jobDescription.length })}
+              </p>
             </div>
-          </section>
+          </div>
+        </section>
 
-          {/* Result */}
-          <section className="border-2 border-black bg-white shadow-sw-default flex flex-col">
-            <div className="flex items-center justify-between p-4 border-b-2 border-black bg-[#F5F5F0]">
-              <Label htmlFor="cover-letter-content" className="text-sm">
+        <section
+          aria-label={t('coverLetter.studio.resultLabel')}
+          className="flex min-w-0 flex-col border-t border-black lg:col-span-7 lg:border-t-0"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
+              <Label
+                htmlFor="cover-letter-content"
+                className="font-mono text-xs font-bold uppercase tracking-wider"
+              >
                 {t('coverLetter.studio.resultLabel')}
               </Label>
-              <span className="font-mono text-xs text-steel-grey">
-                {t('builder.contentStats.wordsChars', {
-                  wordCount,
-                  charCount: content.length,
-                })}
-              </span>
             </div>
-            <div className="p-4 flex flex-col flex-1">
-              <Textarea
-                id="cover-letter-content"
-                value={content}
-                onChange={(e) => {
-                  setContent(e.target.value);
-                  setSaved(false);
-                }}
-                onKeyDown={handleKeyDown}
-                placeholder={t('coverLetter.studio.emptyResult')}
-                className="min-h-[260px] flex-1 font-mono text-sm leading-relaxed resize-y"
-              />
-              <div className="flex flex-wrap items-center gap-3 mt-4">
-                <Button onClick={handleSave} disabled={!isDirty || isSaving} size="sm">
-                  {isSaving ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Save className="w-4 h-4" />
-                  )}
-                  {isSaving ? t('common.saving') : t('common.save')}
-                </Button>
-                <Button
-                  variant="success"
-                  onClick={handleDownload}
-                  disabled={isDownloading || !content.trim()}
-                  size="sm"
-                >
-                  {isDownloading ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Download className="w-4 h-4" />
-                  )}
-                  {t('dashboard.downloadPdf')}
-                </Button>
-                <Button variant="outline" onClick={handleCopy} disabled={!content.trim()} size="sm">
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? t('coverLetter.copied') : t('coverLetter.copyToClipboard')}
-                </Button>
-                {saved && !isDirty && (
-                  <span className="font-mono text-xs text-success">
-                    {t('coverLetter.studio.saved')}
-                  </span>
+            <span className="font-mono text-xs tabular-nums text-steel-grey">
+              {t('builder.contentStats.wordsChars', {
+                wordCount,
+                charCount: content.length,
+              })}
+            </span>
+          </div>
+          <div className="flex flex-1 flex-col px-5 py-6 sm:px-8 sm:py-8 xl:px-12">
+            <Textarea
+              id="cover-letter-content"
+              value={content}
+              onChange={(e) => {
+                setContent(e.target.value);
+                setSaved(false);
+              }}
+              onKeyDown={handleKeyDown}
+              placeholder={t('coverLetter.studio.emptyResult')}
+              className="min-h-[360px] flex-1 resize-y bg-background p-4 font-sans text-base leading-7 lg:min-h-[440px]"
+            />
+          </div>
+          <div className="border-t border-black px-5 py-5 sm:px-8 xl:px-12">
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <Button
+                onClick={handleSave}
+                disabled={!isDirty || isSaving}
+                className="min-h-11 w-full whitespace-normal sm:w-auto"
+              >
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
                 )}
-              </div>
+                {isSaving ? t('common.saving') : t('common.save')}
+              </Button>
+              <Button
+                variant="outline"
+                onClick={handleDownload}
+                disabled={isDownloading || !content.trim()}
+                className="min-h-11 w-full whitespace-normal sm:w-auto"
+              >
+                {isDownloading ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                {t('dashboard.downloadPdf')}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={handleCopy}
+                disabled={!content.trim()}
+                className="min-h-11 w-full whitespace-normal sm:w-auto"
+              >
+                {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {copied ? t('coverLetter.copied') : t('coverLetter.copyToClipboard')}
+              </Button>
+              {saved && !isDirty && (
+                <span
+                  role="status"
+                  className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-ink sm:ml-auto"
+                >
+                  <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-success" />
+                  {t('coverLetter.studio.saved')}
+                </span>
+              )}
             </div>
-          </section>
-        </div>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

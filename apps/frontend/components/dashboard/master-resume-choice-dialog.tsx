@@ -30,7 +30,7 @@ export function MasterResumeChoiceDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl bg-background border-2 border-black shadow-[4px_4px_0px_0px_#000000] p-0 gap-0 rounded-none">
-        <DialogHeader className="border-b-2 border-black bg-white p-6 text-left">
+        <DialogHeader className="border-b-2 border-black bg-background p-6 pr-16 text-left">
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
             {t('resumeWizard.entry.kicker')}
           </p>
@@ -42,8 +42,8 @@ export function MasterResumeChoiceDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <div className="grid gap-4 bg-background p-6 md:grid-cols-2">
-          <section className="flex min-h-64 flex-col border-2 border-black bg-white p-5">
+        <div className="grid bg-background md:grid-cols-2">
+          <section className="flex min-h-64 flex-col border-b border-black p-6 md:border-b-0 md:border-r">
             <div className="mb-6 flex h-12 w-12 items-center justify-center border-2 border-black bg-background">
               <Upload className="h-6 w-6 text-black" aria-hidden="true" />
             </div>
@@ -61,7 +61,7 @@ export function MasterResumeChoiceDialog({
             </Button>
           </section>
 
-          <section className="flex min-h-64 flex-col border-2 border-black bg-white p-5 shadow-[4px_4px_0px_0px_#000000]">
+          <section className="flex min-h-64 flex-col p-6">
             <div className="mb-6 flex h-12 w-12 items-center justify-center border-2 border-black bg-primary text-white">
               <Bot className="h-6 w-6" aria-hidden="true" />
             </div>

@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "Configurez d'abord la clé API",
     "charactersCount": "{count} caractères",
     "matchScore": "Score de correspondance",
+    "ats": {
+      "title": "Détail du score ATS",
+      "keyword_match": "Correspondance des mots-clés",
+      "skills_coverage": "Couverture des compétences",
+      "section_completeness": "Complétude des sections",
+      "missingKeywords": "Mots-clés manquants",
+      "injectableKeywords": "Présents dans votre CV principal",
+      "recommendations": "Recommandations"
+    },
     "suggestions": "Suggestions",
     "keywords": "Mots-clés à inclure",
     "footerTagline": "MOTEUR D'OPTIMISATION PROPULSÉ PAR L'IA",

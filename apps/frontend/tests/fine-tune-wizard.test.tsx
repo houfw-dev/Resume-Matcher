@@ -479,7 +479,7 @@ describe('fine-tune wizard: preview', () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/ignoredTarget.*work_9/)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('button', { name: 'fineTune.preview.tabChanges' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'fineTune.preview.tabChanges' }));
     expect(screen.getByText('workExperience[0].description[2]')).toBeInTheDocument();
     expect(screen.getByText('fineTune.preview.changeModified')).toBeInTheDocument();
     expect(screen.getByText('Old bullet')).toBeInTheDocument();
@@ -533,7 +533,7 @@ describe('fine-tune wizard: preview', () => {
 
     // Changes tab: the list is a percentage-height scroll region; h-full now
     // resolves, so long lists scroll instead of clipping behind the footer.
-    fireEvent.click(screen.getByRole('button', { name: 'fineTune.preview.tabChanges' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'fineTune.preview.tabChanges' }));
     const scrollRegion = screen.getByText('Old bullet').closest('.overflow-y-auto');
     expect(scrollRegion).not.toBeNull();
     expect(scrollRegion).toHaveClass('h-full');
@@ -559,7 +559,7 @@ describe('fine-tune wizard: preview', () => {
     fireEvent.click(screen.getByTestId('start-all'));
     fireEvent.click(generateButton());
     await waitFor(() => expect(screen.getByText('fineTune.preview.title')).toBeInTheDocument());
-    fireEvent.click(screen.getByRole('button', { name: 'fineTune.preview.tabChanges' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'fineTune.preview.tabChanges' }));
 
     // Function matcher: Testing Library only normalizes node text, not the
     // string matcher, so assert raw textContent (newline must survive).

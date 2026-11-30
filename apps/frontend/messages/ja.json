@@ -639,6 +639,15 @@
     "configureApiKeyFirst": "先に API キーを設定してください",
     "charactersCount": "{count} 文字",
     "matchScore": "マッチスコア",
+    "ats": {
+      "title": "ATS スコア詳細",
+      "keyword_match": "キーワード一致",
+      "skills_coverage": "スキル網羅性",
+      "section_completeness": "セクションの完全性",
+      "missingKeywords": "不足しているキーワード",
+      "injectableKeywords": "マスター履歴書で裏付け済み",
+      "recommendations": "改善提案"
+    },
     "suggestions": "提案",
     "keywords": "含めるべきキーワード",
     "footerTagline": "AI 搭載最適化エンジン",

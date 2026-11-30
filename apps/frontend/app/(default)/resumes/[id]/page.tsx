@@ -522,257 +522,267 @@ export default function ResumeViewerPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-y-auto bg-canvas px-4 pb-16 pt-6 md:px-8 md:pt-8 print:py-12">
-      <div className="mx-auto max-w-7xl">
-        <div className="no-print mx-auto mb-6 max-w-[250mm]">
-          <Button variant="ghost" onClick={() => router.push('/dashboard')} className="-ml-4 px-4">
-            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            {t('nav.backToDashboard')}
-          </Button>
+    <main className="min-h-screen bg-canvas lg:min-h-[calc(100dvh-4.5rem)] print:py-12">
+      <div className="grid lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
+        <div className="no-print border-b border-black px-5 py-6 sm:px-8 lg:self-start lg:border-b-0 lg:px-8 lg:py-8 xl:px-10">
+          <div className="mb-6">
+            <Button
+              variant="ghost"
+              onClick={() => router.push('/dashboard')}
+              className="-ml-4 px-4"
+            >
+              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+              {t('nav.backToDashboard')}
+            </Button>
+          </div>
+
+          <header className="border-t-2 border-black pt-6">
+            <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-wider">
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className="h-3 w-3 bg-ink" />
+                {t('dashboard.preview')}
+              </span>
+              {(isMasterResume || isTailoredResume) && (
+                <span className="text-ink-soft">
+                  {isMasterResume ? t('dashboard.masterResume') : t('dashboard.tailoredResume')}
+                </span>
+              )}
+              <span className="inline-flex items-center gap-2">
+                <span aria-hidden="true" className={`h-3 w-3 ${statusSquareClass}`} />
+                {t('dashboard.statusLine', { status: statusLabel })}
+              </span>
+            </div>
+
+            <h1
+              id="resume-viewer-title"
+              className="mb-8 max-w-4xl break-words font-serif text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl"
+            >
+              {isMasterResume ? (
+                resumeTitle || t('dashboard.masterResume')
+              ) : isEditingTitle ? (
+                <input
+                  type="text"
+                  value={editingTitleValue}
+                  onChange={(e) => setEditingTitleValue(e.target.value)}
+                  onBlur={handleTitleSave}
+                  onKeyDown={handleTitleKeyDown}
+                  autoFocus
+                  maxLength={80}
+                  placeholder={t('resumeViewer.titlePlaceholder')}
+                  aria-label={t('resumeViewer.titlePlaceholder')}
+                  className="w-full border-0 border-b-2 border-black bg-transparent px-0 py-1 font-serif text-3xl font-bold leading-[1.08] outline-none focus:border-primary focus-visible:ring-1 focus-visible:ring-primary sm:text-4xl lg:text-5xl"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingTitleValue(resumeTitle || '');
+                    setIsEditingTitle(true);
+                  }}
+                  className="group flex max-w-full items-start gap-3 border-0 bg-transparent p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <span
+                    className={`break-words border-b-2 border-transparent group-hover:border-black group-focus-visible:border-black ${!resumeTitle ? 'text-steel-grey' : ''}`}
+                  >
+                    {resumeTitle || t('resumeViewer.titlePlaceholder')}
+                  </span>
+                  <Pencil
+                    aria-hidden="true"
+                    className={`mt-2 h-4 w-4 shrink-0 group-hover:opacity-60 group-focus-visible:opacity-60 ${resumeTitle ? 'opacity-0' : 'opacity-40'}`}
+                  />
+                </button>
+              )}
+            </h1>
+
+            <div className="grid grid-cols-1 gap-8">
+              <section aria-label={t('dashboard.actions')}>
+                <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  {t('dashboard.actions')}
+                </h2>
+                <div className="flex flex-col gap-2">
+                  <Button onClick={handleEdit} className={viewerActionClass}>
+                    <Edit aria-hidden="true" className="h-4 w-4" />
+                    {t('dashboard.editResume')}
+                  </Button>
+                  {isMasterResume && (
+                    <Button
+                      variant="outline"
+                      onClick={() => setShowEnrichmentModal(true)}
+                      className={viewerActionClass}
+                    >
+                      {t('resumeViewer.enhanceResume')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={() => setShowDiagnosisModal(true)}
+                    className={viewerActionClass}
+                  >
+                    <Stethoscope aria-hidden="true" className="h-4 w-4" />
+                    {t('resumeViewer.diagnoseResume')}
+                  </Button>
+                  {!isTailoredResume && processingStatus === 'ready' && (
+                    <Button
+                      variant="outline"
+                      className={viewerActionClass}
+                      onClick={() => router.push(`/tailor?source=${encodeURIComponent(resumeId)}`)}
+                    >
+                      <Target aria-hidden="true" className="h-4 w-4" />
+                      {t('resumeViewer.tailorFromThis')}
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    className={viewerActionClass}
+                    onClick={() => router.push(`/tracker?resume=${encodeURIComponent(resumeId)}`)}
+                  >
+                    <Kanban aria-hidden="true" className="h-4 w-4" />
+                    {t('resumeViewer.trackApplications')}
+                    {applicationCount !== null && applicationCount > 0 && (
+                      <span
+                        data-testid="tracker-count"
+                        className="ml-1 border border-black bg-paper-tint px-1 font-mono text-[10px]"
+                      >
+                        {applicationCount}
+                      </span>
+                    )}
+                  </Button>
+                </div>
+              </section>
+
+              <section aria-label={t('resumeViewer.downloadResume')}>
+                <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
+                  {t('resumeViewer.downloadResume')}
+                </h2>
+                <div className="flex flex-col gap-2">
+                  <Button
+                    variant="success"
+                    className={viewerActionClass}
+                    onClick={() => handleDownload('pdf')}
+                    disabled={downloadingKind === 'pdf'}
+                  >
+                    {downloadingKind === 'pdf' ? (
+                      <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    {downloadingKind === 'pdf'
+                      ? t('common.generating')
+                      : t('dashboard.downloadPdf')}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    className={viewerActionClass}
+                    onClick={() => handleDownload('docx')}
+                    disabled={downloadingKind === 'docx'}
+                  >
+                    {downloadingKind === 'docx' ? (
+                      <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <FileText aria-hidden="true" className="h-4 w-4" />
+                    )}
+                    {downloadingKind === 'docx'
+                      ? t('common.generating')
+                      : t('resumeViewer.downloadWord')}
+                  </Button>
+                </div>
+              </section>
+            </div>
+          </header>
         </div>
 
-        <header className="no-print mx-auto mb-8 max-w-[250mm] border-b-2 border-black pb-8">
-          <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-wider">
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className="h-3 w-3 bg-ink" />
-              {t('dashboard.preview')}
-            </span>
-            {(isMasterResume || isTailoredResume) && (
-              <span className="text-ink-soft">
-                {isMasterResume ? t('dashboard.masterResume') : t('dashboard.tailoredResume')}
-              </span>
-            )}
-            <span className="inline-flex items-center gap-2">
-              <span aria-hidden="true" className={`h-3 w-3 ${statusSquareClass}`} />
-              {t('dashboard.statusLine', { status: statusLabel })}
-            </span>
-          </div>
-
-          <h1
-            id="resume-viewer-title"
-            className="mb-8 max-w-4xl break-words font-serif text-3xl font-bold leading-[1.08] tracking-tight sm:text-4xl lg:text-5xl"
-          >
-            {isMasterResume ? (
-              resumeTitle || t('dashboard.masterResume')
-            ) : isEditingTitle ? (
-              <input
-                type="text"
-                value={editingTitleValue}
-                onChange={(e) => setEditingTitleValue(e.target.value)}
-                onBlur={handleTitleSave}
-                onKeyDown={handleTitleKeyDown}
-                autoFocus
-                maxLength={80}
-                placeholder={t('resumeViewer.titlePlaceholder')}
-                aria-label={t('resumeViewer.titlePlaceholder')}
-                className="w-full border-0 border-b-2 border-black bg-transparent px-0 py-1 font-serif text-3xl font-bold leading-[1.08] outline-none focus:border-primary focus-visible:ring-1 focus-visible:ring-primary sm:text-4xl lg:text-5xl"
-              />
-            ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setEditingTitleValue(resumeTitle || '');
-                  setIsEditingTitle(true);
-                }}
-                className="group flex max-w-full items-start gap-3 border-0 bg-transparent p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+        <div className="min-w-0 px-4 py-6 sm:px-8 lg:py-10 xl:px-12">
+          <section aria-labelledby="resume-preview-caption" className="mt-0 print:mt-0">
+            <div className="no-print mx-auto mb-3 flex w-full max-w-[250mm] items-center gap-2 border-b border-black pb-2">
+              <span aria-hidden="true" className="h-3 w-3 bg-primary" />
+              <h2
+                id="resume-preview-caption"
+                className="font-mono text-xs font-bold uppercase tracking-wider"
               >
-                <span
-                  className={`break-words border-b-2 border-transparent group-hover:border-black group-focus-visible:border-black ${!resumeTitle ? 'text-steel-grey' : ''}`}
-                >
-                  {resumeTitle || t('resumeViewer.titlePlaceholder')}
-                </span>
-                <Pencil
-                  aria-hidden="true"
-                  className={`mt-2 h-4 w-4 shrink-0 group-hover:opacity-60 group-focus-visible:opacity-60 ${resumeTitle ? 'opacity-0' : 'opacity-40'}`}
-                />
-              </button>
-            )}
-          </h1>
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8">
-            <section aria-label={t('dashboard.actions')}>
-              <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
-                {t('dashboard.actions')}
+                {t('dashboard.preview')}
               </h2>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button onClick={handleEdit} className={viewerActionClass}>
-                  <Edit aria-hidden="true" className="h-4 w-4" />
-                  {t('dashboard.editResume')}
-                </Button>
-                {isMasterResume && (
-                  <Button
-                    variant="outline"
-                    onClick={() => setShowEnrichmentModal(true)}
-                    className={viewerActionClass}
-                  >
-                    {t('resumeViewer.enhanceResume')}
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  onClick={() => setShowDiagnosisModal(true)}
-                  className={viewerActionClass}
-                >
-                  <Stethoscope aria-hidden="true" className="h-4 w-4" />
-                  {t('resumeViewer.diagnoseResume')}
-                </Button>
-                {!isTailoredResume && processingStatus === 'ready' && (
-                  <Button
-                    variant="outline"
-                    className={viewerActionClass}
-                    onClick={() => router.push(`/tailor?source=${encodeURIComponent(resumeId)}`)}
-                  >
-                    <Target aria-hidden="true" className="h-4 w-4" />
-                    {t('resumeViewer.tailorFromThis')}
-                  </Button>
-                )}
-                <Button
-                  variant="outline"
-                  className={viewerActionClass}
-                  onClick={() => router.push(`/tracker?resume=${encodeURIComponent(resumeId)}`)}
-                >
-                  <Kanban aria-hidden="true" className="h-4 w-4" />
-                  {t('resumeViewer.trackApplications')}
-                  {applicationCount !== null && applicationCount > 0 && (
-                    <span
-                      data-testid="tracker-count"
-                      className="ml-1 border border-black bg-paper-tint px-1 font-mono text-[10px]"
-                    >
-                      {applicationCount}
-                    </span>
-                  )}
-                </Button>
-              </div>
-            </section>
-
-            <section aria-label={t('resumeViewer.downloadResume')}>
-              <h2 className="mb-3 font-mono text-xs font-bold uppercase tracking-wider text-ink-soft">
-                {t('resumeViewer.downloadResume')}
-              </h2>
-              <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-                <Button
-                  variant="success"
-                  className={viewerActionClass}
-                  onClick={() => handleDownload('pdf')}
-                  disabled={downloadingKind === 'pdf'}
-                >
-                  {downloadingKind === 'pdf' ? (
-                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <Download aria-hidden="true" className="h-4 w-4" />
-                  )}
-                  {downloadingKind === 'pdf' ? t('common.generating') : t('dashboard.downloadPdf')}
-                </Button>
-                <Button
-                  variant="outline"
-                  className={viewerActionClass}
-                  onClick={() => handleDownload('docx')}
-                  disabled={downloadingKind === 'docx'}
-                >
-                  {downloadingKind === 'docx' ? (
-                    <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <FileText aria-hidden="true" className="h-4 w-4" />
-                  )}
-                  {downloadingKind === 'docx'
-                    ? t('common.generating')
-                    : t('resumeViewer.downloadWord')}
-                </Button>
-              </div>
-            </section>
-          </div>
-        </header>
-
-        <section aria-labelledby="resume-preview-caption" className="mt-8 print:mt-0">
-          <div className="no-print mx-auto mb-3 flex w-full max-w-[250mm] items-center gap-2 border-b border-black pb-2">
-            <span aria-hidden="true" className="h-3 w-3 bg-primary" />
-            <h2
-              id="resume-preview-caption"
-              className="font-mono text-xs font-bold uppercase tracking-wider"
-            >
-              {t('dashboard.preview')}
-            </h2>
-            <span className="ml-auto font-mono text-xs uppercase tracking-wider text-ink-soft">
-              {templateSettings.pageSize}
-            </span>
-          </div>
-
-          <div className="flex justify-center pb-8 pt-1 print:pb-4 print:pt-0">
-            <div className="resume-print w-full max-w-[250mm] border-2 border-black bg-white shadow-sw-lg">
-              <Resume
-                resumeData={localizedResumeData || resumeData}
-                template={templateSettings.template}
-                settings={templateSettings}
-                locale={uiLanguage}
-                {...buildResumeHeadingProps(t)}
-              />
+              <span className="ml-auto font-mono text-xs uppercase tracking-wider text-ink-soft">
+                {templateSettings.pageSize}
+              </span>
             </div>
-          </div>
-        </section>
 
-        <footer className="no-print mx-auto mt-8 flex max-w-[250mm] justify-start border-t border-black pt-6">
-          <Button variant="destructive" onClick={() => setShowDeleteDialog(true)}>
-            {isMasterResume
-              ? t('confirmations.deleteMasterResumeTitle')
-              : t('dashboard.deleteResume')}
-          </Button>
-        </footer>
-      </div>
+            <div className="flex justify-center pb-8 pt-1 print:pb-4 print:pt-0">
+              <div className="resume-print w-full max-w-[250mm] border-2 border-black bg-white shadow-sw-lg">
+                <Resume
+                  resumeData={localizedResumeData || resumeData}
+                  template={templateSettings.template}
+                  settings={templateSettings}
+                  locale={uiLanguage}
+                  {...buildResumeHeadingProps(t)}
+                />
+              </div>
+            </div>
+          </section>
 
-      {deleteDialogs}
+          <footer className="no-print mx-auto mt-8 flex max-w-[250mm] justify-start border-t border-black pt-6">
+            <Button variant="destructive" onClick={() => setShowDeleteDialog(true)}>
+              {isMasterResume
+                ? t('confirmations.deleteMasterResumeTitle')
+                : t('dashboard.deleteResume')}
+            </Button>
+          </footer>
+        </div>
 
-      <ConfirmDialog
-        open={downloadError !== null}
-        onOpenChange={(open) => !open && setDownloadError(null)}
-        title={t('resumeViewer.downloadFailedTitle')}
-        description={downloadError?.message ?? ''}
-        confirmLabel={t('common.retry')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={() => downloadError && handleDownload(downloadError.kind)}
-        onCancel={() => setDownloadError(null)}
-        variant="danger"
-      />
+        {deleteDialogs}
 
-      <ConfirmDialog
-        open={renameError !== null}
-        onOpenChange={(open) => !open && setRenameError(null)}
-        title={t('resumeViewer.renameFailedTitle')}
-        description={renameError ?? ''}
-        confirmLabel={t('common.retry')}
-        cancelLabel={t('common.cancel')}
-        onConfirm={handleTitleSave}
-        onCancel={() => setRenameError(null)}
-        variant="danger"
-      />
-
-      <ConfirmDialog
-        open={showDownloadSuccessDialog}
-        onOpenChange={setShowDownloadSuccessDialog}
-        title={t('common.success')}
-        description={t('builder.alerts.downloadSuccess')}
-        confirmLabel={t('common.ok')}
-        onConfirm={handleDownloadSuccessConfirm}
-        variant="success"
-        showCancelButton={false}
-      />
-
-      {/* Enrichment Modal - Only for master resume */}
-      {isMasterResume && (
-        <EnrichmentModal
-          resumeId={resumeId}
-          isOpen={showEnrichmentModal}
-          onClose={handleEnrichmentClose}
-          onComplete={handleEnrichmentComplete}
+        <ConfirmDialog
+          open={downloadError !== null}
+          onOpenChange={(open) => !open && setDownloadError(null)}
+          title={t('resumeViewer.downloadFailedTitle')}
+          description={downloadError?.message ?? ''}
+          confirmLabel={t('common.retry')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={() => downloadError && handleDownload(downloadError.kind)}
+          onCancel={() => setDownloadError(null)}
+          variant="danger"
         />
-      )}
 
-      <DiagnosisModal
-        resumeId={resumeId}
-        open={showDiagnosisModal}
-        onOpenChange={setShowDiagnosisModal}
-        intentionTitle={resumeData?.personalInfo?.title ?? ''}
-        resumeData={localizedResumeData || resumeData}
-      />
-    </div>
+        <ConfirmDialog
+          open={renameError !== null}
+          onOpenChange={(open) => !open && setRenameError(null)}
+          title={t('resumeViewer.renameFailedTitle')}
+          description={renameError ?? ''}
+          confirmLabel={t('common.retry')}
+          cancelLabel={t('common.cancel')}
+          onConfirm={handleTitleSave}
+          onCancel={() => setRenameError(null)}
+          variant="danger"
+        />
+
+        <ConfirmDialog
+          open={showDownloadSuccessDialog}
+          onOpenChange={setShowDownloadSuccessDialog}
+          title={t('common.success')}
+          description={t('builder.alerts.downloadSuccess')}
+          confirmLabel={t('common.ok')}
+          onConfirm={handleDownloadSuccessConfirm}
+          variant="success"
+          showCancelButton={false}
+        />
+
+        {/* Enrichment Modal - Only for master resume */}
+        {isMasterResume && (
+          <EnrichmentModal
+            resumeId={resumeId}
+            isOpen={showEnrichmentModal}
+            onClose={handleEnrichmentClose}
+            onComplete={handleEnrichmentComplete}
+          />
+        )}
+
+        <DiagnosisModal
+          resumeId={resumeId}
+          open={showDiagnosisModal}
+          onOpenChange={setShowDiagnosisModal}
+          intentionTitle={resumeData?.personalInfo?.title ?? ''}
+          resumeData={localizedResumeData || resumeData}
+        />
+      </div>
+    </main>
   );
 }

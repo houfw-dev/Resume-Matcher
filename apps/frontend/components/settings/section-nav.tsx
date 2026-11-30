@@ -18,7 +18,7 @@ const SCROLL_SPY_GAP = 8;
 
 export function SettingsSectionNav() {
   const { t } = useTranslations();
-  const navRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const [activeSection, setActiveSection] = useState<SettingsSectionId>('status');
 
   // jsdom (and some older engines) have no scrollIntoView — optional chaining
@@ -38,7 +38,7 @@ export function SettingsSectionNav() {
   };
 
   // Deep link on first paint + back/forward navigation. pushState itself does
-  // not fire popstate, so tab clicks drive state directly above.
+  // not fire popstate, so navigation clicks drive state directly above.
   useEffect(() => {
     const applyHash = () => {
       const id = parseSectionHash(window.location.hash);
@@ -52,8 +52,8 @@ export function SettingsSectionNav() {
     return () => window.removeEventListener('popstate', applyHash);
   }, []);
 
-  // Scroll-spy. The page scrolls inside an overflow container, whose scroll
-  // events do not bubble — a capture-phase listener on document catches them.
+  // Scroll-spy uses capture so document scrolling and any nested overflow
+  // container both report positions; scroll events themselves do not bubble.
   useEffect(() => {
     const syncActive = () => {
       const bandBottom = navRef.current?.getBoundingClientRect().bottom ?? 0;
@@ -75,13 +75,21 @@ export function SettingsSectionNav() {
     label: t(labelKey),
   }));
 
+  // WorkspaceShell uses a 64px brand row + 48px link row below lg, then a
+  // single 72px bar at lg. This band keeps its own natural height at every size.
   return (
     <nav
       aria-label={t('settings.nav.label')}
       ref={navRef}
-      className="sticky top-0 z-10 border-b border-black bg-white px-4 py-2 md:px-8"
+      className="sticky top-28 z-30 border-b border-black bg-background lg:top-[72px]"
     >
-      <RetroTabs tabs={tabs} activeTab={activeSection} onTabChange={handleTabChange} />
+      <RetroTabs
+        navigation
+        tabs={tabs}
+        activeTab={activeSection}
+        onTabChange={handleTabChange}
+        className="border-b-0"
+      />
     </nav>
   );
 }

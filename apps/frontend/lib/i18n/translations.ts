@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 import { useLanguage } from '@/lib/context/language-context';
 import type { Locale } from '@/i18n/config';
 import { getMessages as getMessagesForLocale, type Messages } from './messages';
@@ -15,11 +15,9 @@ import { applyParams, getNestedValue } from './utils';
  */
 export function useTranslations() {
   const { uiLanguage } = useLanguage();
-  const [messages, setMessages] = useState<Messages>(getMessagesForLocale(uiLanguage));
-
-  useEffect(() => {
-    setMessages(getMessagesForLocale(uiLanguage));
-  }, [uiLanguage]);
+  // Derive from the language instead of mirroring it into state. This removes a
+  // stale-message render and keeps selective hydration from mixing two locales.
+  const messages = useMemo(() => getMessagesForLocale(uiLanguage), [uiLanguage]);
 
   /**
    * Translate a key to the current language
