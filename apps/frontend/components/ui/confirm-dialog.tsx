@@ -79,32 +79,32 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const variantStyles = {
     danger: {
       icon: (
-        <div className="w-12 h-12 border-2 border-destructive bg-red-50 flex items-center justify-center">
-          <span className="text-destructive text-2xl font-bold">!</span>
+        <div className="w-12 h-12 border border-destructive bg-destructive/10 flex items-center justify-center">
+          <span className="text-destructive-strong text-2xl font-bold">!</span>
         </div>
       ),
       buttonVariant: 'destructive' as const,
     },
     warning: {
       icon: (
-        <div className="w-12 h-12 border-2 border-warning bg-orange-50 flex items-center justify-center">
-          <span className="text-warning text-2xl font-bold">!</span>
+        <div className="w-12 h-12 border border-warning bg-warning/10 flex items-center justify-center">
+          <span className="text-warning-strong text-2xl font-bold">!</span>
         </div>
       ),
       buttonVariant: 'warning' as const,
     },
     success: {
       icon: (
-        <div className="w-12 h-12 border-2 border-success bg-green-50 flex items-center justify-center">
-          <span className="text-success text-2xl font-bold">&#10003;</span>
+        <div className="w-12 h-12 border border-success bg-success/10 flex items-center justify-center">
+          <span className="text-success-strong text-2xl font-bold">&#10003;</span>
         </div>
       ),
       buttonVariant: 'success' as const,
     },
     default: {
       icon: (
-        <div className="w-12 h-12 border-2 border-primary bg-blue-50 flex items-center justify-center">
-          <span className="text-primary text-2xl font-bold">?</span>
+        <div className="w-12 h-12 border border-primary bg-primary/10 flex items-center justify-center">
+          <span className="text-primary-strong text-2xl font-bold">?</span>
         </div>
       ),
       buttonVariant: 'default' as const,
@@ -138,18 +138,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
         {children && <div className="px-6 pb-4">{children}</div>}
         {errorMessage && (
           <div className="px-6 pb-4">
-            <div className="border-2 border-destructive bg-red-50 p-3 font-mono text-xs text-red-700 max-h-60 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
+            <div className="border border-destructive bg-destructive/10 p-3 font-mono text-xs text-destructive-strong max-h-60 overflow-y-auto whitespace-pre-wrap [overflow-wrap:anywhere]">
               {errorMessage}
             </div>
           </div>
         )}
-        <DialogFooter className="p-4 bg-secondary border-t border-black flex-row justify-end gap-3">
+        <DialogFooter className="p-4 bg-secondary border-t border-border flex-row justify-end gap-3">
           {showCancelButton && (
             <Button
               variant="outline"
               onClick={handleCancel}
               disabled={cancelDisabled}
-              className="rounded-none border-black"
+              className="rounded-xl border-border"
             >
               {finalCancelLabel}
             </Button>
@@ -157,7 +157,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <Button
             variant={buttonVariant}
             onClick={handleConfirm}
-            className="rounded-none"
+            className="rounded-xl"
             disabled={confirmDisabled}
           >
             {finalConfirmLabel}

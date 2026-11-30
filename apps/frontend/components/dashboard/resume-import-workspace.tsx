@@ -222,20 +222,20 @@ export function ResumeImportWorkspace({
       }}
     >
       <DialogContent
-        className="flex h-[94vh] w-[min(1100px,96vw)] max-w-[96vw] flex-col gap-0 overflow-hidden rounded-none p-0"
+        className="flex h-[94vh] w-[min(1100px,96vw)] max-w-[96vw] flex-col gap-0 overflow-hidden rounded-xl p-0"
         closeOnEscape={!busy && !showDeleteDialog}
         closeOnBackdrop={!busy && !showDeleteDialog}
         showCloseButton={!busy}
       >
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 border-b border-black px-5 py-3 pr-16">
+        <div className="flex items-center justify-between gap-3 border-b border-border px-5 py-3 pr-16">
           <DialogTitle className="flex items-center gap-2">
             <UploadCloud className="h-5 w-5 shrink-0" />
             <span className="truncate">{t('importWorkspace.cta')}</span>
           </DialogTitle>
           <div className="flex shrink-0 items-center gap-1">
             {phase === 'ready' && (
-              <Button variant="outline" size="sm" className="rounded-none" onClick={resetToIdle}>
+              <Button variant="outline" size="sm" className="rounded-xl" onClick={resetToIdle}>
                 <UploadCloud className="h-4 w-4" />
                 {t('importWorkspace.backToUpload')}
               </Button>
@@ -244,7 +244,7 @@ export function ResumeImportWorkspace({
               <Button
                 variant="outline"
                 size="sm"
-                className="rounded-none border-destructive text-destructive hover:bg-red-50"
+                className="rounded-xl border-destructive text-destructive-strong hover:bg-destructive/10"
                 onClick={() => setShowDeleteDialog(true)}
                 disabled={busy}
               >
@@ -264,10 +264,10 @@ export function ResumeImportWorkspace({
                 tabIndex={0}
                 aria-label={t('dashboard.uploadResume')}
                 className={cn(
-                  'relative cursor-pointer border-2 border-dashed p-10 text-center transition-all',
+                  'relative cursor-pointer border border-dashed p-10 text-center transition-all',
                   isDragging
-                    ? 'border-primary bg-blue-50'
-                    : 'border-steel-grey hover:border-black hover:bg-white'
+                    ? 'border-primary bg-primary/10'
+                    : 'border-steel-grey hover:border-border hover:bg-card'
                 )}
                 onClick={isUploadingGlobal ? undefined : uploadActions.openFileDialog}
                 onKeyDown={(e) => {
@@ -289,14 +289,14 @@ export function ResumeImportWorkspace({
                 />
                 {isUploadingGlobal ? (
                   <div className="flex flex-col items-center py-4">
-                    <Loader2 className="mb-4 h-10 w-10 animate-spin text-primary" />
-                    <p className="font-mono text-sm font-bold uppercase text-primary">
+                    <Loader2 className="mb-4 h-10 w-10 animate-spin text-primary-strong" />
+                    <p className="font-mono text-sm font-bold uppercase text-primary-strong">
                       {t('common.uploading')}
                     </p>
                   </div>
                 ) : (
                   <div className="flex flex-col items-center py-4">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center border border-black bg-white shadow-sw-default">
+                    <div className="mb-4 flex h-12 w-12 items-center justify-center border border-border bg-card shadow-sw-default">
                       <UploadCloud className="h-6 w-6" />
                     </div>
                     <p className="mb-1 font-bold text-lg">
@@ -313,16 +313,16 @@ export function ResumeImportWorkspace({
               </div>
 
               {currentFile && !isUploadingGlobal && (
-                <p className="mt-3 truncate border border-black bg-white px-3 py-2 font-mono text-xs">
+                <p className="mt-3 truncate border border-border bg-card px-3 py-2 font-mono text-xs">
                   {currentFile.file.name}
                 </p>
               )}
 
               {displayErrors.length > 0 && (
-                <div className="mt-4 border border-black bg-red-50 p-3 shadow-sw-default">
+                <div className="mt-4 border border-border bg-destructive/10 p-3 shadow-sw-default">
                   <div className="flex items-start gap-3">
-                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-                    <div className="space-y-1 text-sm font-bold text-red-800">
+                    <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
+                    <div className="space-y-1 text-sm font-bold text-destructive-strong">
                       {displayErrors.map((err, idx) => (
                         <p key={idx}>{err}</p>
                       ))}
@@ -334,18 +334,20 @@ export function ResumeImportWorkspace({
           </div>
         ) : phase === 'processing' ? (
           <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 bg-background text-center">
-            <Loader2 className="h-10 w-10 animate-spin text-primary" />
+            <Loader2 className="h-10 w-10 animate-spin text-primary-strong" />
             <p className="max-w-md font-mono text-xs uppercase text-ink-soft">
               {t('importWorkspace.parsing')}
             </p>
           </div>
         ) : phase === 'parseFailed' ? (
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto bg-background p-8">
-            <div className="w-full max-w-lg border border-black bg-red-50 p-6 shadow-sw-default">
+            <div className="w-full max-w-lg border border-border bg-destructive/10 p-6 shadow-sw-default">
               <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
                 <div className="flex-1">
-                  <p className="font-bold text-red-800">{t('importWorkspace.parseFailed')}</p>
+                  <p className="font-bold text-destructive-strong">
+                    {t('importWorkspace.parseFailed')}
+                  </p>
                   <div className="mt-4 flex flex-wrap gap-2">
                     <Button size="sm" onClick={handleRetryParse} disabled={retryingParse}>
                       {retryingParse ? (
@@ -358,7 +360,7 @@ export function ResumeImportWorkspace({
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-none border-destructive text-destructive hover:bg-red-50"
+                      className="rounded-xl border-destructive text-destructive-strong hover:bg-destructive/10"
                       onClick={() => setShowDeleteDialog(true)}
                     >
                       <Trash2 className="h-4 w-4" />
@@ -375,8 +377,8 @@ export function ResumeImportWorkspace({
         ) : (
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
             {/* Import success banner */}
-            <div className="flex items-center justify-between gap-3 border-b border-black bg-green-50 px-5 py-3">
-              <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-success">
+            <div className="flex items-center justify-between gap-3 border-b border-border bg-success/10 px-5 py-3">
+              <p className="flex items-center gap-2 font-mono text-xs font-bold uppercase text-success-strong">
                 <Check className="h-4 w-4 shrink-0" />
                 {t('importWorkspace.importSuccess')}
               </p>
@@ -386,15 +388,15 @@ export function ResumeImportWorkspace({
             </div>
 
             {/* Preview panel: the parsed structured resume */}
-            <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-white">
-              <div className="flex items-center gap-2 border-b border-black px-3 py-2">
+            <section className="flex min-h-0 flex-1 flex-col overflow-hidden bg-card">
+              <div className="flex items-center gap-2 border-b border-border px-3 py-2">
                 <span className="truncate font-mono text-xs font-bold uppercase">
                   {t('importWorkspace.paneResume')}
                 </span>
               </div>
               <div className="min-h-0 flex-1 overflow-auto bg-background p-4">
                 {localizedResume && (
-                  <div className="resume-print mx-auto w-full max-w-[250mm] border-2 border-black bg-white shadow-sw-lg">
+                  <div className="resume-print mx-auto w-full max-w-[250mm] border border-border bg-card shadow-sw-lg">
                     <Resume
                       resumeData={localizedResume}
                       template={templateSettings.template}

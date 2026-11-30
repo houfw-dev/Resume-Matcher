@@ -81,7 +81,7 @@ export function SettingsSectionNav() {
     <nav
       aria-label={t('settings.nav.label')}
       ref={navRef}
-      className="sticky top-28 z-30 border-b border-black bg-background lg:top-[72px]"
+      className="sticky top-28 z-30 border-b border-border bg-background lg:top-[72px]"
     >
       <RetroTabs
         navigation

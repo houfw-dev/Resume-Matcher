@@ -161,7 +161,7 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
   };
 
   return (
-    <div className="border border-black bg-white shadow-sw-default">
+    <div className="border border-border bg-card shadow-sw-default">
       {/* Header - Always Visible */}
       <button
         onClick={() => setIsExpanded(!isExpanded)}
@@ -182,7 +182,7 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
 
       {/* Expandable Content */}
       {isExpanded && (
-        <div className="border-t border-black p-4 space-y-6">
+        <div className="border-t border-border p-4 space-y-6">
           {/* Template Selection */}
           <div>
             <h4 className="font-mono text-xs font-bold uppercase tracking-wider mb-3 text-ink-soft">
@@ -195,8 +195,8 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                   onClick={() => handleTemplateChange(template.id)}
                   className={`group flex flex-col items-center p-2 border transition-all ${
                     settings.template === template.id
-                      ? 'border-primary bg-white shadow-[2px_2px_0px_0px_#1D4ED8]'
-                      : 'border-black bg-white hover:bg-paper-tint hover:shadow-sw-xs'
+                      ? 'border-primary bg-card shadow-sw-sm'
+                      : 'border-border bg-card hover:bg-paper-tint hover:shadow-sw-xs'
                   }`}
                   title={templateLabels[template.id].description}
                 >
@@ -208,7 +208,7 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                   </div>
                   <span
                     className={`font-mono text-[9px] uppercase tracking-wider font-bold ${
-                      settings.template === template.id ? 'text-primary' : 'text-ink-soft'
+                      settings.template === template.id ? 'text-primary-strong' : 'text-ink-soft'
                     }`}
                   >
                     {templateLabels[template.id].name}
@@ -233,8 +233,8 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                     onClick={() => handleAccentColorChange(color)}
                     className={`flex items-center gap-2 px-3 py-2 border font-mono text-xs transition-all ${
                       settings.accentColor === color
-                        ? 'border-primary bg-white shadow-[2px_2px_0px_0px_#1D4ED8]'
-                        : 'border-black bg-white hover:bg-paper-tint'
+                        ? 'border-primary bg-card shadow-sw-sm'
+                        : 'border-border bg-card hover:bg-paper-tint'
                     }`}
                     title={t(`builder.formatting.accentColors.${color}`)}
                   >
@@ -261,8 +261,8 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                   onClick={() => handlePageSizeChange(size)}
                   className={`flex-1 px-3 py-2 border font-mono text-xs transition-all ${
                     settings.pageSize === size
-                      ? 'border-primary bg-white text-primary shadow-[2px_2px_0px_0px_#1D4ED8]'
-                      : 'border-black bg-white text-ink-soft hover:bg-paper-tint'
+                      ? 'border-primary bg-card text-primary-strong shadow-sw-sm'
+                      : 'border-border bg-card text-ink-soft hover:bg-paper-tint'
                   }`}
                   title={PAGE_SIZE_INFO[size].dimensions}
                 >
@@ -357,7 +357,7 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                       className={`px-2 py-1 font-mono text-xs border transition-all ${
                         settings.fontSize.headerFont === font
                           ? 'bg-primary text-white border-primary shadow-sw-xs'
-                          : 'bg-white text-ink-soft border-steel-grey hover:border-black'
+                          : 'bg-card text-ink-soft border-steel-grey hover:border-border'
                       }`}
                       style={{
                         fontFamily:
@@ -386,7 +386,7 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
                       className={`px-2 py-1 font-mono text-xs border transition-all ${
                         settings.fontSize.bodyFont === font
                           ? 'bg-primary text-white border-primary shadow-sw-xs'
-                          : 'bg-white text-ink-soft border-steel-grey hover:border-black'
+                          : 'bg-card text-ink-soft border-steel-grey hover:border-border'
                       }`}
                       style={{
                         fontFamily:
@@ -415,14 +415,12 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
               <label className="flex items-center gap-3 cursor-pointer">
                 <button
                   onClick={handleCompactModeToggle}
-                  className={`relative w-10 h-5 border-2 transition-all ${
-                    settings.compactMode
-                      ? 'bg-primary border-primary'
-                      : 'bg-white border-steel-grey'
+                  className={`relative w-10 h-5 border transition-all ${
+                    settings.compactMode ? 'bg-primary border-primary' : 'bg-card border-steel-grey'
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 w-3.5 h-3.5 bg-white border transition-all ${
+                    className={`absolute top-0.5 w-3.5 h-3.5 bg-card border transition-all ${
                       settings.compactMode ? 'left-5 border-primary' : 'left-0.5 border-steel-grey'
                     }`}
                   />
@@ -436,14 +434,14 @@ export const FormattingControls: React.FC<FormattingControlsProps> = ({ settings
               <label className="flex items-center gap-3 cursor-pointer">
                 <button
                   onClick={handleShowContactIconsToggle}
-                  className={`relative w-10 h-5 border-2 transition-all ${
+                  className={`relative w-10 h-5 border transition-all ${
                     settings.showContactIcons
                       ? 'bg-primary border-primary'
-                      : 'bg-white border-steel-grey'
+                      : 'bg-card border-steel-grey'
                   }`}
                 >
                   <span
-                    className={`absolute top-0.5 w-3.5 h-3.5 bg-white border transition-all ${
+                    className={`absolute top-0.5 w-3.5 h-3.5 bg-card border transition-all ${
                       settings.showContactIcons
                         ? 'left-5 border-primary'
                         : 'left-0.5 border-steel-grey'
@@ -536,7 +534,7 @@ const MarginSlider: React.FC<MarginSliderProps> = ({ label, value, onChange }) =
         max={25}
         value={value}
         onChange={(e) => onChange(parseInt(e.target.value, 10))}
-        className="flex-1 h-1 bg-paper-tint rounded-none appearance-none cursor-pointer
+        className="flex-1 h-1 bg-paper-tint rounded-xl appearance-none cursor-pointer
                    [&::-webkit-slider-thumb]:appearance-none
                    [&::-webkit-slider-thumb]:w-3
                    [&::-webkit-slider-thumb]:h-3
@@ -579,7 +577,7 @@ const SpacingSelector: React.FC<SpacingSelectorProps> = ({ label, value, onChang
             className={`w-6 h-6 font-mono text-xs border transition-all ${
               value === level
                 ? 'bg-primary text-white border-primary shadow-sw-xs'
-                : 'bg-white text-ink-soft border-steel-grey hover:border-black'
+                : 'bg-card text-ink-soft border-steel-grey hover:border-border'
             }`}
           >
             {level}

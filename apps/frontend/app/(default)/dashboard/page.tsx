@@ -373,19 +373,19 @@ export default function DashboardPage() {
       case 'processing':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          color: 'text-primary',
+          color: 'text-primary-strong',
           indicator: 'bg-primary',
         };
       case 'ready':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          color: 'text-success',
+          color: 'text-success-strong',
           indicator: 'bg-success',
         };
       case 'failed':
         return {
           text: t(getProcessingStatusLabelKey(processingStatus)),
-          color: 'text-destructive',
+          color: 'text-destructive-strong',
           indicator: 'bg-destructive',
         };
       default:
@@ -400,20 +400,20 @@ export default function DashboardPage() {
   const getTailoredStatusStyle = (status: ResumeListItem['processing_status']) => {
     switch (status) {
       case 'ready':
-        return { color: 'text-success', indicator: 'bg-success' };
+        return { color: 'text-success-strong', indicator: 'bg-success' };
       case 'processing':
-        return { color: 'text-primary', indicator: 'bg-primary' };
+        return { color: 'text-primary-strong', indicator: 'bg-primary' };
       case 'failed':
-        return { color: 'text-destructive', indicator: 'bg-destructive' };
+        return { color: 'text-destructive-strong', indicator: 'bg-destructive' };
       default:
         return { color: 'text-ink-soft', indicator: 'bg-steel-grey' };
     }
   };
 
   const dashboardCardClass =
-    'rounded-none border-black bg-transparent shadow-none transition-[transform,background-color] duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+    'rounded-xl border-border bg-transparent shadow-none transition-[transform,background-color] duration-150 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
   const dashboardCardLinkClass =
-    'absolute inset-0 z-10 rounded-none focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary';
+    'absolute inset-0 z-10 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary';
 
   const openImportWorkspace = () => setIsImportWorkspaceOpen(true);
 
@@ -426,7 +426,7 @@ export default function DashboardPage() {
 
   // Resume and module actions stay in the page header, even for long indexes.
   const footerActionClass =
-    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-none border border-black px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide shadow-sw-sm transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none sm:w-auto';
+    'inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide shadow-sw-sm transition-none hover:translate-x-[1px] hover:translate-y-[1px] hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none sm:w-auto';
 
   const footerActions = (
     <>
@@ -434,7 +434,7 @@ export default function DashboardPage() {
         type="button"
         onClick={openImportWorkspace}
         onKeyDown={handleImportCardKeyDown}
-        className={`${footerActionClass} bg-background text-black`}
+        className={`${footerActionClass} bg-background text-foreground`}
         aria-label={t('importWorkspace.cta')}
       >
         <UploadCloud aria-hidden="true" className="h-4 w-4" />
@@ -468,12 +468,12 @@ export default function DashboardPage() {
   const listErrorAlert = listError ? (
     <div
       role="alert"
-      className="border-b-2 border-destructive bg-red-100 px-5 py-5 text-ink sm:px-8 xl:px-12"
+      className="border-b border-destructive bg-destructive/10 px-5 py-5 text-ink sm:px-8 xl:px-12"
     >
       <div className="flex items-start gap-3">
-        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+        <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
         <div>
-          <p className="font-mono text-sm font-bold uppercase text-destructive">
+          <p className="font-mono text-sm font-bold uppercase text-destructive-strong">
             {t('dashboard.errors.loadFailed')}
           </p>
           <Button className="mt-4" variant="outline" onClick={loadTailoredResumes}>
@@ -492,11 +492,11 @@ export default function DashboardPage() {
           <>
             {listErrorAlert}
             {masterResumeId && !isLlmConfigured && !statusLoading && (
-              <div className="flex flex-col gap-4 border-b-2 border-warning bg-orange-50 px-5 py-5 text-ink sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12">
+              <div className="flex flex-col gap-4 border-b border-warning bg-warning/10 px-5 py-5 text-ink sm:flex-row sm:items-center sm:justify-between sm:px-8 xl:px-12">
                 <div className="flex items-start gap-3">
                   <AlertTriangle
                     aria-hidden="true"
-                    className="mt-0.5 h-5 w-5 shrink-0 text-warning"
+                    className="mt-0.5 h-5 w-5 shrink-0 text-warning-strong"
                   />
                   <div>
                     <p className="font-mono text-sm font-bold uppercase tracking-wider">
@@ -524,20 +524,20 @@ export default function DashboardPage() {
               <Link href="/settings" className="block h-full @3xl:col-span-2 @5xl:col-span-3">
                 <Card
                   variant="interactive"
-                  className={`${dashboardCardClass} h-full min-h-64 border-warning bg-amber-50`}
+                  className={`${dashboardCardClass} h-full min-h-64 border-warning bg-warning/10`}
                 >
                   <div className="flex-1 flex flex-col justify-between">
-                    <div className="mb-4 flex h-14 w-14 items-center justify-center border-2 border-warning bg-canvas">
-                      <AlertTriangle className="w-7 h-7 text-warning" />
+                    <div className="mb-4 flex h-14 w-14 items-center justify-center border border-warning bg-canvas">
+                      <AlertTriangle className="w-7 h-7 text-warning-strong" />
                     </div>
                     <div>
-                      <CardTitle className="text-lg uppercase text-amber-800 mb-2">
+                      <CardTitle className="text-lg uppercase text-warning-strong mb-2">
                         {t('dashboard.setupRequiredTitle')}
                       </CardTitle>
-                      <CardDescription className="text-amber-700 text-xs">
+                      <CardDescription className="text-warning-strong text-xs">
                         {t('dashboard.setupRequiredMessage')}
                       </CardDescription>
-                      <div className="flex items-center gap-2 mt-4 text-amber-700 group-hover:text-amber-900">
+                      <div className="flex items-center gap-2 mt-4 text-warning-strong group-hover:text-amber-900">
                         <Settings className="w-4 h-4" />
                         <span className="font-mono text-xs font-bold uppercase">
                           {t('nav.goToSettings')}
@@ -560,7 +560,7 @@ export default function DashboardPage() {
                 onKeyDown={handleInitializeMasterKeyDown}
               >
                 <div className="flex-1 flex flex-col justify-between pointer-events-none">
-                  <div className="w-14 h-14 border-2 border-current flex items-center justify-center mb-4">
+                  <div className="w-14 h-14 border border-current flex items-center justify-center mb-4">
                     <span className="text-2xl leading-none relative top-[-2px]">+</span>
                   </div>
                   <div>
@@ -595,17 +595,17 @@ export default function DashboardPage() {
           <Card
             variant="interactive"
             noPadding
-            className={`${dashboardCardClass} mb-8 border-2 bg-secondary shadow-sw-default`}
+            className={`${dashboardCardClass} mb-8 border bg-secondary shadow-sw-default`}
           >
             <div className="grid gap-6 p-6 md:grid-cols-[auto_minmax(0,1fr)] md:p-8">
               <div
                 aria-hidden="true"
-                className="flex h-20 w-20 items-center justify-center border-2 border-black bg-primary font-mono text-3xl font-bold text-white shadow-sw-sm"
+                className="flex h-20 w-20 items-center justify-center border border-border bg-primary font-mono text-3xl font-bold text-white shadow-sw-sm"
               >
                 M
               </div>
               <div className="min-w-0">
-                <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+                <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary-strong">
                   01 / {t('dashboard.preview')}
                 </p>
                 <CardTitle className="mt-3 text-4xl md:text-5xl">
@@ -615,7 +615,7 @@ export default function DashboardPage() {
                   {t('dashboard.subtitle')}
                 </CardDescription>
 
-                <div className="mt-6 flex flex-col gap-4 border-t border-black pt-4 font-mono text-xs uppercase text-ink">
+                <div className="mt-6 flex flex-col gap-4 border-t border-border pt-4 font-mono text-xs uppercase text-ink">
                   <div
                     role="status"
                     aria-live="polite"
@@ -633,7 +633,7 @@ export default function DashboardPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="min-h-11 rounded-none border-black px-4 text-xs"
+                        className="min-h-11 rounded-xl border-border px-4 text-xs"
                         onClick={handleRetryProcessing}
                         disabled={isRetrying}
                       >
@@ -649,7 +649,7 @@ export default function DashboardPage() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="min-h-11 rounded-none border-destructive px-4 text-xs text-destructive hover:bg-red-50"
+                        className="min-h-11 rounded-xl border-destructive px-4 text-xs text-destructive-strong hover:bg-destructive/10"
                         onClick={handleDeleteAndReupload}
                       >
                         {t('dashboard.deleteAndReupload')}

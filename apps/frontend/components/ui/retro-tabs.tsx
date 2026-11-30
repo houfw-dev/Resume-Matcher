@@ -70,7 +70,7 @@ export const RetroTabs: React.FC<RetroTabsProps> = ({
   return (
     <div
       role={navigation ? undefined : 'tablist'}
-      className={cn('flex gap-0 overflow-x-auto border-b border-black', className)}
+      className={cn('flex gap-0 overflow-x-auto border-b border-border', className)}
     >
       {tabs.map((tab, index) => {
         const isActive = activeTab === tab.id;
@@ -97,7 +97,7 @@ export const RetroTabs: React.FC<RetroTabsProps> = ({
             onClick={() => !tab.disabled && onTabChange(tab.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
             className={cn(
-              'min-h-11 shrink-0 border-r border-black px-4 font-mono text-xs font-bold uppercase tracking-wider',
+              'min-h-11 shrink-0 border-r border-border px-4 font-mono text-xs font-bold uppercase tracking-wider',
               'focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary',
               'last:border-r-0 disabled:cursor-not-allowed disabled:opacity-40',
               isActive

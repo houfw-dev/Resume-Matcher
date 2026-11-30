@@ -146,9 +146,9 @@ export function EnrichmentModal({ resumeId, isOpen, onClose, onComplete }: Enric
 
       {/* Modal container - 80% viewport with padding */}
       <div className="absolute inset-0 flex items-center justify-center p-5 sm:p-10">
-        <div className="relative w-full h-full max-w-[1200px] bg-white border-2 border-black shadow-sw-lg flex flex-col overflow-hidden">
+        <div className="relative w-full h-full max-w-[1200px] bg-card border border-border shadow-sw-lg flex flex-col overflow-hidden">
           {/* Header */}
-          <div className="flex items-center justify-between px-6 py-4 border-b-2 border-black bg-paper-tint">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-border bg-paper-tint">
             <div className="flex items-center gap-3">
               <Sparkles className="w-5 h-5" />
               <h1 className="font-mono text-lg font-bold uppercase tracking-wider">

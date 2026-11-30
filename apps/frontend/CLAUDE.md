@@ -123,23 +123,23 @@ See [i18n.md](../../docs/agent/features/i18n.md), [i18n-preparation.md](../../do
 
 ---
 
-## Styling — Swiss International Style (MANDATORY)
+## Styling — Warm Whiteboard (MANDATORY)
 
-All UI changes MUST follow the Swiss design system. Pack: [README](../../docs/portable/swiss-design-system/README.md) · [tokens](../../docs/portable/swiss-design-system/tokens.md) · [components](../../docs/portable/swiss-design-system/components.md) · [anti-patterns](../../docs/portable/swiss-design-system/anti-patterns.md) · [layouts](../../docs/portable/swiss-design-system/layouts.md).
+All UI changes MUST follow the current direction in [`.impeccable.md`](../../.impeccable.md): warm off-white paper, pale gray separators, muted navy accents, 8–12px radii and soft shadows. Light is the default; dark navy is an opt-in preference through the shared `ThemeProvider` / `ThemeToggle`.
 
-Tailwind v4, configured **in CSS** (`app/(default)/css/globals.css`, `@theme inline`) — there is no `tailwind.config`. PostCSS uses `@tailwindcss/postcss`. Light theme only.
+Tailwind v4 is configured **in CSS** (`app/(default)/css/globals.css`, `@theme inline`) — there is no `tailwind.config`. PostCSS uses `@tailwindcss/postcss`. Theme values resolve through `:root` and `.dark` semantic variables.
 
-| Token                      | Value                                          | Tailwind                           |
-| -------------------------- | ---------------------------------------------- | ---------------------------------- |
-| Canvas / background        | `#F0F0E8`                                      | `bg-background`, `bg-canvas`       |
-| Ink (text)                 | `#000000`                                      | `text-ink`, `text-ink-soft`        |
-| Hyper Blue (primary/links) | `#1D4ED8`                                      | `text-primary`, `bg-primary`, ring |
-| Signal Green (success)     | `#15803D`                                      | `text-success`                     |
-| Alert Orange (warning)     | `#F97316`                                      | `text-warning`                     |
-| Alert Red (error)          | `#DC2626`                                      | `text-destructive`                 |
-| Neutrals                   | `paper-tint`, `steel-grey`, `ink-soft` (OKLCH) | use these, not ad-hoc grays        |
+| Token                      | Value                                  | Tailwind                           |
+| -------------------------- | -------------------------------------- | ---------------------------------- |
+| Paper / background         | `#F6F3EC`                              | `bg-background`, `bg-canvas`       |
+| Ink (text)                 | `#243145`                              | `text-ink`, `text-ink-soft`        |
+| Muted navy (primary/links) | `#49627E`                              | `text-primary`, `bg-primary`, ring |
+| Signal Green (success)     | `#267052`                              | `text-success`                     |
+| Alert Orange (warning)     | `#A6611A`                              | `text-warning`                     |
+| Alert Red (error)          | `#B84A50`                              | `text-destructive`                 |
+| Neutrals                   | `paper-tint`, `steel-grey`, `ink-soft` | use these, not ad-hoc grays        |
 
-Conventions: `rounded-none` everywhere (no radius tokens exist — square corners are intentional). 1px black borders (`border border-black`). **Hard offset shadows** `shadow-sw-xs … shadow-sw-xl` (solid ink, no blur). Fonts: serif headers / `font-sans` (Geist) body / `font-mono` (Space Grotesk) metadata.
+Conventions: `rounded-xl` for controls/cards, 1px `border-border`, soft `shadow-sw-xs … shadow-sw-xl`. Fonts: serif headers / `font-sans` (Geist) body / `font-mono` (Geist Mono) metadata. Actual resume paper and `app/print` keep independent white-paper/PDF rules.
 
 Resume render templates have their own CSS modules in `components/resume/styles/` (`_tokens.css`, `swiss-single`, `swiss-two-column`, `modern`, `modern-two-column`). Template types/settings: `lib/types/template-settings.ts`. See [resume-templates.md](../../docs/agent/features/resume-templates.md), [template-system.md](../../docs/agent/design/template-system.md), [pdf-template-guide.md](../../docs/agent/design/pdf-template-guide.md), [adding-resume-templates.md](../../docs/agent/features/adding-resume-templates.md).
 
@@ -164,7 +164,7 @@ Backend must run separately on :8000 (see root CLAUDE.md). Frontend proxies `/ap
 
 ## Non-Negotiable Frontend Rules
 
-1. All UI MUST follow Swiss International Style (links above). `rounded-none`, 1px black borders, hard shadows, brand tokens.
+1. All UI MUST follow the Warm Whiteboard direction above. Use moderate radii, 1px pale borders, soft shadows and semantic light/dark tokens.
 2. Run `npm run lint` and `npm run format` before committing frontend changes.
 3. Any `en.json` key change MUST be mirrored across all 7 locale files (see i18n) or the build breaks.
 4. **Textarea Enter-key pattern** — confirmed in code (e.g. `app/(default)/tailor/page.tsx`): when a textarea sits inside a dialog/form that submits on Enter, stop propagation:
@@ -206,20 +206,20 @@ Pure logic (i18n, utils, api) is tested directly with stubbed `fetch`/`t`; compo
 
 ## Documentation by Task
 
-| Task                              | Docs                                                                                                                                                                                                                                                                                                                                         |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Frontend architecture / user flow | [frontend-architecture.md](../../docs/agent/architecture/frontend-architecture.md), [frontend-workflow.md](../../docs/agent/architecture/frontend-workflow.md)                                                                                                                                                                               |
-| Coding conventions                | [coding-standards.md](../../docs/agent/coding-standards.md)                                                                                                                                                                                                                                                                                  |
-| API contracts                     | [front-end-apis.md](../../docs/agent/apis/front-end-apis.md), [api-flow-maps.md](../../docs/agent/apis/api-flow-maps.md)                                                                                                                                                                                                                     |
-| Scope / principles / process      | [scope-and-principles.md](../../docs/agent/scope-and-principles.md), [workflow.md](../../docs/agent/workflow.md)                                                                                                                                                                                                                             |
-| Swiss design system (MANDATORY)   | [pack README](../../docs/portable/swiss-design-system/README.md), [tokens](../../docs/portable/swiss-design-system/tokens.md), [components](../../docs/portable/swiss-design-system/components.md), [anti-patterns](../../docs/portable/swiss-design-system/anti-patterns.md), [layouts](../../docs/portable/swiss-design-system/layouts.md) |
-| Next.js performance (REQUIRED)    | [pack README](../../docs/portable/nextjs-performance/README.md), [checklist](../../docs/portable/nextjs-performance/checklist.md)                                                                                                                                                                                                            |
-| i18n                              | [i18n.md](../../docs/agent/features/i18n.md), [i18n-preparation.md](../../docs/agent/features/i18n-preparation.md)                                                                                                                                                                                                                           |
-| Resume templates / PDF            | [resume-templates.md](../../docs/agent/features/resume-templates.md), [template-system.md](../../docs/agent/design/template-system.md), [pdf-template-guide.md](../../docs/agent/design/pdf-template-guide.md), [adding-resume-templates.md](../../docs/agent/features/adding-resume-templates.md)                                           |
-| Custom sections                   | [custom-sections.md](../../docs/agent/features/custom-sections.md)                                                                                                                                                                                                                                                                           |
-| AI enrichment                     | [enrichment.md](../../docs/agent/features/enrichment.md)                                                                                                                                                                                                                                                                                     |
-| AI fine-tune                      | [fine-tune.md](../../docs/agent/features/fine-tune.md)                                                                                                                                                                                                                                                                                       |
-| JD matching                       | [jd-match.md](../../docs/agent/features/jd-match.md)                                                                                                                                                                                                                                                                                         |
+| Task                              | Docs                                                                                                                                                                                                                                                                                               |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend architecture / user flow | [frontend-architecture.md](../../docs/agent/architecture/frontend-architecture.md), [frontend-workflow.md](../../docs/agent/architecture/frontend-workflow.md)                                                                                                                                     |
+| Coding conventions                | [coding-standards.md](../../docs/agent/coding-standards.md)                                                                                                                                                                                                                                        |
+| API contracts                     | [front-end-apis.md](../../docs/agent/apis/front-end-apis.md), [api-flow-maps.md](../../docs/agent/apis/api-flow-maps.md)                                                                                                                                                                           |
+| Scope / principles / process      | [scope-and-principles.md](../../docs/agent/scope-and-principles.md), [workflow.md](../../docs/agent/workflow.md)                                                                                                                                                                                   |
+| Warm Whiteboard (MANDATORY)       | [current direction](../../.impeccable.md), `app/(default)/css/globals.css`, `components/ui/theme-toggle.tsx`, `lib/context/theme-context.tsx`                                                                                                                                                      |
+| Next.js performance (REQUIRED)    | [pack README](../../docs/portable/nextjs-performance/README.md), [checklist](../../docs/portable/nextjs-performance/checklist.md)                                                                                                                                                                  |
+| i18n                              | [i18n.md](../../docs/agent/features/i18n.md), [i18n-preparation.md](../../docs/agent/features/i18n-preparation.md)                                                                                                                                                                                 |
+| Resume templates / PDF            | [resume-templates.md](../../docs/agent/features/resume-templates.md), [template-system.md](../../docs/agent/design/template-system.md), [pdf-template-guide.md](../../docs/agent/design/pdf-template-guide.md), [adding-resume-templates.md](../../docs/agent/features/adding-resume-templates.md) |
+| Custom sections                   | [custom-sections.md](../../docs/agent/features/custom-sections.md)                                                                                                                                                                                                                                 |
+| AI enrichment                     | [enrichment.md](../../docs/agent/features/enrichment.md)                                                                                                                                                                                                                                           |
+| AI fine-tune                      | [fine-tune.md](../../docs/agent/features/fine-tune.md)                                                                                                                                                                                                                                             |
+| JD matching                       | [jd-match.md](../../docs/agent/features/jd-match.md)                                                                                                                                                                                                                                               |
 
 ---
 

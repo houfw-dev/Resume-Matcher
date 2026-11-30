@@ -32,7 +32,9 @@
     "keysCleared": "API密钥已成功清除",
     "databaseReset": "数据库已成功重置",
     "popupBlocked": "弹窗被阻止。请允许弹窗或手动打开此链接：{url}",
-    "resumeDeleted": "此简历已被删除。请上传或选择另一份简历。"
+    "resumeDeleted": "此简历已被删除。请上传或选择另一份简历。",
+    "switchToDark": "深色模式",
+    "switchToLight": "浅色模式"
   },
   "home": {
     "brandLine1": "简历优化",

@@ -29,9 +29,9 @@ export function MasterResumeChoiceDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl bg-background border-2 border-black shadow-[4px_4px_0px_0px_#000000] p-0 gap-0 rounded-none">
-        <DialogHeader className="border-b-2 border-black bg-background p-6 pr-16 text-left">
-          <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+      <DialogContent className="max-w-2xl bg-background border border-border shadow-sw-default p-0 gap-0 rounded-xl">
+        <DialogHeader className="border-b border-border bg-background p-6 pr-16 text-left">
+          <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary-strong">
             {t('resumeWizard.entry.kicker')}
           </p>
           <DialogTitle className="font-serif text-3xl font-bold uppercase tracking-normal">
@@ -43,9 +43,9 @@ export function MasterResumeChoiceDialog({
         </DialogHeader>
 
         <div className="grid bg-background md:grid-cols-2">
-          <section className="flex min-h-64 flex-col border-b border-black p-6 md:border-b-0 md:border-r">
-            <div className="mb-6 flex h-12 w-12 items-center justify-center border-2 border-black bg-background">
-              <Upload className="h-6 w-6 text-black" aria-hidden="true" />
+          <section className="flex min-h-64 flex-col border-b border-border p-6 md:border-b-0 md:border-r">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center border border-border bg-background">
+              <Upload className="h-6 w-6 text-foreground" aria-hidden="true" />
             </div>
             <p className="font-mono text-xs font-bold uppercase tracking-wider text-steel-grey">
               {t('resumeWizard.entry.upload.kicker')}
@@ -62,10 +62,10 @@ export function MasterResumeChoiceDialog({
           </section>
 
           <section className="flex min-h-64 flex-col p-6">
-            <div className="mb-6 flex h-12 w-12 items-center justify-center border-2 border-black bg-primary text-white">
+            <div className="mb-6 flex h-12 w-12 items-center justify-center border border-border bg-primary text-white">
               <Bot className="h-6 w-6" aria-hidden="true" />
             </div>
-            <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary">
+            <p className="font-mono text-xs font-bold uppercase tracking-wider text-primary-strong">
               {t('resumeWizard.entry.wizard.kicker')}
             </p>
             <h3 className="mt-2 font-serif text-2xl font-bold leading-tight">

@@ -19,7 +19,7 @@ export const SwissGrid = ({
 }) => {
   const { t } = useTranslations();
   const actionClass =
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-none border border-black bg-background px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide text-ink shadow-sw-sm transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
+    'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-border bg-background px-4 py-2 text-center font-mono text-xs font-bold uppercase tracking-wide text-ink shadow-sw-sm transition-[transform,box-shadow,background-color] duration-150 hover:translate-x-[1px] hover:translate-y-[1px] hover:bg-secondary hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2';
 
   return (
     <main className="min-h-[calc(100dvh-7rem)] w-full bg-background lg:min-h-[calc(100dvh-4.5rem)]">
@@ -53,12 +53,12 @@ export const SwissGrid = ({
             INDEX / CV
           </span>
         </div>
-        <div data-testid="dashboard-card-grid" className="grid grid-cols-1 border-t-2 border-black">
+        <div data-testid="dashboard-card-grid" className="grid grid-cols-1 border-t border-border">
           {children}
         </div>
       </section>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black px-5 py-4 font-mono text-xs text-ink-soft sm:px-8 xl:px-12">
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-5 py-4 font-mono text-xs text-ink-soft sm:px-8 xl:px-12">
         <div className="flex items-center gap-2">
           <Image src="/logo.svg" alt="" width={20} height={20} className="h-5 w-5" />
           <span className="font-bold uppercase">

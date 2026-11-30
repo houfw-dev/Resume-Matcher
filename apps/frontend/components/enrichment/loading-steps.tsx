@@ -15,7 +15,7 @@ function LoadingStep({ message, submessage, onCancel }: LoadingStepProps) {
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
       <div className="relative">
-        <Loader2 className="w-12 h-12 animate-spin text-black" />
+        <Loader2 className="w-12 h-12 animate-spin text-foreground" />
       </div>
       <div className="text-center">
         <p className="text-xl font-mono font-bold">{message}</p>
@@ -80,7 +80,7 @@ export function CompleteStep({
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
       <div className="relative">
-        <CheckCircle2 className="w-16 h-16 text-green-600" />
+        <CheckCircle2 className="w-16 h-16 text-success-strong" />
       </div>
       <div className="text-center">
         <p className="text-2xl font-mono font-bold">{t('enrichment.complete.title')}</p>
@@ -93,8 +93,8 @@ export function CompleteStep({
         </p>
       </div>
       {refreshFailed && (
-        <div role="alert" className="max-w-md border-2 border-orange-600 bg-orange-100 p-4">
-          <p className="font-mono text-sm font-bold uppercase text-orange-600">
+        <div role="alert" className="max-w-md border border-warning bg-warning/10 p-4">
+          <p className="font-mono text-sm font-bold uppercase text-warning-strong">
             {t('enrichment.complete.refreshFailedTitle')}
           </p>
           <p className="mt-1 font-sans text-sm">{t('enrichment.complete.refreshFailed')}</p>
@@ -126,7 +126,7 @@ export function NoImprovementsStep({ onClose, summary }: NoImprovementsStepProps
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
       <div className="relative">
-        <CheckCircle2 className="w-16 h-16 text-green-600" />
+        <CheckCircle2 className="w-16 h-16 text-success-strong" />
       </div>
       <div className="text-center max-w-md">
         <p className="text-2xl font-mono font-bold">{t('enrichment.noImprovements.title')}</p>
@@ -153,11 +153,11 @@ export function ErrorStep({ error, onRetry, onClose }: ErrorStepProps) {
   return (
     <div className="flex flex-col items-center justify-center h-full min-h-[400px] gap-6">
       <div className="relative">
-        <AlertCircle className="w-16 h-16 text-red-500" />
+        <AlertCircle className="w-16 h-16 text-destructive-strong" />
       </div>
       <div className="text-center max-w-md">
         <p className="text-xl font-mono font-bold">{t('enrichment.error.title')}</p>
-        <p className="text-sm text-destructive mt-2 font-mono bg-red-50 p-3 border border-red-200">
+        <p className="text-sm text-destructive-strong mt-2 font-mono bg-destructive/10 p-3 border border-destructive">
           {error}
         </p>
       </div>

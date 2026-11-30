@@ -452,8 +452,8 @@ export default function ResumeViewerPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-        <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
-        <p className="font-mono text-sm font-bold uppercase text-primary">
+        <Loader2 className="w-10 h-10 animate-spin text-primary-strong mb-4" />
+        <p className="font-mono text-sm font-bold uppercase text-primary-strong">
           {t('resumeViewer.loading')}
         </p>
       </div>
@@ -470,24 +470,28 @@ export default function ResumeViewerPage() {
           <div
             className={`border p-6 text-center max-w-md shadow-sw-default ${
               isProcessing
-                ? 'bg-blue-50 border-blue-200'
+                ? 'bg-primary/10 border-primary'
                 : isFailed
-                  ? 'bg-orange-50 border-orange-200'
-                  : 'bg-red-50 border-red-200'
+                  ? 'bg-warning/10 border-orange-200'
+                  : 'bg-destructive/10 border-destructive'
             }`}
           >
             <div className="flex justify-center mb-4">
               {isProcessing ? (
-                <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                <Loader2 className="w-8 h-8 animate-spin text-primary-strong" />
               ) : isFailed ? (
-                <AlertCircle className="w-8 h-8 text-orange-600" />
+                <AlertCircle className="w-8 h-8 text-warning-strong" />
               ) : (
-                <AlertCircle className="w-8 h-8 text-destructive" />
+                <AlertCircle className="w-8 h-8 text-destructive-strong" />
               )}
             </div>
             <p
               className={`font-bold mb-4 ${
-                isProcessing ? 'text-primary' : isFailed ? 'text-orange-700' : 'text-red-700'
+                isProcessing
+                  ? 'text-primary-strong'
+                  : isFailed
+                    ? 'text-warning-strong'
+                    : 'text-destructive-strong'
               }`}
             >
               {error || t('resumeViewer.resumeNotFound')}
@@ -524,7 +528,7 @@ export default function ResumeViewerPage() {
   return (
     <main className="min-h-screen bg-canvas lg:min-h-[calc(100dvh-4.5rem)] print:py-12">
       <div className="grid lg:grid-cols-[22rem_minmax(0,1fr)] xl:grid-cols-[24rem_minmax(0,1fr)]">
-        <div className="no-print border-b border-black px-5 py-6 sm:px-8 lg:self-start lg:border-b-0 lg:px-8 lg:py-8 xl:px-10">
+        <div className="no-print border-b border-border px-5 py-6 sm:px-8 lg:self-start lg:border-b-0 lg:px-8 lg:py-8 xl:px-10">
           <div className="mb-6">
             <Button
               variant="ghost"
@@ -536,7 +540,7 @@ export default function ResumeViewerPage() {
             </Button>
           </div>
 
-          <header className="border-t-2 border-black pt-6">
+          <header className="border-t border-border pt-6">
             <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs font-bold uppercase tracking-wider">
               <span className="inline-flex items-center gap-2">
                 <span aria-hidden="true" className="h-3 w-3 bg-ink" />
@@ -570,7 +574,7 @@ export default function ResumeViewerPage() {
                   maxLength={80}
                   placeholder={t('resumeViewer.titlePlaceholder')}
                   aria-label={t('resumeViewer.titlePlaceholder')}
-                  className="w-full border-0 border-b-2 border-black bg-transparent px-0 py-1 font-serif text-3xl font-bold leading-[1.08] outline-none focus:border-primary focus-visible:ring-1 focus-visible:ring-primary sm:text-4xl lg:text-5xl"
+                  className="w-full border-0 border-b border-border bg-transparent px-0 py-1 font-serif text-3xl font-bold leading-[1.08] outline-none focus:border-primary focus-visible:ring-1 focus-visible:ring-primary sm:text-4xl lg:text-5xl"
                 />
               ) : (
                 <button
@@ -582,7 +586,7 @@ export default function ResumeViewerPage() {
                   className="group flex max-w-full items-start gap-3 border-0 bg-transparent p-0 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
                 >
                   <span
-                    className={`break-words border-b-2 border-transparent group-hover:border-black group-focus-visible:border-black ${!resumeTitle ? 'text-steel-grey' : ''}`}
+                    className={`break-words border-b border-transparent group-hover:border-border group-focus-visible:border-border ${!resumeTitle ? 'text-steel-grey' : ''}`}
                   >
                     {resumeTitle || t('resumeViewer.titlePlaceholder')}
                   </span>
@@ -641,7 +645,7 @@ export default function ResumeViewerPage() {
                     {applicationCount !== null && applicationCount > 0 && (
                       <span
                         data-testid="tracker-count"
-                        className="ml-1 border border-black bg-paper-tint px-1 font-mono text-[10px]"
+                        className="ml-1 border border-border bg-paper-tint px-1 font-mono text-[10px]"
                       >
                         {applicationCount}
                       </span>
@@ -693,7 +697,7 @@ export default function ResumeViewerPage() {
 
         <div className="min-w-0 px-4 py-6 sm:px-8 lg:py-10 xl:px-12">
           <section aria-labelledby="resume-preview-caption" className="mt-0 print:mt-0">
-            <div className="no-print mx-auto mb-3 flex w-full max-w-[250mm] items-center gap-2 border-b border-black pb-2">
+            <div className="no-print mx-auto mb-3 flex w-full max-w-[250mm] items-center gap-2 border-b border-border pb-2">
               <span aria-hidden="true" className="h-3 w-3 bg-primary" />
               <h2
                 id="resume-preview-caption"
@@ -707,7 +711,7 @@ export default function ResumeViewerPage() {
             </div>
 
             <div className="flex justify-center pb-8 pt-1 print:pb-4 print:pt-0">
-              <div className="resume-print w-full max-w-[250mm] border-2 border-black bg-white shadow-sw-lg">
+              <div className="resume-print w-full max-w-[250mm] border border-border bg-card shadow-sw-lg">
                 <Resume
                   resumeData={localizedResumeData || resumeData}
                   template={templateSettings.template}
@@ -719,7 +723,7 @@ export default function ResumeViewerPage() {
             </div>
           </section>
 
-          <footer className="no-print mx-auto mt-8 flex max-w-[250mm] justify-start border-t border-black pt-6">
+          <footer className="no-print mx-auto mt-8 flex max-w-[250mm] justify-start border-t border-border pt-6">
             <Button variant="destructive" onClick={() => setShowDeleteDialog(true)}>
               {isMasterResume
                 ? t('confirmations.deleteMasterResumeTitle')

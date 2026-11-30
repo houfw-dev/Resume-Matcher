@@ -18,10 +18,10 @@ export type FilterMode = 'all' | 'problems';
 export type TFn = (key: string, params?: Record<string, string | number>) => string;
 
 const RATING_BADGE: Record<DiagnosisRating, string> = {
-  conform: 'border-black bg-green-100 text-green-800',
-  partial: 'border-black bg-orange-100 text-orange-800',
-  nonconform: 'border-black bg-red-100 text-red-800',
-  na: 'border-black bg-neutral-100 text-steel-grey',
+  conform: 'border-border bg-success/10 text-success-strong',
+  partial: 'border-border bg-warning/10 text-warning-strong',
+  nonconform: 'border-border bg-destructive/10 text-destructive-strong',
+  na: 'border-border bg-secondary text-steel-grey',
 };
 
 const RATING_BAR: Record<DiagnosisRating, string> = {
@@ -85,7 +85,7 @@ export function DiagnosisReportView({
   return (
     <div className="flex flex-col gap-6">
       {/* Checklist counts — no score, no band */}
-      <div className="flex flex-col gap-2 border border-black bg-white p-4 shadow-sw-default">
+      <div className="flex flex-col gap-2 border border-border bg-card p-4 shadow-sw-default">
         <p className="font-mono text-xs uppercase text-ink-soft">{t('diagnosis.countsLabel')}</p>
         <p className="font-mono text-sm">
           {t('diagnosis.countsSummary', countsParams(report.counts))}
@@ -104,17 +104,19 @@ export function DiagnosisReportView({
 
       {/* Red-line status */}
       {report.redline_passed ? (
-        <div className="flex items-start gap-3 border border-black bg-green-50 p-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-          <p className="text-sm font-bold text-green-800">{t('diagnosis.redlinePassed')}</p>
+        <div className="flex items-start gap-3 border border-border bg-success/10 p-3">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-success-strong" />
+          <p className="text-sm font-bold text-success-strong">{t('diagnosis.redlinePassed')}</p>
         </div>
       ) : (
-        <div className="border border-black bg-red-50 p-3 shadow-sw-default">
+        <div className="border border-border bg-destructive/10 p-3 shadow-sw-default">
           <div className="flex items-start gap-3">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
             <div>
-              <p className="text-sm font-bold text-red-800">{t('diagnosis.redlineFailed')}</p>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-red-800">
+              <p className="text-sm font-bold text-destructive-strong">
+                {t('diagnosis.redlineFailed')}
+              </p>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-destructive-strong">
                 {report.redlines
                   .filter((r) => !r.passed)
                   .map((r) => (
@@ -130,8 +132,8 @@ export function DiagnosisReportView({
 
       {/* Warnings (e.g. LLM missed an item) */}
       {report.warnings.length > 0 && (
-        <div className="border border-black bg-orange-50 p-3">
-          <ul className="space-y-1 font-mono text-xs text-orange-800">
+        <div className="border border-border bg-warning/10 p-3">
+          <ul className="space-y-1 font-mono text-xs text-warning-strong">
             {report.warnings.map((w, idx) => (
               <li key={idx}>{w}</li>
             ))}
@@ -142,12 +144,12 @@ export function DiagnosisReportView({
       {/* Per-dimension checklist counts */}
       <div className="flex flex-col gap-2">
         <h3 className="font-mono text-xs font-bold uppercase">{t('diagnosis.dimensionsTitle')}</h3>
-        <div className="border border-black">
+        <div className="border border-border">
           {report.dimensions.map((dim, idx) => (
             <div
               key={dim.key}
               className={`flex flex-wrap items-center justify-between gap-2 px-3 py-2 ${
-                idx > 0 ? 'border-t border-black' : ''
+                idx > 0 ? 'border-t border-border' : ''
               }`}
             >
               <span className="text-sm font-bold">{dim.name}</span>
@@ -162,12 +164,12 @@ export function DiagnosisReportView({
       {/* Item filters */}
       <div className="flex items-center justify-between gap-2">
         <h3 className="font-mono text-xs font-bold uppercase">{t('diagnosis.itemsTitle')}</h3>
-        <div className="flex border border-black">
+        <div className="flex border border-border">
           <button
             type="button"
             onClick={() => onFilterChange('all')}
             className={`px-3 py-1 font-mono text-xs uppercase ${
-              filter === 'all' ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100'
+              filter === 'all' ? 'bg-foreground text-white' : 'bg-card hover:bg-secondary'
             }`}
           >
             {t('diagnosis.filterAll')}
@@ -175,8 +177,8 @@ export function DiagnosisReportView({
           <button
             type="button"
             onClick={() => onFilterChange('problems')}
-            className={`border-l border-black px-3 py-1 font-mono text-xs uppercase ${
-              filter === 'problems' ? 'bg-black text-white' : 'bg-white hover:bg-neutral-100'
+            className={`border-l border-border px-3 py-1 font-mono text-xs uppercase ${
+              filter === 'problems' ? 'bg-foreground text-white' : 'bg-card hover:bg-secondary'
             }`}
           >
             {t('diagnosis.filterProblems')}
@@ -206,7 +208,7 @@ export function DiagnosisReportView({
         })}
         {filter === 'problems' &&
           report.items.every((i) => i.rating === 'conform' || i.rating === 'na') && (
-            <p className="border border-black bg-green-50 p-3 text-sm font-bold text-green-800">
+            <p className="border border-border bg-success/10 p-3 text-sm font-bold text-success-strong">
               {t('diagnosis.allConform')}
             </p>
           )}
@@ -245,7 +247,7 @@ function FindingPoints({
   const colon = /[一-鿿]/.test(label) ? '：' : ': ';
 
   return (
-    <div className={cn('border-l-2 pl-2 text-sm', borderClassName, textClassName, topClassName)}>
+    <div className={cn('border-l pl-2 text-sm', borderClassName, textClassName, topClassName)}>
       <p className="font-bold">
         {label}
         {colon}
@@ -279,7 +281,7 @@ function ItemRow({ item, ratingLabel, onFixInBuilder, t }: ItemRowProps) {
     (item.rating === 'nonconform' || item.rating === 'partial') &&
     getDiagnosisFixSection(item.id) !== null;
   return (
-    <article className="border border-black bg-white p-3">
+    <article className="border border-border bg-card p-3">
       <div className="flex flex-wrap items-center gap-2">
         <span className="font-mono text-xs text-steel-grey">#{item.id}</span>
         {item.sub_dimension && item.sub_dimension !== item.dimension_name && (
@@ -289,7 +291,7 @@ function ItemRow({ item, ratingLabel, onFixInBuilder, t }: ItemRowProps) {
         )}
         <p className="min-w-[12rem] flex-1 text-sm font-bold">{item.topic}</p>
         {item.severity === 'redline' && (
-          <span className="border border-black bg-destructive px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
+          <span className="border border-border bg-destructive px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-white">
             {t('diagnosis.severity.redline')}
           </span>
         )}
@@ -306,14 +308,14 @@ function ItemRow({ item, ratingLabel, onFixInBuilder, t }: ItemRowProps) {
         <FindingPoints
           label={t('diagnosis.evidenceLabel')}
           text={item.evidence}
-          borderClassName="border-black"
+          borderClassName="border-border"
           textClassName="text-ink-soft"
           topClassName="mt-2"
         />
       )}
       {/* N/A items carry a why-not-applicable notice, not a problem point. */}
       {item.evidence && item.rating === 'na' && (
-        <p className="mt-2 border-l-2 border-black pl-2 text-sm text-ink-soft">{item.evidence}</p>
+        <p className="mt-2 border-l border-border pl-2 text-sm text-ink-soft">{item.evidence}</p>
       )}
       {item.suggestion && (
         <FindingPoints

@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
  * Swiss International Style Toggle Switch Component
  *
  * Design Principles:
- * - Square corners (rounded-none on container, pill shape for toggle)
+ * - Square corners (rounded-xl on container, pill shape for toggle)
  * - High contrast states
  * - Clear label and description
  */
@@ -40,7 +40,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   return (
     <div
       className={cn(
-        'flex items-center justify-between gap-4 border-y border-black bg-background px-0 py-5',
+        'flex items-center justify-between gap-4 border-y border-border bg-background px-0 py-5',
         disabled && 'cursor-not-allowed opacity-50',
         className
       )}
@@ -68,7 +68,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
         onClick={handleToggle}
         className={cn(
           'relative inline-flex h-6 w-12 shrink-0 cursor-pointer items-center before:absolute before:-inset-2.5 before:content-[""]',
-          'border-2 border-black transition-colors',
+          'border border-border transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2',
           'disabled:cursor-not-allowed',
           checked ? 'bg-primary' : 'bg-paper-tint'
@@ -76,7 +76,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       >
         <span
           className={cn(
-            'pointer-events-none block h-4 w-4 bg-white border border-black',
+            'pointer-events-none block h-4 w-4 bg-card border border-border',
             'transition-transform duration-200',
             checked ? 'translate-x-6' : 'translate-x-1'
           )}

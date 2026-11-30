@@ -25,7 +25,7 @@ Before exploring code, read [docs/agent/README.md](../docs/agent/README.md) for 
 
 ## Non-Negotiable Rules
 
-1. **All frontend UI changes** MUST follow [Swiss International Style](../docs/portable/swiss-design-system/README.md) — see [tokens](../docs/portable/swiss-design-system/tokens.md), [components](../docs/portable/swiss-design-system/components.md), [anti-patterns](../docs/portable/swiss-design-system/anti-patterns.md)
+1. **All frontend UI changes** MUST follow the current Warm Whiteboard direction in [`.impeccable.md`](../.impeccable.md): warm paper, pale separators, muted navy, moderate radii, soft shadows, light by default with optional dark mode. Actual resume/PDF templates keep their own rendering rules.
 2. **All Python functions** MUST have type hints
 3. **Run `npm run lint`** before committing frontend changes
 4. **Run `npm run format`** (Prettier) before committing
@@ -98,7 +98,7 @@ apps/
 
 ### For Frontend Changes
 1. [Frontend workflow](../docs/agent/architecture/frontend-workflow.md) - User flow, components
-2. [Swiss design system pack](../docs/portable/swiss-design-system/README.md) - **REQUIRED** Swiss International Style (portable pack)
+2. [Current design direction](../.impeccable.md) - **REQUIRED** Warm Whiteboard theme and component rules
 3. [Next.js performance pack](../docs/portable/nextjs-performance/README.md) - **REQUIRED** Next.js 15 perf patterns (portable pack)
 4. [Coding standards](../docs/agent/coding-standards.md) - Frontend conventions
 
@@ -170,16 +170,17 @@ Both apps have real test suites, and **tests are in scope** (deliberate testing 
 
 | Element | Value |
 |---------|-------|
-| Canvas background | `#F0F0E8` |
-| Ink (text) | `#000000` |
-| Hyper Blue (links) | `#1D4ED8` |
-| Signal Green (success) | `#15803D` |
-| Alert Orange (warning) | `#F97316` |
-| Alert Red (error) | `#DC2626` |
+| Paper background | `#F6F3EC` |
+| Ink (text) | `#243145` |
+| Muted navy (primary) | `#49627E` |
+| Signal Green (success) | `#267052` |
+| Alert Orange (warning) | `#A6611A` |
+| Alert Red (error) | `#B84A50` |
 | Headers font | `font-serif` |
 | Body font | `font-sans` |
 | Metadata font | `font-mono` |
-| Borders | `rounded-none`, 1px black, hard shadows |
+| Borders | 8–12px radii, 1px pale border, soft shadows |
+| Theme | Light default, optional dark navy |
 
 ---
 
@@ -190,7 +191,7 @@ Before completing a task:
 - [ ] Code compiles without errors
 - [ ] Backend tests pass (`uv run pytest`); frontend tests pass (`npm run test`)
 - [ ] `npm run lint` passes
-- [ ] UI changes follow Swiss International Style
+- [ ] UI changes follow the Warm Whiteboard direction
 - [ ] Python functions have type hints
 - [ ] Schema/prompt changes documented
 - [ ] New behavior covered by a deterministic test (it must fail if the behavior breaks)

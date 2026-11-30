@@ -160,8 +160,10 @@ export function CoverLetterStudio({ resumeId }: CoverLetterStudioProps) {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
-        <Loader2 className="w-10 h-10 animate-spin text-primary mb-4" />
-        <p className="font-mono text-sm font-bold uppercase text-primary">{t('common.loading')}</p>
+        <Loader2 className="w-10 h-10 animate-spin text-primary-strong mb-4" />
+        <p className="font-mono text-sm font-bold uppercase text-primary-strong">
+          {t('common.loading')}
+        </p>
       </div>
     );
   }
@@ -189,19 +191,19 @@ export function CoverLetterStudio({ resumeId }: CoverLetterStudioProps) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-3 border-b-2 border-destructive bg-red-100 px-5 py-4 sm:px-8 xl:px-12"
+          className="flex items-start gap-3 border-b border-destructive bg-destructive/10 px-5 py-4 sm:px-8 xl:px-12"
         >
-          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
-          <p className="font-sans text-sm leading-6 text-destructive">{error}</p>
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
+          <p className="font-sans text-sm leading-6 text-destructive-strong">{error}</p>
         </div>
       )}
 
       <div className="grid lg:grid-cols-12">
         <section
           aria-label={t('coverLetter.studio.jobDescriptionLabel')}
-          className="flex min-w-0 flex-col lg:col-span-5 lg:border-r lg:border-black"
+          className="flex min-w-0 flex-col lg:col-span-5 lg:border-r lg:border-border"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary px-5 py-4 sm:px-8">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
               <Label
@@ -250,9 +252,9 @@ export function CoverLetterStudio({ resumeId }: CoverLetterStudioProps) {
 
         <section
           aria-label={t('coverLetter.studio.resultLabel')}
-          className="flex min-w-0 flex-col border-t border-black lg:col-span-7 lg:border-t-0"
+          className="flex min-w-0 flex-col border-t border-border lg:col-span-7 lg:border-t-0"
         >
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-secondary px-5 py-4 sm:px-8 xl:px-12">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-ink" />
               <Label
@@ -282,7 +284,7 @@ export function CoverLetterStudio({ resumeId }: CoverLetterStudioProps) {
               className="min-h-[360px] flex-1 resize-y bg-background p-4 font-sans text-base leading-7 lg:min-h-[440px]"
             />
           </div>
-          <div className="border-t border-black px-5 py-5 sm:px-8 xl:px-12">
+          <div className="border-t border-border px-5 py-5 sm:px-8 xl:px-12">
             <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button
                 onClick={handleSave}

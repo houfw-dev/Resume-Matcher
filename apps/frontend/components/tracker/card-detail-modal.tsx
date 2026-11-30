@@ -103,7 +103,7 @@ export function CardDetailModal({
         ) : detail ? (
           <div className="mt-4 space-y-4">
             <div className="flex items-center gap-2 font-mono text-xs uppercase text-ink-soft">
-              <span className="border border-black bg-paper-tint px-2 py-0.5">
+              <span className="border border-border bg-paper-tint px-2 py-0.5">
                 {t(`tracker.columns.${detail.status}`)}
               </span>
               {detail.applied_at && <span>{formatLocaleMonthYear(detail.applied_at, locale)}</span>}
@@ -111,7 +111,7 @@ export function CardDetailModal({
 
             <div className="space-y-1">
               <Label>{t('tracker.modal.jobDescription')}</Label>
-              <div className="max-h-48 overflow-y-auto whitespace-pre-wrap border border-black bg-background p-3 text-sm">
+              <div className="max-h-48 overflow-y-auto whitespace-pre-wrap border border-border bg-background p-3 text-sm">
                 {detail.job_content || t('tracker.modal.noJobDescription')}
               </div>
             </div>
@@ -128,7 +128,7 @@ export function CardDetailModal({
               />
               <div className="flex flex-wrap items-center justify-end gap-3">
                 {notesError && (
-                  <span className="font-mono text-xs text-destructive">{notesError}</span>
+                  <span className="font-mono text-xs text-destructive-strong">{notesError}</span>
                 )}
                 <Button
                   size="sm"
@@ -147,7 +147,7 @@ export function CardDetailModal({
             </div>
 
             {!resumeAvailable && (
-              <p className="font-mono text-xs text-warning">
+              <p className="font-mono text-xs text-warning-strong">
                 {t('tracker.modal.resumeUnavailable')}
               </p>
             )}
@@ -155,7 +155,7 @@ export function CardDetailModal({
         ) : (
           <p
             role="alert"
-            className="border-2 border-destructive bg-background p-4 font-mono text-sm text-ink"
+            className="border border-destructive bg-background p-4 font-mono text-sm text-ink"
           >
             {t('tracker.modal.loadFailed')}
           </p>

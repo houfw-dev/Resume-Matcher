@@ -50,7 +50,7 @@ export const GenericListForm: React.FC<GenericListFormProps> = ({
       <Label className="font-mono text-xs uppercase tracking-wider text-steel-grey">
         {finalLabel}
       </Label>
-      <p className="font-mono text-xs uppercase tracking-wider text-primary mb-2">
+      <p className="font-mono text-xs uppercase tracking-wider text-primary-strong mb-2">
         {t('builder.additionalForm.instructions')}
       </p>
       <Textarea
@@ -58,7 +58,7 @@ export const GenericListForm: React.FC<GenericListFormProps> = ({
         onChange={(e) => handleChange(e.target.value)}
         onKeyDown={handleKeyDown}
         placeholder={finalPlaceholder}
-        className="min-h-[150px] text-black rounded-none border-black bg-white focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary"
+        className="min-h-[150px] text-foreground rounded-xl border-border bg-card focus-visible:ring-0 focus-visible:ring-offset-0 focus-visible:border-primary"
       />
     </div>
   );

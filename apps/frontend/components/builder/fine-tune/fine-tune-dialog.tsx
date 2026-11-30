@@ -193,12 +193,12 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
       }}
     >
       <DialogContent
-        className="sm:max-w-[640px] max-h-[90vh] p-0 gap-0 rounded-none overflow-hidden flex flex-col"
+        className="sm:max-w-[640px] max-h-[90vh] p-0 gap-0 rounded-xl overflow-hidden flex flex-col"
         closeOnEscape={!isGenerating}
         closeOnBackdrop={!isGenerating}
         showCloseButton={!isGenerating}
       >
-        <DialogHeader className="p-6 pb-4 border-b border-black">
+        <DialogHeader className="p-6 pb-4 border-b border-border">
           <DialogTitle className="font-serif text-xl font-bold uppercase tracking-tight">
             {isGenerating ? t('fineTune.generating.title') : t('fineTune.dialog.title')}
           </DialogTitle>
@@ -211,7 +211,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
 
         {isGenerating ? (
           <div className="p-10 flex flex-col items-center gap-4" role="status" aria-live="polite">
-            <Loader2 className="w-8 h-8 animate-spin text-primary" aria-hidden="true" />
+            <Loader2 className="w-8 h-8 animate-spin text-primary-strong" aria-hidden="true" />
             <p className="font-mono text-xs uppercase tracking-wider text-ink-soft text-center">
               {t('fineTune.generating.body')}
             </p>
@@ -236,7 +236,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
               </div>
 
               {modulesMode && (
-                <div className="border border-black">
+                <div className="border border-border">
                   {moduleRows.map((row, rowIndex) => {
                     const wholeSelected =
                       row.entries !== undefined &&
@@ -244,8 +244,8 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                     const sectionChecked = targets.includes(row.token) || wholeSelected;
                     const isExpanded = expanded.has(row.token);
                     return (
-                      <div key={row.token} className={rowIndex > 0 ? 'border-t border-black' : ''}>
-                        <div className="flex items-center bg-white">
+                      <div key={row.token} className={rowIndex > 0 ? 'border-t border-border' : ''}>
+                        <div className="flex items-center bg-card">
                           <CheckRow
                             checked={sectionChecked}
                             onToggle={() => onTargetsChange(toggleSectionToken(targets, row.token))}
@@ -263,7 +263,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                               aria-label={t('fineTune.dialog.selectEntries', {
                                 module: row.label,
                               })}
-                              className="px-3 py-3 text-steel-grey hover:text-black disabled:opacity-40"
+                              className="px-3 py-3 text-steel-grey hover:text-foreground disabled:opacity-40"
                               disabled={wholeSelected}
                             >
                               {isExpanded ? (
@@ -276,7 +276,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                         </div>
 
                         {row.entries && isExpanded && !wholeSelected && (
-                          <div className="border-t border-black">
+                          <div className="border-t border-border">
                             {row.entries.items.map((entry, index) => {
                               const entryKind =
                                 row.entries!.section === 'workExperience' ? 'work' : 'project';
@@ -289,8 +289,11 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                               const partial = !checked && selectedRegions.length > 0;
                               const regionsExpanded = expanded.has(token);
                               return (
-                                <div key={token} className="border-t border-black first:border-t-0">
-                                  <div className="flex items-center bg-white">
+                                <div
+                                  key={token}
+                                  className="border-t border-border first:border-t-0"
+                                >
+                                  <div className="flex items-center bg-card">
                                     <CheckRow
                                       checked={checked}
                                       partial={partial}
@@ -319,7 +322,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                                         aria-label={t('fineTune.dialog.selectRegions', {
                                           module: entry.title || token,
                                         })}
-                                        className="px-3 py-3 text-steel-grey hover:text-black disabled:opacity-40"
+                                        className="px-3 py-3 text-steel-grey hover:text-foreground disabled:opacity-40"
                                         disabled={checked}
                                       >
                                         {regionsExpanded ? (
@@ -332,7 +335,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                                   </div>
 
                                   {entryRegions.length > 0 && regionsExpanded && !checked && (
-                                    <div className="border-t border-black bg-paper-tint">
+                                    <div className="border-t border-border bg-paper-tint">
                                       {entryRegions.map((regionId) => {
                                         const regionTok = regionToken(entryKind, index, regionId);
                                         const regionChecked = targets.includes(regionTok);
@@ -351,8 +354,8 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                                               )
                                             }
                                             aria-pressed={regionChecked}
-                                            className={`w-full flex items-center gap-3 pl-10 pr-4 py-2.5 text-left border-t border-black first:border-t-0 ${
-                                              regionChecked ? 'bg-blue-50' : 'hover:bg-white'
+                                            className={`w-full flex items-center gap-3 pl-10 pr-4 py-2.5 text-left border-t border-border first:border-t-0 ${
+                                              regionChecked ? 'bg-primary/10' : 'hover:bg-card'
                                             }`}
                                           >
                                             <CheckboxMark checked={regionChecked} />
@@ -373,7 +376,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                     );
                   })}
                   {targets.length === 0 && (
-                    <p className="mt-2 font-mono text-xs text-orange-600">
+                    <p className="mt-2 font-mono text-xs text-warning-strong">
                       {t('fineTune.dialog.selectAtLeastOne')}
                     </p>
                   )}
@@ -398,7 +401,7 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
                   maxLength={MAX_INSTRUCTION_LENGTH}
                   rows={3}
                   placeholder={t('fineTune.dialog.instructionPlaceholder')}
-                  className="w-full rounded-none border border-black bg-white p-3 text-sm font-sans resize-y focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full rounded-xl border border-border bg-card p-3 text-sm font-sans resize-y focus:outline-none focus:ring-2 focus:ring-primary"
                 />
                 <div className="text-right font-mono text-[10px] text-steel-grey">
                   {instruction.length}/{MAX_INSTRUCTION_LENGTH}
@@ -408,23 +411,23 @@ export const FineTuneDialog: React.FC<FineTuneDialogProps> = ({
               {error && (
                 <div
                   role="alert"
-                  className="border-2 border-destructive bg-red-50 px-4 py-3 flex items-start gap-2"
+                  className="border border-destructive bg-destructive/10 px-4 py-3 flex items-start gap-2"
                 >
-                  <AlertTriangle className="w-4 h-4 text-red-700 mt-0.5 shrink-0" />
-                  <p className="text-sm text-red-800">{error}</p>
+                  <AlertTriangle className="w-4 h-4 text-destructive-strong mt-0.5 shrink-0" />
+                  <p className="text-sm text-destructive-strong">{error}</p>
                 </div>
               )}
             </div>
 
-            <DialogFooter className="p-4 bg-secondary border-t border-black flex-row justify-between gap-3">
+            <DialogFooter className="p-4 bg-secondary border-t border-border flex-row justify-between gap-3">
               <Button
                 variant="outline"
                 onClick={() => onOpenChange(false)}
-                className="rounded-none border-black"
+                className="rounded-xl border-border"
               >
                 {t('fineTune.dialog.cancel')}
               </Button>
-              <Button onClick={onGenerate} disabled={!canGenerate} className="rounded-none">
+              <Button onClick={onGenerate} disabled={!canGenerate} className="rounded-xl">
                 {t('fineTune.dialog.generate')}
               </Button>
             </DialogFooter>
@@ -443,7 +446,7 @@ const ScopeOption: React.FC<{
 }> = ({ checked, onChange, label, hint }) => (
   <label
     className={`flex items-start gap-3 border p-3 cursor-pointer transition-colors ${
-      checked ? 'border-black bg-blue-50' : 'border-steel-grey bg-white hover:bg-paper-tint'
+      checked ? 'border-border bg-primary/10' : 'border-steel-grey bg-card hover:bg-paper-tint'
     }`}
   >
     <input
@@ -466,12 +469,12 @@ const CheckboxMark: React.FC<{ checked: boolean; partial?: boolean }> = ({
 }) => (
   <span
     aria-hidden="true"
-    className={`w-5 h-5 border-2 shrink-0 flex items-center justify-center ${
+    className={`w-5 h-5 border shrink-0 flex items-center justify-center ${
       checked
         ? 'border-primary bg-primary'
         : partial
-          ? 'border-primary bg-white'
-          : 'border-black bg-white'
+          ? 'border-primary bg-card'
+          : 'border-border bg-card'
     }`}
   >
     {checked && (

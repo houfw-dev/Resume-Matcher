@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { useTranslations } from '@/lib/i18n';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 const NAV_ITEMS = [
   { href: '/dashboard', labelKey: 'nav.dashboard' },
@@ -50,16 +51,16 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-dvh bg-background text-ink">
-      <header className="sticky top-0 z-40 border-b border-black bg-background no-print lg:h-[72px]">
+      <header className="sticky top-0 z-40 border-b border-border bg-background no-print lg:h-[72px]">
         <div className="flex h-full flex-col lg:flex-row lg:items-stretch">
           {focusedLabel ? (
-            <div className="flex min-h-16 shrink-0 items-center gap-3 border-b border-black px-4 sm:px-6 lg:min-h-0 lg:w-72 lg:border-b-0 lg:border-r">
+            <div className="flex min-h-16 shrink-0 items-center gap-3 border-b border-border px-4 sm:px-6 lg:min-h-0 lg:w-72 lg:border-b-0 lg:border-r">
               {brandContent}
             </div>
           ) : (
             <Link
               href="/"
-              className="flex min-h-16 shrink-0 items-center gap-3 border-b border-black px-4 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6 lg:min-h-0 lg:w-72 lg:border-b-0 lg:border-r"
+              className="flex min-h-16 shrink-0 items-center gap-3 border-b border-border px-4 focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary sm:px-6 lg:min-h-0 lg:w-72 lg:border-b-0 lg:border-r"
             >
               {brandContent}
             </Link>
@@ -69,9 +70,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
             <div className="flex min-h-12 flex-1 items-center gap-3 px-4 font-mono text-xs font-bold uppercase tracking-wider sm:px-6 lg:min-h-0">
               <span aria-hidden="true" className="h-3 w-3 bg-primary" />
               <span>{focusedLabel}</span>
-              <span aria-hidden="true" className="ml-auto hidden text-steel-grey sm:inline">
-                CV — JD — PDF
-              </span>
+              <ThemeToggle className="ml-auto" />
             </div>
           ) : (
             <nav
@@ -86,7 +85,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                     href={item.href}
                     aria-current={current ? 'page' : undefined}
                     className={cn(
-                      'group flex min-h-12 min-w-max flex-1 items-center justify-center gap-2 border-r border-black px-4 font-mono text-xs font-bold uppercase tracking-wider focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary lg:min-h-0 lg:flex-none lg:px-6',
+                      'group flex min-h-12 min-w-max flex-1 items-center justify-center gap-2 border-r border-border px-4 font-mono text-xs font-bold uppercase tracking-wider focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-primary lg:min-h-0 lg:flex-none lg:px-6',
                       current ? 'bg-ink text-background' : 'bg-background hover:bg-secondary'
                     )}
                   >
@@ -94,7 +93,9 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
                       aria-hidden="true"
                       className={cn(
                         'font-normal tabular-nums',
-                        current ? 'text-background' : 'text-steel-grey group-hover:text-primary'
+                        current
+                          ? 'text-background'
+                          : 'text-steel-grey group-hover:text-primary-strong'
                       )}
                     >
                       {String(index + 1).padStart(2, '0')}
@@ -109,6 +110,7 @@ export function WorkspaceShell({ children }: { children: React.ReactNode }) {
               >
                 CV — JD — PDF
               </div>
+              <ThemeToggle className="ml-auto" />
             </nav>
           )}
         </div>

@@ -74,10 +74,10 @@ const VARIANT_ICON: Record<ToastVariant, React.ComponentType<{ className?: strin
 };
 
 const VARIANT_ICON_CLASS: Record<ToastVariant, string> = {
-  success: 'text-success',
-  error: 'text-destructive',
-  warning: 'text-warning',
-  info: 'text-primary',
+  success: 'text-success-strong',
+  error: 'text-destructive-strong',
+  warning: 'text-warning-strong',
+  info: 'text-primary-strong',
 };
 
 interface ToastCardProps {
@@ -109,7 +109,7 @@ function ToastCard({ entry, onDismiss }: ToastCardProps) {
       onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex w-full items-start gap-3 border border-black bg-background p-4 shadow-sw-card animate-in fade-in-0 slide-in-from-right-2 duration-200"
+      className="pointer-events-auto flex w-full items-start gap-3 border border-border bg-background p-4 shadow-sw-card animate-in fade-in-0 slide-in-from-right-2 duration-200"
     >
       <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', VARIANT_ICON_CLASS[entry.variant])} />
       <div className="min-w-0 flex-1">
@@ -126,7 +126,7 @@ function ToastCard({ entry, onDismiss }: ToastCardProps) {
         type="button"
         onClick={() => onDismiss(entry.id)}
         aria-label={t('common.close')}
-        className="flex h-8 w-8 shrink-0 items-center justify-center border border-black transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+        className="flex h-8 w-8 shrink-0 items-center justify-center border border-border transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
       >
         <X className="h-4 w-4" />
       </button>

@@ -4,8 +4,7 @@
 @source "../../../{app,components,hooks,lib,messages}/**/*.{js,ts,jsx,tsx,mdx}";
 
 @theme inline {
-  /* No --radius-* tokens — Swiss style commits to rounded-none everywhere.
-     Dead tokens removed. */
+  /* Semantic colors resolve through the active light/dark theme. */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -38,29 +37,32 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Swiss Style brand tokens. --color-primary, --color-destructive,
-     --color-secondary, --color-background already exist above via the
-     legacy var(--xxx) chain — these are only the additional brand
-     semantics that didn't exist as @theme tokens before. */
-  --color-canvas: #f0f0e8;
-  --color-ink: #000000;
-  --color-success: #15803d;
-  --color-warning: #f97316;
+  /* Semantic light/dark tokens shared by every workbench surface. */
+  --color-canvas: var(--background);
+  --color-ink: var(--foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-primary-strong: var(--primary-strong);
+  --color-success-strong: var(--success-strong);
+  --color-warning-strong: var(--warning-strong);
+  --color-destructive-strong: var(--destructive-strong);
+  --color-paper-tint: var(--paper-tint);
+  --color-steel-grey: var(--muted-foreground);
+  --color-ink-soft: var(--ink-soft);
 
-  /* Brand-tinted neutrals (OKLCH, chroma tinted ~0.005-0.018 toward
-     Hyper Blue hue 264) — replace ad-hoc Tailwind grays. */
-  --color-paper-tint: oklch(96% 0.005 264); /* replaces gray-50/100/200 */
-  --color-steel-grey: #4b5563; /* canonical Steel Grey; AA on Canvas */
-  --color-ink-soft: oklch(38% 0.018 264); /* replaces gray-600/700/800/900 */
-
-  /* Hard offset shadows in solid ink — Swiss style commits to no blur.
-     Sized small (1px) through xl (12px) for Hero/featured surfaces. */
-  --shadow-sw-xs: 1px 1px 0px 0px #000000;
-  --shadow-sw-sm: 2px 2px 0px 0px #000000;
-  --shadow-sw-default: 4px 4px 0px 0px #000000;
-  --shadow-sw-card: 6px 6px 0px 0px #000000;
-  --shadow-sw-lg: 8px 8px 0px 0px #000000;
-  --shadow-sw-xl: 12px 12px 0px 0px #000000;
+  /* Quiet, diffuse elevation rather than hard offset shadows. */
+  --shadow-sw-xs: 0 1px 2px rgb(var(--shadow-color) / 0.05);
+  --shadow-sw-sm:
+    0 1px 2px rgb(var(--shadow-color) / 0.05), 0 4px 12px rgb(var(--shadow-color) / 0.05);
+  --shadow-sw-default:
+    0 2px 4px rgb(var(--shadow-color) / 0.05), 0 12px 28px rgb(var(--shadow-color) / 0.06);
+  --shadow-sw-card:
+    0 2px 4px rgb(var(--shadow-color) / 0.05), 0 16px 36px rgb(var(--shadow-color) / 0.07);
+  --shadow-sw-lg:
+    0 2px 6px rgb(var(--shadow-color) / 0.05), 0 22px 48px rgb(var(--shadow-color) / 0.08);
+  --shadow-sw-xl:
+    0 4px 8px rgb(var(--shadow-color) / 0.06), 0 28px 64px rgb(var(--shadow-color) / 0.09);
 
   /* Three-role typography: editorial headers, readable body, precise metadata. */
   --font-sans: var(--font-geist), var(--font-cjk-locale), sans-serif;
@@ -71,49 +73,96 @@
 :root {
   --font-cjk-locale: var(--font-noto-sans-sc), var(--font-noto-sans-jp), var(--font-noto-sans-kr);
 
-  /* Swiss International Style Palette */
-  --background: #f0f0e8; /* Canvas */
-  --foreground: #000000; /* Ink */
-
-  --card: #f0f0e8;
-  --card-foreground: #000000;
-
-  --popover: #f0f0e8;
-  --popover-foreground: #000000;
-
-  --primary: #1d4ed8; /* Hyper Blue */
+  /* Warm paper, quiet navy and pale structural lines (default light theme). */
+  --background: #f6f3ec;
+  --foreground: #243145;
+  --ink-soft: #526172;
+  --card: #fffdf8;
+  --card-foreground: #243145;
+  --popover: #fffdf8;
+  --popover-foreground: #243145;
+  --primary: #49627e;
+  --primary-strong: var(--primary);
+  --success-strong: var(--success);
+  --warning-strong: var(--warning);
+  --destructive-strong: var(--destructive);
   --primary-foreground: #ffffff;
-
-  --secondary: #e5e5e0; /* Panel Grey */
-  --secondary-foreground: #000000;
-
-  --muted: #e5e5e0;
-  --muted-foreground: #4b5563;
-
-  --accent: #e5e5e0;
-  --accent-foreground: #000000;
-
-  --destructive: #dc2626; /* Alert Red */
+  --secondary: #ece9e2;
+  --secondary-foreground: #243145;
+  --muted: #e8e5de;
+  --muted-foreground: #526172;
+  --accent: #e8e5de;
+  --accent-foreground: #243145;
+  --paper-tint: #f0ede6;
+  --success: #267052;
+  --warning: #a6611a;
+  --warning-foreground: #ffffff;
+  --destructive: #b84a50;
   --destructive-foreground: #ffffff;
+  --border: #d8d5cc;
+  --input: #fffdf8;
+  --ring: #49627e;
+  --shadow-color: 31 41 55;
 
-  --border: #000000;
-  --input: #f0f0e8;
-  --ring: #1d4ed8;
-
-  --chart-1: #1d4ed8;
-  --chart-2: #15803d;
-  --chart-3: #f97316;
-  --chart-4: #dc2626;
-  --chart-5: #000000;
-
-  --sidebar: #e5e5e0;
-  --sidebar-foreground: #000000;
-  --sidebar-primary: #1d4ed8;
+  --chart-1: #49627e;
+  --chart-2: #267052;
+  --chart-3: #a6611a;
+  --chart-4: #b84a50;
+  --chart-5: #243145;
+  --sidebar: #ece9e2;
+  --sidebar-foreground: #243145;
+  --sidebar-primary: #49627e;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #d8d8d2;
-  --sidebar-accent-foreground: #000000;
-  --sidebar-border: #000000;
-  --sidebar-ring: #1d4ed8;
+  --sidebar-accent: #e2ded5;
+  --sidebar-accent-foreground: #243145;
+  --sidebar-border: #d8d5cc;
+  --sidebar-ring: #49627e;
+}
+
+.dark {
+  --background: #151b23;
+  --foreground: #edf2f7;
+  --ink-soft: #b3bfcc;
+  --card: #1c242e;
+  --card-foreground: #edf2f7;
+  --popover: #1c242e;
+  --popover-foreground: #edf2f7;
+  --primary: #5b7898;
+  --primary-strong: #a9bfd6;
+  --success-strong: #83c7a5;
+  --warning-strong: #ddb173;
+  --destructive-strong: #e08c91;
+  --primary-foreground: #ffffff;
+  --secondary: #222c37;
+  --secondary-foreground: #edf2f7;
+  --muted: #222c37;
+  --muted-foreground: #a8b4c2;
+  --accent: #222c37;
+  --accent-foreground: #edf2f7;
+  --paper-tint: #222c37;
+  --success: #2f7f5f;
+  --warning: #98621f;
+  --warning-foreground: #ffffff;
+  --destructive: #b84a50;
+  --destructive-foreground: #ffffff;
+  --border: #394552;
+  --input: #1c242e;
+  --ring: #88a3bf;
+  --shadow-color: 0 0 0;
+
+  --chart-1: #88a3bf;
+  --chart-2: #65ad8b;
+  --chart-3: #c39855;
+  --chart-4: #d37c81;
+  --chart-5: #edf2f7;
+  --sidebar: #1c242e;
+  --sidebar-foreground: #edf2f7;
+  --sidebar-primary: #5b7898;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #293541;
+  --sidebar-accent-foreground: #edf2f7;
+  --sidebar-border: #394552;
+  --sidebar-ring: #88a3bf;
 }
 
 /* Match the UI locale instead of letting Simplified Chinese glyph forms win. */
@@ -125,9 +174,8 @@ html[lang^='ko'] {
   --font-cjk-locale: var(--font-noto-sans-kr), var(--font-noto-sans-jp), var(--font-noto-sans-sc);
 }
 
-/* Light theme only — Swiss/Brutalist works on the warm Canvas background.
-   The half-finished dark mode mapping was removed; .impeccable.md commits
-   to light only. */
+/* Light is always the default. .dark is opt-in and print rules below always
+   restore white paper and black ink regardless of the workbench preference. */
 
 @layer base {
   * {

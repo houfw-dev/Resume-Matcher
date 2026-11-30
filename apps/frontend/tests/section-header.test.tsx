@@ -89,7 +89,7 @@ describe('SectionHeader', () => {
     const save = screen.getByRole('button', { name: 'common.save' });
     expect(save).toBeDisabled();
     const error = screen.getByText('builder.sectionHeader.duplicateNameError');
-    expect(error).toHaveClass('font-mono', 'text-xs', 'text-destructive');
+    expect(error).toHaveClass('font-mono', 'text-xs', 'text-destructive-strong');
 
     fireEvent.keyDown(screen.getByDisplayValue('重复标题'), { key: 'Enter' });
     expect(onRename).not.toHaveBeenCalled();

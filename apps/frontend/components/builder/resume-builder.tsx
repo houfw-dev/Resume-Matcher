@@ -1705,10 +1705,10 @@ const ResumeBuilderContent = () => {
   // Swiss tokens rather than raw Tailwind palette classes, matching the tone
   // set used by StatCard in diff-preview-modal.tsx (L-09).
   const resumeSaveStatusStyles = {
-    amber: 'border-warning bg-[#FFF7ED] text-warning',
-    blue: 'border-primary bg-[#EFF6FF] text-primary',
-    green: 'border-success bg-[#F0FDF4] text-success',
-    red: 'border-destructive bg-[#FEF2F2] text-destructive',
+    amber: 'border-warning bg-warning/10 text-warning-strong',
+    blue: 'border-primary bg-primary/10 text-primary-strong',
+    green: 'border-success bg-success/10 text-success-strong',
+    red: 'border-destructive bg-destructive/10 text-destructive-strong',
   };
   const ResumeSaveStatusIcon = resumeSaveStatus?.tone === 'green' ? Check : AlertTriangle;
 
@@ -1717,7 +1717,7 @@ const ResumeBuilderContent = () => {
       {/* Full-width workspace below the shared focus-mode header. */}
       <div className="flex w-full flex-col bg-background lg:h-full lg:min-h-0">
         {/* Header Section */}
-        <div className="border-b border-black bg-background px-5 py-4 no-print md:px-6">
+        <div className="border-b border-border bg-background px-5 py-4 no-print md:px-6">
           {/* Guarded exit, document identity and a wrapping action rail. */}
           <div className="flex flex-col justify-between gap-4 xl:flex-row xl:items-center">
             <div>
@@ -1725,11 +1725,11 @@ const ResumeBuilderContent = () => {
                 <ArrowLeft className="w-4 h-4" />
                 {t('nav.backToDashboard')}
               </Button>
-              <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-black md:text-4xl">
+              <h1 className="font-serif text-3xl font-bold leading-tight tracking-tight text-foreground md:text-4xl">
                 {t('nav.builder')}
               </h1>
               <div className="mt-3 flex items-center gap-3">
-                <p className="text-sm font-mono text-primary uppercase tracking-wide font-bold">
+                <p className="text-sm font-mono text-primary-strong uppercase tracking-wide font-bold">
                   {'// '}
                   {resumeId ? t('builder.editMode') : t('builder.createAndPreview')}
                 </p>
@@ -1984,11 +1984,11 @@ const ResumeBuilderContent = () => {
           </div>
         ) : (
           /* Two-column layout: editor | preview */
-          <div className="grid min-h-0 flex-1 grid-cols-1 gap-px bg-black lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="grid min-h-0 flex-1 grid-cols-1 gap-px bg-border lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
             {/* Left Panel: Editor */}
             <div className="overflow-y-auto bg-background p-5 no-print md:p-6">
               <div className="w-full space-y-6">
-                <div className="flex items-center gap-2 border-b-2 border-black pb-2">
+                <div className="flex items-center gap-2 border-b border-border pb-2">
                   <div className="w-3 h-3 bg-primary"></div>
                   <h2 className="font-mono text-lg font-bold uppercase tracking-wider">
                     {activeTab === 'resume' && t('builder.leftPanel.editorPanel')}
@@ -2003,7 +2003,7 @@ const ResumeBuilderContent = () => {
                   (loadingState === 'error' ? (
                     <div
                       role="alert"
-                      className="border border-destructive bg-[#FEF2F2] p-4 font-mono text-xs text-destructive"
+                      className="border border-destructive bg-destructive/10 p-4 font-mono text-xs text-destructive-strong"
                     >
                       {t('builder.alerts.loadFailed')}
                     </div>
@@ -2045,7 +2045,7 @@ const ResumeBuilderContent = () => {
                 {/* JD Match Info Panel */}
                 {activeTab === 'jd-match' && (
                   <div className="space-y-4">
-                    <div className="border-2 border-black bg-white p-4">
+                    <div className="border border-border bg-card p-4">
                       <h3 className="font-mono text-sm font-bold uppercase mb-2">
                         {t('builder.jdMatch.aboutTitle')}
                       </h3>
@@ -2054,7 +2054,7 @@ const ResumeBuilderContent = () => {
                       </p>
                     </div>
 
-                    <div className="border-2 border-black bg-background p-4">
+                    <div className="border border-border bg-background p-4">
                       <h3 className="font-mono text-sm font-bold uppercase mb-2">
                         {t('builder.jdMatch.highlightedKeywordsTitle')}
                       </h3>
@@ -2068,7 +2068,7 @@ const ResumeBuilderContent = () => {
                           return (
                             <>
                               {parts[0]}
-                              <mark className="bg-yellow-200 px-1">
+                              <mark className="bg-warning/20 px-1">
                                 {t('builder.jdMatch.highlightColor')}
                               </mark>
                               {parts.slice(1).join('__COLOR__')}
@@ -2078,7 +2078,7 @@ const ResumeBuilderContent = () => {
                       </p>
                     </div>
 
-                    <div className="border-2 border-black bg-white p-4">
+                    <div className="border border-border bg-card p-4">
                       <h3 className="font-mono text-sm font-bold uppercase mb-2">
                         {t('builder.jdMatch.tipsTitle')}
                       </h3>
@@ -2148,7 +2148,7 @@ const ResumeBuilderContent = () => {
         )}
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black bg-background px-5 py-3 font-mono text-xs text-ink-soft no-print">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-background px-5 py-3 font-mono text-xs text-ink-soft no-print">
           <span className="uppercase font-bold flex items-center gap-2">
             <Image
               src="/logo.svg"
@@ -2195,8 +2195,8 @@ const ResumeBuilderContent = () => {
         onConfirm={handleConfirmRegenerate}
       >
         {!isTailoredResume && (
-          <div className="border border-black bg-white">
-            <div className="flex items-center justify-between px-3 py-2 border-b border-black bg-[#F5F5F0]">
+          <div className="border border-border bg-card">
+            <div className="flex items-center justify-between px-3 py-2 border-b border-border bg-secondary">
               <Label htmlFor="regenerate-job-description" className="text-sm">
                 {t('builder.generatePrompt.jobDescriptionLabel')}
               </Label>

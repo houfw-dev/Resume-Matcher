@@ -130,7 +130,7 @@ export const LinkDialog: React.FC<LinkDialogProps> = ({ editor, onClose }) => {
           aria-modal="true"
           aria-label={hasExistingLink ? 'EDIT LINK' : 'ADD LINK'}
           tabIndex={-1}
-          className="relative w-full max-w-md border-2 border-black bg-white shadow-sw-default p-6 outline-none"
+          className="relative w-full max-w-md border border-border bg-card shadow-sw-default p-6 outline-none"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close button */}
@@ -157,7 +157,7 @@ export const LinkDialog: React.FC<LinkDialogProps> = ({ editor, onClose }) => {
                 value={text}
                 onChange={(e) => setText(e.target.value)}
                 placeholder="Link text"
-                className="rounded-none border-black bg-white"
+                className="rounded-xl border-border bg-card"
                 autoFocus
               />
             </div>
@@ -172,7 +172,7 @@ export const LinkDialog: React.FC<LinkDialogProps> = ({ editor, onClose }) => {
                 value={url}
                 onChange={(e) => setUrl(e.target.value)}
                 placeholder="https://example.com"
-                className="rounded-none border-black bg-white"
+                className="rounded-xl border-border bg-card"
               />
             </div>
 

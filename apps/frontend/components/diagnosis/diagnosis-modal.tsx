@@ -334,7 +334,7 @@ export function DiagnosisModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-3xl">
-        <DialogHeader className="border-b border-black pr-10 pb-2">
+        <DialogHeader className="border-b border-border pr-10 pb-2">
           <DialogTitle className="flex items-center gap-2">
             <Stethoscope className="h-5 w-5" />
             {t('diagnosis.title')}
@@ -347,7 +347,7 @@ export function DiagnosisModal({
         <div className="max-h-[78vh] overflow-y-auto px-5 py-3">
           {loading && (
             <div className="flex flex-col items-center gap-4 py-16 text-center">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <Loader2 className="h-10 w-10 animate-spin text-primary-strong" />
               <p className="max-w-md font-mono text-xs uppercase text-ink-soft">
                 {measuring ? t('diagnosis.measuringLayout') : t('diagnosis.loading')}
               </p>
@@ -358,11 +358,11 @@ export function DiagnosisModal({
           )}
 
           {!loading && error && (
-            <div className="border border-black bg-red-50 p-4 shadow-sw-default">
+            <div className="border border-border bg-destructive/10 p-4 shadow-sw-default">
               <div className="flex items-start gap-3">
-                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+                <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive-strong" />
                 <div>
-                  <p className="font-bold text-red-800">{error}</p>
+                  <p className="font-bold text-destructive-strong">{error}</p>
                   <div className="mt-3 flex gap-2">
                     <Button onClick={runDiagnosis} size="sm">
                       {t('common.retry')}
@@ -405,7 +405,7 @@ export function DiagnosisModal({
                 t={t}
               />
               {mode === 'basic' && (
-                <p className="border border-black bg-neutral-100 px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
+                <p className="border border-border bg-secondary px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
                   {t('diagnosis.basicModeHint')}
                 </p>
               )}
@@ -438,7 +438,7 @@ export function DiagnosisModal({
                   </p>
                 </div>
               )}
-              <div className="flex justify-end border-t border-black pt-3">
+              <div className="flex justify-end border-t border-border pt-3">
                 <Button onClick={runDiagnosis} disabled={runDisabled}>
                   <Stethoscope className="h-4 w-4" />
                   {t('diagnosis.run')}
@@ -450,7 +450,7 @@ export function DiagnosisModal({
           {!loading && !error && report && (
             <>
               {layoutSkipped && (
-                <p className="mb-3 border border-black bg-neutral-100 px-3 py-2 font-mono text-[10px] uppercase text-steel-grey">
+                <p className="mb-3 border border-border bg-secondary px-3 py-2 font-mono text-[10px] uppercase text-steel-grey">
                   {t('diagnosis.layoutSkipped')}
                 </p>
               )}
@@ -467,9 +467,9 @@ export function DiagnosisModal({
         </div>
 
         {!loading && !error && report && (
-          <div className="border-t border-black px-6 py-3">
+          <div className="border-t border-border px-6 py-3">
             {downloadError && (
-              <p className="mb-2 text-xs font-bold text-destructive">
+              <p className="mb-2 text-xs font-bold text-destructive-strong">
                 {t('diagnosis.downloadFailed')}
               </p>
             )}
@@ -516,7 +516,7 @@ function DiagnosisModeCard({ title, desc, checked, onSelect }: DiagnosisModeCard
   return (
     <label
       className={`flex h-full cursor-pointer items-start gap-2 border px-2.5 py-1.5 ${
-        checked ? 'border-black bg-white shadow-sw-xs' : 'border-black bg-neutral-50'
+        checked ? 'border-border bg-card shadow-sw-xs' : 'border-border bg-secondary'
       }`}
     >
       <input
@@ -548,12 +548,12 @@ function TargetTitleField({ intentions, selectedTitle, onSelect, t }: TargetTitl
         {t('diagnosis.targetLabel')}
       </legend>
       {intentions.length === 0 && (
-        <p className="border border-black bg-neutral-100 px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
+        <p className="border border-border bg-secondary px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
           {t('diagnosis.targetEmptyHint')}
         </p>
       )}
       {intentions.length === 1 && (
-        <p className="border border-black bg-white px-2.5 py-1.5 text-sm font-bold">
+        <p className="border border-border bg-card px-2.5 py-1.5 text-sm font-bold">
           {intentions[0]}
         </p>
       )}
@@ -567,7 +567,7 @@ function TargetTitleField({ intentions, selectedTitle, onSelect, t }: TargetTitl
                 <label
                   key={title}
                   className={`flex cursor-pointer items-center gap-2 border px-2.5 py-1.5 text-[13px] ${
-                    checked ? 'border-black bg-white shadow-sw-xs' : 'border-black bg-neutral-50'
+                    checked ? 'border-border bg-card shadow-sw-xs' : 'border-border bg-secondary'
                   }`}
                 >
                   <input
@@ -618,13 +618,15 @@ function CompetencyModelField({
     <fieldset className="flex flex-col gap-1.5">
       <legend className="font-mono text-xs font-bold uppercase">{t('diagnosis.modelLabel')}</legend>
       {loading && (
-        <p className="border border-black bg-neutral-100 px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
+        <p className="border border-border bg-secondary px-2.5 py-1.5 font-mono text-[11px] text-steel-grey">
           {t('diagnosis.modelLoading')}
         </p>
       )}
       {!loading && loadError && (
-        <div className="flex items-center justify-between gap-2 border border-black bg-orange-50 px-2.5 py-1.5">
-          <p className="font-mono text-[11px] text-orange-800">{t('diagnosis.modelLoadError')}</p>
+        <div className="flex items-center justify-between gap-2 border border-border bg-warning/10 px-2.5 py-1.5">
+          <p className="font-mono text-[11px] text-warning-strong">
+            {t('diagnosis.modelLoadError')}
+          </p>
           <Button variant="outline" size="sm" onClick={onRetry}>
             {t('diagnosis.modelRetry')}
           </Button>
@@ -677,7 +679,7 @@ function ModelRadio({ label, checked, onSelect }: ModelRadioProps) {
   return (
     <label
       className={`flex cursor-pointer items-center gap-2 border px-2.5 py-1.5 text-[13px] ${
-        checked ? 'border-black bg-white shadow-sw-xs' : 'border-black bg-neutral-50'
+        checked ? 'border-border bg-card shadow-sw-xs' : 'border-border bg-secondary'
       }`}
     >
       <input

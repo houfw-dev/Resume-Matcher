@@ -12,7 +12,7 @@ const RichTextEditor = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="min-h-[100px] border border-black bg-transparent" aria-busy="true" />
+      <div className="min-h-[100px] border border-border bg-transparent" aria-busy="true" />
     ),
   }
 );
@@ -130,7 +130,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
           variant="outline"
           size="sm"
           onClick={handleAdd}
-          className="rounded-none border-black hover:bg-black hover:text-white transition-colors"
+          className="rounded-xl border-border hover:bg-foreground hover:text-white transition-colors"
         >
           <Plus className="w-4 h-4 mr-2" /> {t('builder.forms.projects.addProject')}
         </Button>
@@ -138,11 +138,11 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
 
       <div className="space-y-8">
         {data.map((item) => (
-          <div key={item.id} className="p-6 border border-black bg-paper-tint relative group">
+          <div key={item.id} className="p-6 border border-border bg-paper-tint relative group">
             <Button
               variant="ghost"
               size="icon"
-              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-destructive hover:text-destructive hover:bg-destructive/10"
+              className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity text-destructive-strong hover:text-destructive-strong hover:bg-destructive/10"
               onClick={() => handleRemove(item.id)}
               aria-label={t('a11y.removeItem')}
               title={t('a11y.removeItem')}
@@ -159,7 +159,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.name || ''}
                   onChange={(e) => handleChange(item.id, 'name', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.projectName')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
               <div className="space-y-2">
@@ -170,7 +170,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.role || ''}
                   onChange={(e) => handleChange(item.id, 'role', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.role')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
               <div className="space-y-2">
@@ -182,7 +182,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.years || ''}
                   onChange={(e) => handleChange(item.id, 'years', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.years')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
               <div className="space-y-2">
@@ -194,7 +194,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.scale || ''}
                   onChange={(e) => handleChange(item.id, 'scale', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.scale')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
               <div className="space-y-2">
@@ -206,7 +206,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.github || ''}
                   onChange={(e) => handleChange(item.id, 'github', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.github')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
               <div className="space-y-2 md:col-span-2">
@@ -219,7 +219,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   value={item.website || ''}
                   onChange={(e) => handleChange(item.id, 'website', e.target.value)}
                   placeholder={t('builder.forms.projects.placeholders.website')}
-                  className="rounded-none border-black bg-white"
+                  className="rounded-xl border-border bg-card"
                 />
               </div>
             </div>
@@ -233,7 +233,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                   variant="ghost"
                   size="sm"
                   onClick={() => handleAddDescription(item.id)}
-                  className="h-6 text-xs text-primary hover:text-blue-800 hover:bg-blue-50"
+                  className="h-6 text-xs text-primary-strong hover:text-blue-800 hover:bg-primary/10"
                 >
                   <Plus className="w-3 h-3 mr-1" /> {t('builder.genericItemForm.actions.addPoint')}
                 </Button>
@@ -252,7 +252,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                     variant="ghost"
                     size="icon"
                     onClick={() => handleToggleDescriptionStyle(item.id, idx)}
-                    className="h-[60px] w-8 text-muted-foreground hover:text-primary self-end"
+                    className="h-[60px] w-8 text-muted-foreground hover:text-primary-strong self-end"
                     aria-label={t('builder.genericItemForm.actions.togglePointStyle')}
                     title={t('builder.genericItemForm.actions.togglePointStyle')}
                   >
@@ -268,7 +268,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
                     variant="ghost"
                     size="icon"
                     onClick={() => handleRemoveDescription(item.id, idx)}
-                    className="h-[60px] w-8 text-muted-foreground hover:text-destructive self-end"
+                    className="h-[60px] w-8 text-muted-foreground hover:text-destructive-strong self-end"
                     aria-label={t('a11y.removeDescription')}
                     title={t('a11y.removeDescription')}
                   >
@@ -281,7 +281,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
         ))}
 
         {data.length === 0 && (
-          <div className="text-center py-12 bg-paper-tint border border-dashed border-black">
+          <div className="text-center py-12 bg-paper-tint border border-dashed border-border">
             <p className="font-mono text-sm text-steel-grey mb-4">
               {t('builder.genericItemForm.noEntries', { label: t('resume.sections.projects') })}
             </p>
@@ -289,7 +289,7 @@ export const ProjectsForm: React.FC<ProjectsFormProps> = ({ data, onChange }) =>
               variant="outline"
               size="sm"
               onClick={handleAdd}
-              className="rounded-none border-black"
+              className="rounded-xl border-border"
             >
               <Plus className="w-4 h-4 mr-2" /> {t('builder.forms.projects.addFirstProject')}
             </Button>

@@ -288,14 +288,14 @@ export function ResumeUploadDialog({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         {trigger || (
-          <Button className="rounded-none border border-black shadow-sw-default hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none transition-all">
+          <Button className="rounded-xl border border-border shadow-sw-default hover:translate-y-[1px] hover:translate-x-[1px] hover:shadow-none transition-all">
             <UploadIcon className="w-4 h-4 mr-2" />
             {t('dashboard.uploadResume')}
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md bg-background border border-black shadow-sw-lg p-0 gap-0 rounded-none">
-        <DialogHeader className="p-6 border-b border-black bg-white">
+      <DialogContent className="sm:max-w-md bg-background border border-border shadow-sw-lg p-0 gap-0 rounded-xl">
+        <DialogHeader className="p-6 border-b border-border bg-card">
           <DialogTitle className="font-serif text-2xl font-bold uppercase tracking-tight">
             {t('dashboard.uploadResume')}
           </DialogTitle>
@@ -304,9 +304,9 @@ export function ResumeUploadDialog({
         <div className="p-6 bg-background">
           <div
             className={`
-                            relative border-2 border-dashed p-8 text-center transition-all duration-200
-                            ${isDragging ? 'border-primary bg-blue-50' : 'border-steel-grey hover:border-black hover:bg-white'}
-                            ${currentFile ? 'bg-white border-solid border-black' : ''}
+                            relative border border-dashed p-8 text-center transition-all duration-200
+                            ${isDragging ? 'border-primary bg-primary/10' : 'border-steel-grey hover:border-border hover:bg-card'}
+                            ${currentFile ? 'bg-card border-solid border-border' : ''}
                             ${!currentFile && !isRecovering ? 'cursor-pointer' : 'cursor-default'}
                             ${isRecovering ? 'opacity-70' : ''}
                         `}
@@ -320,16 +320,16 @@ export function ResumeUploadDialog({
 
             {isUploadingGlobal ? (
               <div className="flex flex-col items-center py-4">
-                <Loader2Icon className="w-10 h-10 animate-spin text-primary mb-4" />
-                <p className="font-mono text-sm font-bold uppercase text-primary">
+                <Loader2Icon className="w-10 h-10 animate-spin text-primary-strong mb-4" />
+                <p className="font-mono text-sm font-bold uppercase text-primary-strong">
                   {t('common.uploading')}
                 </p>
               </div>
             ) : currentFile ? (
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-3 text-left overflow-hidden">
-                  <div className="w-10 h-10 border border-black bg-paper-tint flex items-center justify-center shrink-0">
-                    <FileIcon className="w-5 h-5 text-black" />
+                  <div className="w-10 h-10 border border-border bg-paper-tint flex items-center justify-center shrink-0">
+                    <FileIcon className="w-5 h-5 text-foreground" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-sm truncate max-w-[200px]">
@@ -348,7 +348,7 @@ export function ResumeUploadDialog({
                     e.stopPropagation();
                     removeFile(currentFile.id);
                   }}
-                  className="hover:bg-red-100 text-destructive rounded-none"
+                  className="hover:bg-destructive/10 text-destructive-strong rounded-xl"
                   aria-label={t('a11y.removeFile')}
                   title={t('a11y.removeFile')}
                 >
@@ -357,8 +357,8 @@ export function ResumeUploadDialog({
               </div>
             ) : (
               <div className="flex flex-col items-center py-4">
-                <div className="w-12 h-12 border border-black bg-white shadow-sw-default flex items-center justify-center mb-4">
-                  <UploadIcon className="w-6 h-6 text-black" />
+                <div className="w-12 h-12 border border-border bg-card shadow-sw-default flex items-center justify-center mb-4">
+                  <UploadIcon className="w-6 h-6 text-foreground" />
                 </div>
                 <p className="font-bold text-lg mb-1">
                   {t('dashboard.uploadDialog.dropzoneTitle')}
@@ -372,7 +372,7 @@ export function ResumeUploadDialog({
 
           {/* Feedback Messages */}
           {displayErrors.length > 0 && (
-            <div className="mt-4 p-3 bg-red-50 border border-red-200 flex items-start gap-2 text-red-700 text-sm">
+            <div className="mt-4 p-3 bg-destructive/10 border border-destructive flex items-start gap-2 text-destructive-strong text-sm">
               <AlertCircleIcon className="w-5 h-5 shrink-0" />
               <div>
                 {displayErrors.map((err, i) => (
@@ -383,24 +383,24 @@ export function ResumeUploadDialog({
           )}
 
           {uploadFeedback?.type === 'pending' && (
-            <p role="status" className="mt-4 border border-black p-3 font-mono text-sm">
+            <p role="status" className="mt-4 border border-border p-3 font-mono text-sm">
               {uploadFeedback.message}
             </p>
           )}
 
           {uploadFeedback?.type === 'success' && (
-            <div className="mt-4 p-3 bg-green-50 border border-green-200 flex items-center gap-2 text-success text-sm font-bold">
+            <div className="mt-4 p-3 bg-success/10 border border-green-200 flex items-center gap-2 text-success-strong text-sm font-bold">
               <CheckCircle2Icon className="w-5 h-5 shrink-0" />
               <p>{uploadFeedback.message}</p>
             </div>
           )}
         </div>
 
-        <div className="p-4 border-t border-black bg-white flex flex-wrap justify-end gap-2">
+        <div className="p-4 border-t border-border bg-card flex flex-wrap justify-end gap-2">
           {failedResumeId && uploadFeedback?.type !== 'success' && (
             <Button
               variant="outline"
-              className="rounded-none border-black hover:bg-paper-tint"
+              className="rounded-xl border-border hover:bg-paper-tint"
               onClick={handleRetryProcessing}
               disabled={isRecovering}
             >
@@ -421,7 +421,7 @@ export function ResumeUploadDialog({
           {uploadFeedback?.type === 'error' && files.length > 0 && (
             <Button
               variant="outline"
-              className="rounded-none border-black hover:bg-paper-tint"
+              className="rounded-xl border-border hover:bg-paper-tint"
               disabled={isRecovering}
               onClick={() => {
                 if (files[0]) removeFile(files[0].id);
@@ -433,7 +433,7 @@ export function ResumeUploadDialog({
             </Button>
           )}
           <DialogClose asChild>
-            <Button variant="outline" className="rounded-none border-black hover:bg-paper-tint">
+            <Button variant="outline" className="rounded-xl border-border hover:bg-paper-tint">
               {t('common.cancel')}
             </Button>
           </DialogClose>

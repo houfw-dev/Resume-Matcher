@@ -66,7 +66,7 @@ export function QuestionCard({
 
   return (
     <section className="min-h-full bg-background">
-      <div className="border-b border-black bg-secondary px-5 py-4 sm:px-8 xl:px-12">
+      <div className="border-b border-border bg-secondary px-5 py-4 sm:px-8 xl:px-12">
         <div className="flex items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="h-3 w-3 shrink-0 bg-primary" />
@@ -93,8 +93,8 @@ export function QuestionCard({
               key={index}
               className={
                 index < progress.current
-                  ? 'h-2 flex-1 border border-black bg-ink'
-                  : 'h-2 flex-1 border border-black bg-background'
+                  ? 'h-2 flex-1 border border-border bg-ink'
+                  : 'h-2 flex-1 border border-border bg-background'
               }
             />
           ))}
@@ -108,11 +108,11 @@ export function QuestionCard({
 
         {isReview ? (
           warnings.length > 0 && (
-            <ul className="max-w-3xl border border-black bg-background">
+            <ul className="max-w-3xl border border-border bg-background">
               {warnings.map((warning, index) => (
                 <li
                   key={index}
-                  className="border-b border-black px-4 py-3 font-sans text-sm leading-6 text-ink-soft last:border-b-0"
+                  className="border-b border-border px-4 py-3 font-sans text-sm leading-6 text-ink-soft last:border-b-0"
                 >
                   {warning}
                 </li>
@@ -146,7 +146,7 @@ export function QuestionCard({
         )}
       </div>
 
-      <div className="flex flex-col gap-4 border-t border-black px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:px-8 xl:px-12">
+      <div className="flex flex-col gap-4 border-t border-border px-5 py-5 sm:flex-row sm:flex-wrap sm:items-center sm:px-8 xl:px-12">
         {isReview ? (
           <>
             <Button
