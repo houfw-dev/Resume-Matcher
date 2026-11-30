@@ -37,7 +37,8 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     NODE_ENV=production \
-    NEXT_TELEMETRY_DISABLED=1
+    NEXT_TELEMETRY_DISABLED=1 \
+    PYTHON_BIN=/usr/local/bin/python
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -78,8 +79,8 @@ COPY apps/backend/app /app/backend/app
 
 WORKDIR /app/backend
 
-# Install Python dependencies
-RUN pip install .
+# Install Python dependencies into the same interpreter used at runtime.
+RUN "${PYTHON_BIN}" -m pip install .
 
 # ============================================
 # Frontend Setup
@@ -110,7 +111,7 @@ RUN useradd -m -u 1000 appuser \
 USER appuser
 
 # Install Playwright Chromium as appuser (so browsers are in correct location)
-RUN python -m playwright install chromium
+RUN "${PYTHON_BIN}" -m playwright install chromium
 
 # Expose the public port (backend remains internal on 8000)
 EXPOSE 3000

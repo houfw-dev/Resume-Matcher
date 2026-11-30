@@ -14,6 +14,9 @@ const REQUEST_TIMEOUT_MS = Number.isFinite(parsedTimeoutMs)
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // Next 16 treats localhost and 127.0.0.1 as different development origins.
+  // Allow both local entry points so dev chunks/HMR are not rejected with 403.
+  allowedDevOrigins: ['127.0.0.1'],
   experimental: {
     proxyTimeout: REQUEST_TIMEOUT_MS,
     // Tree-shake barrel imports — saves ~200-800ms cold start per route

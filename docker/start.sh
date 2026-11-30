@@ -178,6 +178,18 @@ if [ "${LOG_LLM}" = "DEBUG" ]; then
 fi
 status "Configuration loaded"
 
+# Resolve and validate the backend interpreter before any runtime setup.
+PYTHON_BIN="${PYTHON_BIN:-/usr/local/bin/python}"
+if [ ! -x "$PYTHON_BIN" ]; then
+    error "Python interpreter not found: $PYTHON_BIN. Rebuild the Docker image or set PYTHON_BIN to the backend interpreter."
+    exit 1
+fi
+if ! "$PYTHON_BIN" -c 'import uvicorn' > /dev/null 2>&1; then
+    error "Backend dependencies are missing from $PYTHON_BIN. Rebuild the Docker image or set PYTHON_BIN to the backend interpreter."
+    exit 1
+fi
+info "Using Python interpreter: ${PYTHON_BIN}"
+
 # Check and create data directory
 info "Checking data directory..."
 DATA_DIR="/app/backend/data"
@@ -194,7 +206,7 @@ if [ -d "/root/.cache/ms-playwright" ] || [ -d "/home/appuser/.cache/ms-playwrig
     status "Playwright browsers found"
 else
     warn "Installing Playwright Chromium (this may take a moment)..."
-    python -m playwright install chromium || {
+    "$PYTHON_BIN" -m playwright install chromium || {
         warn "Playwright install failed — PDF export may not work"
     }
     status "Playwright setup complete"
@@ -205,7 +217,7 @@ echo ""
 info "Starting backend server on internal port ${BACKEND_PORT}..."
 cd /app/backend
 trap '' SIGTERM SIGINT SIGQUIT
-python -m uvicorn app.main:app --host 0.0.0.0 --port "${BACKEND_PORT}" --log-level "${UVICORN_LOG_LEVEL}" &
+"$PYTHON_BIN" -m uvicorn app.main:app --host 0.0.0.0 --port "${BACKEND_PORT}" --log-level "${UVICORN_LOG_LEVEL}" &
 BACKEND_PID=$!
 trap cleanup SIGTERM SIGINT SIGQUIT
 
