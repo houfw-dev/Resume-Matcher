@@ -26,21 +26,44 @@ def test_docker_uses_one_explicit_python_for_install_and_runtime() -> None:
 
 def test_start_script_rejects_missing_interpreter_before_runtime_setup() -> None:
     missing = "/definitely/missing/resume-matcher-python"
-    env = os.environ.copy()
-    env["PYTHON_BIN"] = missing
+    output = _run_interpreter_guard({"PYTHON_BIN": missing})
 
-    # Execute the exact guard in isolation. The container's Bash 5 runs the
-    # whole script; macOS's default Bash 3.2 cannot parse unrelated log-level
-    # normalization, which is outside this test's scope.
+    assert f"Python interpreter not found: {missing}" in output
+    assert "Created data directory" not in output
+
+
+def test_start_script_rejects_interpreter_without_backend_deps() -> None:
+    # /usr/bin/false is executable but never satisfies `import uvicorn`.
+    output = _run_interpreter_guard({"PYTHON_BIN": "/usr/bin/false"})
+
+    assert "Backend dependencies are missing from /usr/bin/false" in output
+    assert "Created data directory" not in output
+
+
+def test_start_script_refuses_host_checkout_before_launching() -> None:
+    startup = START_SCRIPT.read_text(encoding="utf-8")
+
+    assert "[ ! -d /app/backend ] || [ ! -f /app/frontend/server.js ]" in startup
+    layout_guard = startup.index("docker/start.sh is the container entrypoint")
+    interpreter_guard = startup.index('PYTHON_BIN="${PYTHON_BIN:-/usr/local/bin/python}"')
+    assert layout_guard < interpreter_guard
+
+
+def _run_interpreter_guard(env_overrides: dict[str, str]) -> str:
+    """Execute the start script's interpreter guard in isolation.
+
+    The container's Bash 5 runs the whole script; macOS's default Bash 3.2
+    cannot parse unrelated log-level normalization, which is outside this
+    test's scope.
+    """
+    env = os.environ.copy()
+    env.update(env_overrides)
+
     startup = START_SCRIPT.read_text(encoding="utf-8")
     guard = startup.split("# Resolve and validate the backend interpreter", 1)[1].split(
         "# Check and create data directory", 1
     )[0]
-    harness = (
-        "error() { printf '%s\\n' \"$1\"; }\n"
-        "info() { :; }\n"
-        f"{guard}\n"
-    )
+    harness = "error() { printf '%s\\n' \"$1\"; }\ninfo() { :; }\n" f"{guard}\n"
 
     result = subprocess.run(
         ["bash", "-c", harness],
@@ -53,6 +76,4 @@ def test_start_script_rejects_missing_interpreter_before_runtime_setup() -> None
     )
 
     assert result.returncode == 1
-    output = result.stdout + result.stderr
-    assert f"Python interpreter not found: {missing}" in output
-    assert "Created data directory" not in output
+    return result.stdout + result.stderr

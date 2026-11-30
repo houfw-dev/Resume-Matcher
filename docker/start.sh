@@ -137,6 +137,17 @@ FRONTEND_PID=""
 # Set up signal handlers
 trap cleanup SIGTERM SIGINT SIGQUIT
 
+# This script is the container entrypoint. It expects the image layout
+# (/app/backend with the backend deps installed, /app/frontend/server.js).
+# Running it from a host checkout used to fail halfway through startup, so
+# refuse early with the right instructions instead.
+if [ ! -d /app/backend ] || [ ! -f /app/frontend/server.js ]; then
+    error "docker/start.sh is the container entrypoint and expects /app/backend and /app/frontend/server.js."
+    error "Deploy with Docker instead: 'docker compose up -d --build'."
+    error "To run from a source checkout, start the backend and frontend separately (see .claude/CLAUDE.md)."
+    exit 1
+fi
+
 # Print banner
 print_banner
 
@@ -179,13 +190,16 @@ fi
 status "Configuration loaded"
 
 # Resolve and validate the backend interpreter before any runtime setup.
+# The image sets PYTHON_BIN; an explicit value (e.g. a venv) wins.
 PYTHON_BIN="${PYTHON_BIN:-/usr/local/bin/python}"
 if [ ! -x "$PYTHON_BIN" ]; then
-    error "Python interpreter not found: $PYTHON_BIN. Rebuild the Docker image or set PYTHON_BIN to the backend interpreter."
+    error "Python interpreter not found: $PYTHON_BIN"
+    error "Inside Docker: rebuild the image. Elsewhere: set PYTHON_BIN to the interpreter that has the backend deps installed."
     exit 1
 fi
 if ! "$PYTHON_BIN" -c 'import uvicorn' > /dev/null 2>&1; then
-    error "Backend dependencies are missing from $PYTHON_BIN. Rebuild the Docker image or set PYTHON_BIN to the backend interpreter."
+    error "Backend dependencies are missing from $PYTHON_BIN"
+    error "Install them with 'uv sync' in apps/backend, or rebuild the Docker image."
     exit 1
 fi
 info "Using Python interpreter: ${PYTHON_BIN}"
