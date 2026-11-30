@@ -214,6 +214,41 @@ else
     status "Data directory exists: $DATA_DIR"
 fi
 
+# Verify the data volume is actually writable before starting the backend.
+# A volume or bind mount written by an earlier root-run container leaves the
+# SQLite files root-owned: reads keep working, so the dashboard looks healthy
+# until the first upload/save fails with "attempt to write a readonly database".
+# WAL mode needs write access to the directory itself (for -wal/-shm), not just
+# the database file, so probe both.
+DATA_WRITABLE=1
+WRITE_PROBE="${DATA_DIR}/.write-probe-$$"
+if ! touch "${WRITE_PROBE}" 2>/dev/null; then
+    DATA_WRITABLE=0
+    error "Data directory is not writable by $(id -un) (uid=$(id -u)): ${DATA_DIR}"
+else
+    rm -f "${WRITE_PROBE}"
+fi
+if [ "${DATA_WRITABLE}" = "1" ]; then
+    for db_file in "resume_matcher.db" "resume_matcher.db-wal" "resume_matcher.db-shm" "config.json" ".secret_key"; do
+        if [ -e "${DATA_DIR}/${db_file}" ] && [ ! -w "${DATA_DIR}/${db_file}" ]; then
+            DATA_WRITABLE=0
+            error "Data file is not writable by $(id -un) (uid=$(id -u)): ${DATA_DIR}/${db_file}"
+            break
+        fi
+    done
+fi
+if [ "${DATA_WRITABLE}" != "1" ]; then
+    error "Uploads and saves will fail. Fix ownership of the data volume, then restart:"
+    error "  docker compose run --rm --no-deps --user root --entrypoint chown resume-matcher -R 1000:1000 /app/backend/data"
+    error "On a SELinux host (CentOS/RHEL) with a bind mount, also add :Z to the volume, or use a named volume."
+    exit 1
+fi
+status "Data directory is writable"
+
+if [ "$(id -u)" = "0" ]; then
+    warn "Running as root: files written to ${DATA_DIR} will be root-owned and break later non-root runs."
+fi
+
 # Check for Playwright browsers
 info "Checking Playwright browsers..."
 if [ -d "/root/.cache/ms-playwright" ] || [ -d "/home/appuser/.cache/ms-playwright" ]; then

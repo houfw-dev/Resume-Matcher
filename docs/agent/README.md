@@ -28,6 +28,7 @@ See the [hosted review corrections](architecture/hosted-review-corrections.md) f
 | [reliability-map](architecture/reliability-map.md)               | File/flow ownership, issue map and regression commands          |
 | [ai-operation-budgets](architecture/ai-operation-budgets.md)     | End-to-end deadlines, collection/source limits and cancellation |
 | [storage-transactions](architecture/storage-transactions.md)     | Atomic master, job and tracker writes                           |
+| [docker-deployment](architecture/docker-deployment.md)           | Container contract, data-volume permissions, preflights         |
 | [prompt-workflow-design](architecture/prompt-workflow-design.md) | Improver pipeline design (superseded — historical)              |
 
 ### APIs

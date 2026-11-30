@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import os
 import re
+import shlex
 import subprocess
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DOCKERFILE = REPO_ROOT / "Dockerfile"
@@ -77,3 +80,72 @@ def _run_interpreter_guard(env_overrides: dict[str, str]) -> str:
 
     assert result.returncode == 1
     return result.stdout + result.stderr
+
+
+def _run_data_writability_guard(data_dir: Path) -> subprocess.CompletedProcess[str]:
+    """Run the start script's data-volume writability guard against a temp dir."""
+    startup = START_SCRIPT.read_text(encoding="utf-8")
+    guard = startup.split("# Verify the data volume is actually writable", 1)[1].split(
+        "# Check for Playwright browsers", 1
+    )[0]
+    harness = (
+        "error() { printf '%s\\n' \"$1\"; }\n"
+        "status() { printf '%s\\n' \"$1\"; }\n"
+        "info() { :; }\n"
+        f"DATA_DIR={shlex.quote(str(data_dir))}\n"
+        f"{guard}\n"
+    )
+    return subprocess.run(
+        ["bash", "-c", harness],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+
+
+def test_data_guard_accepts_writable_volume(tmp_path: Path) -> None:
+    (tmp_path / "resume_matcher.db").write_bytes(b"sqlite")
+
+    result = _run_data_writability_guard(tmp_path)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "Data directory is writable" in result.stdout
+    assert list(tmp_path.glob(".write-probe-*")) == []
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root bypasses directory permission checks")
+def test_data_guard_rejects_readonly_volume(tmp_path: Path) -> None:
+    # The autouse isolated_backend_state fixture owns tmp_path/"data", so probe
+    # a separate directory instead.
+    data_dir = tmp_path / "volume"
+    data_dir.mkdir()
+    data_dir.chmod(0o500)
+
+    try:
+        result = _run_data_writability_guard(data_dir)
+    finally:
+        data_dir.chmod(0o700)
+
+    output = result.stdout + result.stderr
+    assert result.returncode == 1
+    assert f"Data directory is not writable by" in output
+    assert str(data_dir) in output
+    assert "chown resume-matcher -R 1000:1000 /app/backend/data" in output
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root bypasses file permission checks")
+def test_data_guard_rejects_readonly_database_file(tmp_path: Path) -> None:
+    # Directory is writable (so `touch` succeeds) but the SQLite file is not:
+    # this is the root-owned-volume case where reads work and uploads fail.
+    database = tmp_path / "resume_matcher.db"
+    database.write_bytes(b"sqlite")
+    database.chmod(0o444)
+
+    result = _run_data_writability_guard(tmp_path)
+
+    output = result.stdout + result.stderr
+    assert result.returncode == 1
+    assert "Data file is not writable by" in output
+    assert "resume_matcher.db" in output
