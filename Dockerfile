@@ -85,14 +85,21 @@ COPY apps/backend/app /app/backend/app
 WORKDIR /app/backend
 
 # Install Python dependencies into the same interpreter used at runtime.
-# The OCR extra pulls opencv (via rapidocr), which dlopen()s libGL even for
-# bitmap-only use, so libgl1 is installed alongside it when requested.
+# The OCR extra pulls opencv (via rapidocr), which dlopen()s libGL and glib
+# (libgthread-2.0.so.0) even for bitmap-only decoding, so libgl1 and
+# libglib2.0-0 are installed alongside it when requested.
 RUN if [ "${INSTALL_OCR}" = "true" ]; then \
-        apt-get update && apt-get install -y --no-install-recommends libgl1 && \
+        apt-get update && apt-get install -y --no-install-recommends \
+            libgl1 libglib2.0-0 && \
         rm -rf /var/lib/apt/lists/*; \
     fi
+# rapidocr-onnxruntime==1.4.4 declares Requires-Python ">=3.6,<3.13" (its last
+# release predates Python 3.13), so pip on this 3.13 base refuses the pin with
+# "No matching distribution found" and only offers <=1.2.3. The wheel is pure
+# Python (py3-none-any) and works on 3.13, so the stale metadata bound is
+# overridden for the optional OCR branch only; the default install stays strict.
 RUN if [ "${INSTALL_OCR}" = "true" ]; then \
-        "${PYTHON_BIN}" -m pip install ".[ocr]"; \
+        "${PYTHON_BIN}" -m pip install --ignore-requires-python ".[ocr]"; \
     else \
         "${PYTHON_BIN}" -m pip install .; \
     fi

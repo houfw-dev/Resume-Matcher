@@ -22,7 +22,7 @@ def test_docker_uses_one_explicit_python_for_install_and_runtime() -> None:
 
     assert "PYTHON_BIN=/usr/local/bin/python" in dockerfile
     assert '"${PYTHON_BIN}" -m pip install .;' in dockerfile
-    assert '"${PYTHON_BIN}" -m pip install ".[ocr]"' in dockerfile
+    assert '"${PYTHON_BIN}" -m pip install --ignore-requires-python ".[ocr]"' in dockerfile
     assert 'RUN "${PYTHON_BIN}" -m playwright install chromium' in dockerfile
     assert '"$PYTHON_BIN" -m playwright install chromium' in startup
     assert '"$PYTHON_BIN" -m uvicorn app.main:app' in startup
@@ -59,10 +59,15 @@ def test_dockerfile_exposes_optional_ocr_extra() -> None:
     compose = COMPOSE_FILE.read_text(encoding="utf-8")
 
     assert "ARG INSTALL_OCR=false" in dockerfile
-    assert '"${PYTHON_BIN}" -m pip install ".[ocr]"' in dockerfile
-    # rapidocr depends on opencv-python, whose cv2 module needs libGL even for
-    # bitmap decoding, so the OCR branch installs libgl1.
+    # rapidocr-onnxruntime==1.4.4 declares Requires-Python <3.13 while the image
+    # runs Python 3.13, so pip needs the override or the build fails with
+    # "No matching distribution found for rapidocr-onnxruntime==1.4.4".
+    assert '"${PYTHON_BIN}" -m pip install --ignore-requires-python ".[ocr]"' in dockerfile
+    # rapidocr depends on opencv-python, whose cv2 module needs libGL
+    # (libGL.so.1) and libglib (libgthread-2.0.so.0) even for bitmap decoding,
+    # so the OCR branch installs both system packages.
     assert "libgl1" in dockerfile
+    assert "libglib2.0-0" in dockerfile
     assert "INSTALL_OCR: ${INSTALL_OCR:-true}" in compose
 
 

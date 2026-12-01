@@ -121,8 +121,17 @@ PP-OCR models, no network or API key at runtime) needs the optional `ocr` extra:
   set `INSTALL_OCR=false` in `.env` to keep the image lean.
 - **plain `docker build`**: pass `--build-arg INSTALL_OCR=true`.
 
-The OCR branch also installs `libgl1`: rapidocr depends on `opencv-python`, whose `cv2`
-module loads `libGL.so.1` even when it is only decoding bitmaps.
+The OCR branch also installs `libgl1` and `libglib2.0-0`: rapidocr depends on
+`opencv-python`, whose `cv2` module loads `libGL.so.1` and `libgthread-2.0.so.0`
+even when it is only decoding bitmaps. (`onnxruntime` needs no extra system
+package — it imports cleanly on the slim base.)
+
+The OCR branch passes `--ignore-requires-python` because the image runs Python 3.13
+while `rapidocr-onnxruntime==1.4.4` declares `Requires-Python: >=3.6,<3.13` (its last
+release predates Python 3.13). Without the flag, `pip install ".[ocr]"` fails during
+the build with `No matching distribution found for rapidocr-onnxruntime==1.4.4` and
+pip only offers versions <=1.2.3. The wheel is pure Python (`py3-none-any`) and works
+on 3.13; the default non-OCR install stays strict.
 
 `start.sh` logs `Offline OCR available (scanned PDF support)` when the extra is present,
 and an informational line otherwise.
@@ -140,13 +149,13 @@ Ad-hoc, without rebuilding (lost when the container is recreated):
 
 ```bash
 docker exec -u root resume-matcher /usr/local/bin/python -m pip install \
-  "pypdfium2==5.14.0" "rapidocr-onnxruntime==1.4.4"
+  --ignore-requires-python "pypdfium2==5.14.0" "rapidocr-onnxruntime==1.4.4"
 docker restart resume-matcher
 ```
 
-If `import cv2` then fails with `libGL.so.1: cannot open shared object file`, also
-`apt-get update && apt-get install -y libgl1` in the container (or rebuild with
-`INSTALL_OCR=true`, which includes it).
+If `import cv2` then fails with `libGL.so.1` or `libgthread-2.0.so.0` missing, also
+`apt-get update && apt-get install -y libgl1 libglib2.0-0` in the container (or
+rebuild with `INSTALL_OCR=true`, which includes both).
 
 ## Diagnosing request failures
 
