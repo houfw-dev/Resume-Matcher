@@ -78,6 +78,34 @@ remediation instead of letting uploads fail later.
 | Data volume writable | `Data directory is not writable` / `Data file is not writable` |
 | Playwright browsers | warning only — PDF export degrades |
 
+## Legacy schema in the data volume
+
+`sqlite3.IntegrityError: NOT NULL constraint failed: resumes.<column>` on upload means
+the SQLite database in the volume was created by a **different build** of the app
+(observed with `resumes.is_default_master`, which the current models do not write).
+`Base.metadata.create_all` only creates missing tables/columns, so an extra required
+column makes every insert fail with a bare 500 while reads keep working.
+
+`init_models_sync` now reconciles this at startup: any table column that is
+`NOT NULL`, has no default and is absent from the current models is dropped
+(`ALTER TABLE ... DROP COLUMN`, SQLite >= 3.35). Nullable extras are untouched and
+existing rows are preserved. Restart the container with the updated image to apply it.
+
+To repair a running deployment without rebuilding, back up and drop the column in place:
+
+```bash
+docker exec -i resume-matcher /usr/local/bin/python - <<'PY'
+import sqlite3
+path = "/app/backend/data/resume_matcher.db"
+src = sqlite3.connect(path)
+src.backup(sqlite3.connect(path + ".bak"))  # online backup, WAL-safe
+if any(row[1] == "is_default_master" for row in src.execute("PRAGMA table_info(resumes)")):
+    src.execute('ALTER TABLE resumes DROP COLUMN "is_default_master"')
+    src.commit()
+print([row[1] for row in src.execute("PRAGMA table_info(resumes)")])
+PY
+```
+
 ## Diagnosing request failures
 
 The UI shows a generic message for any non-2xx upload response

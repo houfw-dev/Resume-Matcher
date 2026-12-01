@@ -1714,9 +1714,12 @@ def test_optional_modules_na_when_additional_hidden() -> None:
 
 
 def test_runner_marks_growth_na_below_five_years() -> None:
+    # Fixed end date, not "至今": tenure is counted inclusive of both endpoint
+    # months, so "2022.01 至今" reaches exactly 5.0 years in Dec 2026 and would
+    # flip the gate with the calendar instead of with the code.
     resume = _resume(
         workExperience=[
-            {"id": 1, "company": "甲", "title": "工程师", "years": "2022.01 至今"}
+            {"id": 1, "company": "甲", "title": "工程师", "years": "2022.01 - 2024.12"}
         ]
     )
     verdicts, _ = run_objective_checks(resume)

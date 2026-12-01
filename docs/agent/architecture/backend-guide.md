@@ -37,6 +37,14 @@ apps/backend/app/
 same names/signatures as the old TinyDB wrapper but return **plain dicts** (never ORM
 rows). ORM models are in `models.py`; engine plumbing is in `db_engine.py`.
 
+Startup (`init_models_sync`) reconciles existing databases: `create_all` plus additive
+`ALTER TABLE ... ADD COLUMN` migrations, and it **drops columns that are `NOT NULL`
+without a default and absent from the current models**. Volumes created by another
+build can carry such legacy columns (observed: `resumes.is_default_master`), which make
+every insert fail with `NOT NULL constraint failed` and surface as a bare 500 on upload.
+Nullable extras are left alone; see
+[docker-deployment](docker-deployment.md#legacy-schema-in-the-data-volume).
+
 ```python
 await db.create_resume(content, content_type, filename, is_master, processed_data)
 await db.get_resume(resume_id) → dict | None

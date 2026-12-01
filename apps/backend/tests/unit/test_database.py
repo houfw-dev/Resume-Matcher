@@ -302,3 +302,57 @@ class TestStatsAndReset:
         assert stats["has_master_resume"] is False
         # Applications are cleared too (no orphans after a full reset).
         assert await db.list_applications() == []
+
+
+class TestLegacySchemaMigration:
+    async def test_inserts_work_against_legacy_required_columns(self, tmp_path):
+        """Volumes created by another build can add NOT NULL columns this code
+        never writes (e.g. resumes.is_default_master). Startup must reconcile
+        them, or every upload fails with a NOT NULL constraint violation.
+        """
+        db_path = tmp_path / "legacy.db"
+        engine = make_sync_engine(db_path)
+        init_models_sync(engine)
+        with engine.begin() as conn:
+            conn.exec_driver_sql("ALTER TABLE resumes ADD COLUMN is_default_master BOOLEAN NOT NULL")
+            conn.exec_driver_sql("CREATE INDEX ix_legacy_default ON resumes (is_default_master)")
+            conn.exec_driver_sql("ALTER TABLE resumes ADD COLUMN legacy_note TEXT")
+            conn.exec_driver_sql(
+                "INSERT INTO resumes (resume_id, content, content_type, filename, is_master, "
+                "processed_data, processing_status, created_at, updated_at, is_default_master, legacy_note) "
+                "VALUES ('legacy-1', 'old', 'md', 'old.pdf', 1, 'null', 'ready', "
+                "'2026-01-01T00:00:00+00:00', '2026-01-01T00:00:00+00:00', 1, 'keep')"
+            )
+        engine.dispose()
+
+        database = Database(db_path=db_path)
+        try:
+            created = await database.create_resume_atomic_master(
+                content="new resume",
+                content_type="md",
+                filename="new.pdf",
+                processed_data=None,
+                processing_status="processing",
+                original_markdown="new resume",
+            )
+            assert created["resume_id"]
+
+            check = make_sync_engine(db_path)
+            with check.begin() as conn:
+                columns = [
+                    row["name"] for row in conn.exec_driver_sql("PRAGMA table_info(resumes)").mappings()
+                ]
+                indexes = [
+                    row["name"]
+                    for row in conn.exec_driver_sql(
+                        "SELECT name FROM sqlite_master WHERE type='index' AND tbl_name='resumes'"
+                    ).mappings()
+                ]
+            check.dispose()
+            assert "is_default_master" not in columns
+            assert "ix_legacy_default" not in indexes  # dependent index dropped first
+            assert "legacy_note" in columns  # nullable extras stay untouched
+
+            assert (await database.get_resume("legacy-1"))["content"] == "old"
+        finally:
+            await database.close()
