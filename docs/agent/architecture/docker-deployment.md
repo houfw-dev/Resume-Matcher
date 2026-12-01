@@ -106,6 +106,48 @@ print([row[1] for row in src.execute("PRAGMA table_info(resumes)")])
 PY
 ```
 
+## Scanned / outline-only PDFs (OCR)
+
+Symptom: upload returns **422** and the log prints
+`PDF text layer is empty; install the optional 'ocr' extra to recognise scanned or
+outline-only PDFs automatically`. The PDF has no text layer at all — a scan, or text
+converted to vector outlines by a design tool — so there is nothing to parse. This is
+independent of permissions and of the legacy-schema issue above.
+
+The offline OCR fallback (pypdfium2 + `rapidocr-onnxruntime`, bundled Chinese/English
+PP-OCR models, no network or API key at runtime) needs the optional `ocr` extra:
+
+- **compose**: enabled by default via `build.args.INSTALL_OCR=${INSTALL_OCR:-true}`;
+  set `INSTALL_OCR=false` in `.env` to keep the image lean.
+- **plain `docker build`**: pass `--build-arg INSTALL_OCR=true`.
+
+The OCR branch also installs `libgl1`: rapidocr depends on `opencv-python`, whose `cv2`
+module loads `libGL.so.1` even when it is only decoding bitmaps.
+
+`start.sh` logs `Offline OCR available (scanned PDF support)` when the extra is present,
+and an informational line otherwise.
+
+Verify in the container:
+
+```bash
+docker exec resume-matcher /usr/local/bin/python -c \
+  "import importlib.util as u; print({m: bool(u.find_spec(m)) for m in ('pypdfium2','rapidocr_onnxruntime','cv2')})"
+docker exec resume-matcher /usr/local/bin/python -c \
+  "from rapidocr_onnxruntime import RapidOCR; print('engine import ok')"
+```
+
+Ad-hoc, without rebuilding (lost when the container is recreated):
+
+```bash
+docker exec -u root resume-matcher /usr/local/bin/python -m pip install \
+  "pypdfium2==5.14.0" "rapidocr-onnxruntime==1.4.4"
+docker restart resume-matcher
+```
+
+If `import cv2` then fails with `libGL.so.1: cannot open shared object file`, also
+`apt-get update && apt-get install -y libgl1` in the container (or rebuild with
+`INSTALL_OCR=true`, which includes it).
+
 ## Diagnosing request failures
 
 The UI shows a generic message for any non-2xx upload response

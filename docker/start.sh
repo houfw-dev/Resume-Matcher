@@ -249,6 +249,15 @@ if [ "$(id -u)" = "0" ]; then
     warn "Running as root: files written to ${DATA_DIR} will be root-owned and break later non-root runs."
 fi
 
+# Report whether the optional offline OCR extra is installed: scanned or
+# outline-only PDFs have no text layer and are rejected with 422 without it.
+# find_spec keeps this cheap — the OCR engine is imported on first use only.
+if "$PYTHON_BIN" -c 'import importlib.util as u, sys; sys.exit(0 if all(u.find_spec(m) for m in ("pypdfium2", "rapidocr_onnxruntime")) else 1)' > /dev/null 2>&1; then
+    status "Offline OCR available (scanned PDF support)"
+else
+    info "Offline OCR not installed; scanned or outline-only PDF uploads will be rejected with 422"
+fi
+
 # Check for Playwright browsers
 info "Checking Playwright browsers..."
 if [ -d "/root/.cache/ms-playwright" ] || [ -d "/home/appuser/.cache/ms-playwright" ]; then

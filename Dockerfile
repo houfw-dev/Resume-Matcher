@@ -31,6 +31,11 @@ RUN npm run build
 # ============================================
 FROM python:3.13-slim-bookworm
 
+# Optional offline OCR (pypdfium2 + rapidocr-onnxruntime) for scanned or
+# outline-only PDFs. docker-compose passes INSTALL_OCR=true by default;
+# plain `docker build` stays lean unless --build-arg INSTALL_OCR=true.
+ARG INSTALL_OCR=false
+
 # Set environment variables
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
@@ -80,7 +85,17 @@ COPY apps/backend/app /app/backend/app
 WORKDIR /app/backend
 
 # Install Python dependencies into the same interpreter used at runtime.
-RUN "${PYTHON_BIN}" -m pip install .
+# The OCR extra pulls opencv (via rapidocr), which dlopen()s libGL even for
+# bitmap-only use, so libgl1 is installed alongside it when requested.
+RUN if [ "${INSTALL_OCR}" = "true" ]; then \
+        apt-get update && apt-get install -y --no-install-recommends libgl1 && \
+        rm -rf /var/lib/apt/lists/*; \
+    fi
+RUN if [ "${INSTALL_OCR}" = "true" ]; then \
+        "${PYTHON_BIN}" -m pip install ".[ocr]"; \
+    else \
+        "${PYTHON_BIN}" -m pip install .; \
+    fi
 
 # ============================================
 # Frontend Setup

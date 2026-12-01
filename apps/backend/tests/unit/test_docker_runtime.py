@@ -13,6 +13,7 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[4]
 DOCKERFILE = REPO_ROOT / "Dockerfile"
 START_SCRIPT = REPO_ROOT / "docker" / "start.sh"
+COMPOSE_FILE = REPO_ROOT / "docker-compose.yml"
 
 
 def test_docker_uses_one_explicit_python_for_install_and_runtime() -> None:
@@ -20,7 +21,8 @@ def test_docker_uses_one_explicit_python_for_install_and_runtime() -> None:
     startup = START_SCRIPT.read_text(encoding="utf-8")
 
     assert "PYTHON_BIN=/usr/local/bin/python" in dockerfile
-    assert 'RUN "${PYTHON_BIN}" -m pip install .' in dockerfile
+    assert '"${PYTHON_BIN}" -m pip install .;' in dockerfile
+    assert '"${PYTHON_BIN}" -m pip install ".[ocr]"' in dockerfile
     assert 'RUN "${PYTHON_BIN}" -m playwright install chromium' in dockerfile
     assert '"$PYTHON_BIN" -m playwright install chromium' in startup
     assert '"$PYTHON_BIN" -m uvicorn app.main:app' in startup
@@ -50,6 +52,49 @@ def test_start_script_refuses_host_checkout_before_launching() -> None:
     layout_guard = startup.index("docker/start.sh is the container entrypoint")
     interpreter_guard = startup.index('PYTHON_BIN="${PYTHON_BIN:-/usr/local/bin/python}"')
     assert layout_guard < interpreter_guard
+
+
+def test_dockerfile_exposes_optional_ocr_extra() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    compose = COMPOSE_FILE.read_text(encoding="utf-8")
+
+    assert "ARG INSTALL_OCR=false" in dockerfile
+    assert '"${PYTHON_BIN}" -m pip install ".[ocr]"' in dockerfile
+    # rapidocr depends on opencv-python, whose cv2 module needs libGL even for
+    # bitmap decoding, so the OCR branch installs libgl1.
+    assert "libgl1" in dockerfile
+    assert "INSTALL_OCR: ${INSTALL_OCR:-true}" in compose
+
+
+def test_start_script_reports_ocr_availability() -> None:
+    output = _run_ocr_report("/usr/bin/true")
+    assert "Offline OCR available" in output
+
+    output = _run_ocr_report("/usr/bin/false")
+    assert "Offline OCR not installed" in output
+
+
+def _run_ocr_report(python_bin: str) -> str:
+    startup = START_SCRIPT.read_text(encoding="utf-8")
+    block = startup.split("# Report whether the optional offline OCR extra is installed", 1)[1].split(
+        "# Check for Playwright browsers", 1
+    )[0]
+    harness = (
+        "status() { printf '%s\\n' \"$1\"; }\n"
+        "info() { printf '%s\\n' \"$1\"; }\n"
+        f'PYTHON_BIN={shlex.quote(python_bin)}\n'
+        f"{block}\n"
+    )
+    result = subprocess.run(
+        ["bash", "-c", harness],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == 0
+    return result.stdout + result.stderr
 
 
 def _run_interpreter_guard(env_overrides: dict[str, str]) -> str:
